@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import Close from '@/assets/icons/Close.vue'
+import Search from '@/assets/icons/Search.vue'
 
 const text = defineModel('text', { type: String, default: '' })
 
@@ -20,6 +21,9 @@ const props = withDefaults(
 )
 
 const hasText = computed(() => text.value.length > 0)
+const input = ref<HTMLInputElement>()
+
+defineExpose({ focus: () => input.value?.focus() })
 
 function clearText() {
   text.value = ''
@@ -38,7 +42,9 @@ function onInputKeydown(event: KeyboardEvent) {
 
 <template>
   <div class="search-field">
+    <Search class="search-icon" />
     <input
+      ref="input"
       v-model="text"
       type="text"
       :id="props.inputId"
@@ -47,13 +53,7 @@ function onInputKeydown(event: KeyboardEvent) {
       :aria-labelledby="props.ariaLabelledby"
       @keydown="onInputKeydown"
     />
-    <button
-      v-if="hasText"
-      type="button"
-      class="clear"
-      aria-label="clear search"
-      @click="clearText"
-    >
+    <button v-if="hasText" type="button" class="clear" aria-label="clear search" @click="clearText">
       <Close />
     </button>
   </div>
@@ -71,6 +71,12 @@ function onInputKeydown(event: KeyboardEvent) {
   padding: var(--atlas-control-padding-compact);
 }
 
+.search-icon {
+  width: 1.05rem;
+  flex: none;
+  color: var(--muted);
+  margin-right: var(--atlas-spacing-xs);
+}
 .search-field input {
   flex: 1;
   min-width: 0;
@@ -81,7 +87,21 @@ function onInputKeydown(event: KeyboardEvent) {
 }
 
 .search-field input::placeholder {
-  color: color-mix(in oklab, var(--muted) 62%, transparent);
+  color: color-mix(in oklab, var(--muted) 85%, transparent);
+}
+
+@media (max-width: 850px) {
+  .search-field {
+    min-height: var(--atlas-touch-target);
+  }
+
+  .search-field input {
+    font-size: 1rem;
+  }
+
+  .search-field input::placeholder {
+    color: color-mix(in oklab, var(--muted) 82%, transparent);
+  }
 }
 
 .search-field input:focus {

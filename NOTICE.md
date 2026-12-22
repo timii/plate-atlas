@@ -19,6 +19,27 @@ Source URLs are preserved in:
 
 Before reusing images or data outside this project, check the original source URL and follow the license or terms published there.
 
+## Map boundaries
+
+The local maps in `src/data/maps/` use simplified and projected boundaries. They link administrative areas to the atlas by registration code. Boundaries reflect the editions below and may differ from historical issuing districts. Small territories may be represented by location markers. Alaska and Hawaii are inset on the US map.
+
+- World and default regional boundaries come from [Natural Earth](https://www.naturalearthdata.com/), public domain, Admin 0 at 1:50m and Admin 1 at 1:10m. Some subdivisions are grouped to represent larger areas.
+- Germany uses [VG250 districts and municipalities, 31 December 2024](https://daten.gdz.bkg.bund.de/produkte/vg/vg250_ebenen_1231/2024/), © BKG (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), [data sources](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf).
+- Austria uses the [2021 district boundaries](https://github.com/ginseng666/GeoJSON-TopoJSON-Austria) from Statistik Austria, data.statistik.gv.at, and Stadt Wien, data.wien.gv.at, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Additional layers are adapted from [geoBoundaries gbOpen](https://www.geoboundaries.org/), Runfola et al. (2020), [geoBoundaries, a global database of political administrative boundaries](https://doi.org/10.1371/journal.pone.0231866).
+
+- Bangladesh (ADM2, Bangladesh Bureau of Statistics / OCHA ROAP, 2020) and Nepal (ADM1, Survey Department of Nepal, 2020) use [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).
+- Guam (ADM2, US Census Bureau, MAF/TIGER, 2021) is public domain. Palestine (ADM2, Open Data Watch, 2017) uses [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- DR Congo and Sri Lanka (ADM1), Morocco, Serbia and Slovakia (ADM2) use 2017 boundaries via Wambacher, [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The adapted map databases in `cgo.json`, `cl.json`, `ma.json`, `srb.json` and `sk.json` are available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- Croatia (ADM2, 2021) uses geoBoundaries via osm-boundaries.com, [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The source metadata lists [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). The adapted database in `hr.json` is also available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+Japan uses the [Ministry of Land, Infrastructure, Transport and Tourism's National Land Numerical Information](https://nlftp.mlit.go.jp/ksj/) (administrative areas, 2021), simplified by [SmartNews](https://github.com/smartnews-smri/japan-topography) and grouped into registration areas by Plate Atlas. 国土数値情報（行政区域データ）（国土交通省）を加工して作成。
+
+Town markers in Côte d’Ivoire, Greece, Lebanon, Namibia, Norway and the United Kingdom use [GeoNames](https://www.geonames.org/) coordinates, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), projected onto Natural Earth 1:10m country outlines. They mark localities associated with codes, not exact office locations or jurisdiction borders.
+
+See [map sources and maintenance](./scripts/maps/README.md) for assignment tables, geographic identifiers, modifications and coverage limits.
+
 ## Corrections
 
 If an image, source, attribution, or license note appears incorrect, please open an issue or pull request with the corrected source information.

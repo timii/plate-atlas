@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import countriesJson from '@/data/current-license-plates.json'
+import { countryCodeLabel } from '@/utils/countryCode'
 import type { ICountry } from '@/models/country.model'
 import type { IDropdownItem } from '@/models/dropdown.model'
 import StarFilled from '@/assets/icons/StarFilled.vue'
@@ -139,16 +140,8 @@ function isFavoriteCountry(code: string): boolean {
   return countriesStore.isFavorite(code)
 }
 
-function isUnofficialCountryCode(code: string): boolean {
-  return code.endsWith('?')
-}
-
-function countryCodeLabel(code: string): string {
-  return isUnofficialCountryCode(code) ? `${code.slice(0, -1)}*` : code
-}
-
 function countryCodeTitle(country: ICountry): string {
-  if (!isUnofficialCountryCode(country.code)) {
+  if (!country.code.endsWith('?')) {
     return ''
   }
 
@@ -180,13 +173,28 @@ function onFlagError(code: string) {
   }
 }
 
-onMounted(() => {
-  countriesStore.setCountries(countriesJson)
-})
+countriesStore.setCountries(countriesJson)
+
+// Keep existing filters when they already include the linked country.
+const route = useRoute()
+const target = computed(() => route.hash.slice(1))
+
+function rowId(country: ICountry) {
+  return 'country-' + normalizeCountryCode(country.code).replaceAll(' ', '-')
+}
+
+if (
+  countriesJson.countries.some((country) => rowId(country) === target.value) &&
+  !orderedCountries.value.some((country) => rowId(country) === target.value)
+) {
+  selectedContinent.value = 'all'
+  favoritesOnly.value = false
+  searchTerm.value = ''
+}
 </script>
 
 <template>
-  <section class="overview-page -mx-4 min-h-screen px-4 pb-12 sm:-mx-6 sm:px-6">
+  <section class="overview-page -mx-(--atlas-page-gutter) min-h-screen px-(--atlas-page-gutter)">
     <div class="content-shell">
       <PageHeader title="Countries and territories" :meta="headerMeta" />
 
@@ -200,6 +208,7 @@ onMounted(() => {
             class="search"
             v-model:text="searchTerm"
             input-id="overview-search-input"
+            placeholder="Name, code or continent"
             aria-labelledby="overview-search-label"
             aria-label="search countries and territories by name, code, or continent"
           />
@@ -243,8 +252,7 @@ onMounted(() => {
               <span class="count-mobile">
                 <span>
                   <span class="count-value">{{ orderedCountries.length }}</span> of
-                  <span class="count-value">{{ allCountriesLength }}</span> countries and
-                  territories
+                  <span class="count-value">{{ allCountriesLength }}</span>
                 </span>
                 <span
                   ><span class="count-value">{{ favoriteCount }}</span>
@@ -265,7 +273,8 @@ onMounted(() => {
                 @click="onFavoritesOnlyToggle"
               >
                 <StarFilled class="favorites-inline-toggle-icon" aria-hidden="true" />
-                <span>{{ favoritesToggleLabel }}</span>
+                <span class="favorites-label">{{ favoritesToggleLabel }}</span>
+                <span class="favorites-short">{{ favoritesOnly ? 'Show all' : 'Favorites' }}</span>
               </button>
               <button
                 type="button"
@@ -292,6 +301,8 @@ onMounted(() => {
             <RouterLink
               v-for="country in group.rows"
               :key="country.code"
+              :id="rowId(country)"
+              :class="{ 'linked-row': target === rowId(country) }"
               :to="detailPath(country.code)"
               class="row atlas-row"
               :style="rowStyle(country.continent)"
@@ -340,6 +351,11 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.linked-row {
+  outline: 2px solid var(--tone);
+  outline-offset: 2px;
+}
+
 .overview-page {
   --bg-1: var(--atlas-bg-1);
   --bg-2: var(--atlas-bg-2);
@@ -405,7 +421,8 @@ onMounted(() => {
   display: contents;
 }
 
-.count-mobile {
+.count-mobile,
+.favorites-short {
   display: none;
 }
 
@@ -651,6 +668,10 @@ onMounted(() => {
 }
 
 @media (max-width: 760px) {
+  .overview-page {
+    padding-top: 0;
+  }
+
   .footer-bar {
     align-items: center;
     flex-direction: row;
@@ -666,7 +687,6 @@ onMounted(() => {
     gap: var(--atlas-spacing-sm);
   }
 
-  /* keep footer items stacked on narrow screens */
   .count {
     flex: 0 1 auto;
     min-width: 0;
@@ -676,8 +696,18 @@ onMounted(() => {
     line-height: 1.22;
   }
 
-  .count-desktop {
+  .count-desktop,
+  .favorites-label {
     display: none;
+  }
+
+  .favorites-short {
+    display: inline;
+  }
+
+  .filters-toggle,
+  .favorites-inline-toggle {
+    min-height: var(--atlas-touch-target);
   }
 
   .count-mobile {
@@ -694,21 +724,6 @@ onMounted(() => {
   /* surface the compact filter trigger once the advanced controls collapse */
   .filters-toggle {
     display: inline-flex;
-  }
-}
-
-@media (max-width: 430px) {
-  .count {
-    display: block;
-    line-height: 1.28;
-  }
-
-  .count-desktop {
-    display: inline;
-  }
-
-  .count-mobile {
-    display: none;
   }
 }
 

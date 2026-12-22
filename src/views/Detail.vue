@@ -5,6 +5,7 @@ import { useCountriesStore } from '@/stores/countries'
 import { isOfTypeCodes, isOfTypeExampleImages } from '@/models/country.model'
 import countriesJson from '@/data/current-license-plates.json'
 import IconButton from '@/components/detail/IconButton.vue'
+import MapIcon from '@/assets/icons/MapIcon.vue'
 import StarEmpty from '@/assets/icons/StarEmpty.vue'
 import StarFilled from '@/assets/icons/StarFilled.vue'
 import Loading from '@/components/detail/Loading.vue'
@@ -30,7 +31,9 @@ const countryHasCodes = ref(false)
 const formatDescription = ref('')
 const detailErrorMessage = ref('')
 
-const countryCode = computed(() => normalizeCountryCode((route.params.code as string | undefined) ?? ''))
+const countryCode = computed(() =>
+  normalizeCountryCode((route.params.code as string | undefined) ?? ''),
+)
 
 const selectedCountry = computed(() => {
   return countriesStore.countries.countries.find((country) => {
@@ -38,9 +41,13 @@ const selectedCountry = computed(() => {
   })
 })
 
-const countryName = computed(() => selectedCountry.value?.country ?? 'No country or territory found')
+const countryName = computed(
+  () => selectedCountry.value?.country ?? 'No country or territory found',
+)
 const countryContinent = computed(() => selectedCountry.value?.continent ?? '-')
-const countryCodeLabel = computed(() => selectedCountry.value?.code || countryCode.value.toUpperCase() || '-')
+const countryCodeLabel = computed(
+  () => selectedCountry.value?.code || countryCode.value.toUpperCase() || '-',
+)
 const countryMeta = computed(() => `${countryCodeLabel.value} · `)
 const countryMetaAccent = computed(() => countryContinent.value)
 const canFavoriteCountry = computed(() => Boolean(selectedCountry.value))
@@ -228,7 +235,10 @@ watch(
 </script>
 
 <template>
-  <section class="detail-page -mx-4 min-h-screen px-4 pb-12 sm:-mx-6 sm:px-6" :style="toneStyle">
+  <section
+    class="detail-page -mx-(--atlas-page-gutter) min-h-screen px-(--atlas-page-gutter)"
+    :style="toneStyle"
+  >
     <div class="content-shell">
       <div v-if="loading" class="loading-wrap">
         <Loading />
@@ -241,6 +251,14 @@ watch(
           :meta-accent="detailPageMetaAccent"
         >
           <template #actions>
+            <RouterLink
+              v-if="selectedCountry"
+              class="map-link"
+              :to="{ name: 'map', params: { code: countryCode } }"
+            >
+              <MapIcon />
+              Show on map
+            </RouterLink>
             <IconButton
               v-if="canFavoriteCountry && isCountryFavorited"
               :icon-component="StarFilled"
@@ -280,6 +298,23 @@ watch(
 </template>
 
 <style scoped>
+.map-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  font-size: var(--atlas-text-md);
+  min-height: var(--atlas-touch-target);
+}
+.map-link svg {
+  width: 1rem;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  fill: none;
+}
+.map-link:hover {
+  text-decoration: underline;
+}
 .detail-page {
   --tone: var(--atlas-default-accent);
   --surface: var(--atlas-surface);

@@ -4,15 +4,13 @@ import { storeToRefs } from 'pinia'
 import { RouterLink, useRoute } from 'vue-router'
 import Github from '@/assets/icons/Github.vue'
 import Info from '@/assets/icons/Info.vue'
+import MapIcon from '@/assets/icons/MapIcon.vue'
 import OfflineComplete from '@/assets/icons/OfflineComplete.vue'
 import OfflineDownload from '@/assets/icons/OfflineDownload.vue'
 import countriesJson from '@/data/current-license-plates.json'
 import type { ICountryData } from '@/models/country.model'
 import type { IOfflineImageSummary } from '@/pwa/offlineDetailImages'
-import {
-  downloadableDetailImageCountries,
-  getOfflineImageSummary,
-} from '@/pwa/offlineDetailImages'
+import { downloadableDetailImageCountries, getOfflineImageSummary } from '@/pwa/offlineDetailImages'
 import { useCountriesStore } from '@/stores/countries'
 import logo from '@/assets/logo.svg'
 import AboutDialog from './AboutDialog.vue'
@@ -134,6 +132,19 @@ onBeforeUnmount(() => {
         <span class="title">Plate Atlas</span>
       </RouterLink>
 
+      <nav aria-label="Browse plates">
+        <RouterLink to="/overview" :aria-current="route.name !== 'map' ? 'page' : undefined">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2" />
+          </svg>
+          List
+        </RouterLink>
+        <RouterLink to="/map" :aria-current="route.name === 'map' ? 'page' : undefined">
+          <MapIcon />
+          Map
+        </RouterLink>
+      </nav>
+
       <div class="header-actions">
         <button
           v-if="showOfflineImagesAction"
@@ -233,12 +244,52 @@ onBeforeUnmount(() => {
 }
 
 .header-actions {
+  margin-left: auto;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--atlas-spacing-2xs);
   flex: 0 0 auto;
   min-width: 0;
+}
+
+nav,
+nav a {
+  display: flex;
+  align-items: center;
+}
+
+nav {
+  gap: var(--atlas-spacing-2xs);
+}
+
+nav a {
+  gap: var(--atlas-spacing-xs);
+  min-height: var(--atlas-action-height-compact);
+  padding-inline: var(--atlas-spacing-sm);
+  border-radius: var(--atlas-radius-control);
+  color: var(--muted);
+  font-size: var(--atlas-text-md);
+}
+
+nav a:hover,
+nav a[aria-current='page'] {
+  background: var(--atlas-control-hover);
+  color: var(--text);
+}
+
+nav a[aria-current='page'] {
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-weight: 500;
+}
+
+nav svg {
+  width: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
 .icon-link {
@@ -288,15 +339,42 @@ onBeforeUnmount(() => {
 @media (max-width: 760px) {
   .header {
     border-bottom: none;
-    padding: 0 var(--atlas-page-gutter-mobile);
   }
 
   .header-inner {
     min-height: var(--atlas-header-height-mobile);
   }
 
-  .brand-link {
-    gap: var(--atlas-spacing-sm);
+  nav {
+    position: fixed;
+    z-index: 40;
+    inset: auto 0 0;
+    height: var(--atlas-mobile-nav-height);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--atlas-elevated-bg);
+    border-top: 1px solid var(--line);
+    gap: 0;
+  }
+
+  nav a {
+    flex: 1;
+    height: 100%;
+    justify-content: center;
+    border-radius: 0;
+    font-size: 0.94rem;
+    gap: 0.55rem;
+  }
+
+  nav a[aria-current='page'] {
+    box-shadow: inset 0 2px var(--muted);
+  }
+
+  nav a:focus-visible {
+    outline-offset: -4px;
+  }
+
+  nav svg {
+    width: 1.2rem;
   }
 
   .logo {
