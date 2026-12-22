@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { select } from 'd3-selection'
+import IconButton from '@/components/shared/IconButton.vue'
 import { zoom, zoomIdentity, type D3ZoomEvent } from 'd3-zoom'
 
 export interface Viewpoint {
@@ -570,26 +571,15 @@ function isSelected(shape: MapShape) {
       Arrows to explore · Page Up/Down to cycle · +/− to zoom · Enter to select
     </div>
     <div class="tools">
-      <button
-        aria-label="Zoom in"
-        title="Zoom in"
-        :disabled="transform.k >= 120"
-        @click="zoomBy(1.7)"
-      >
+      <IconButton label="Zoom in" :disabled="transform.k >= 120" @click="zoomBy(1.7)">
         <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>
-      </button>
-      <button
-        aria-label="Zoom out"
-        title="Zoom out"
-        :disabled="transform.k <= 1"
-        @click="zoomBy(1 / 1.7)"
-      >
+      </IconButton>
+      <IconButton label="Zoom out" :disabled="transform.k <= 1" @click="zoomBy(1 / 1.7)">
         <svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg>
-      </button>
-      <button aria-label="Reset map view" title="Reset map view" @click="reset()">
+      </IconButton>
+      <IconButton label="Reset map view" @click="reset()">
         <svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 2 8" /></svg>
-        <span>Reset view</span>
-      </button>
+      </IconButton>
     </div>
     <div v-if="hover" class="hint" :style="position">{{ hover }}</div>
   </div>
@@ -748,28 +738,15 @@ circle {
   top: var(--atlas-spacing-sm);
   right: var(--atlas-spacing-sm);
 }
-.tools span {
-  display: none;
+.tools button {
+  display: flex;
+  border-radius: 0;
+  outline-offset: -3px;
 }
-button {
-  display: grid;
-  place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  cursor: pointer;
-}
-button + button {
+.tools button + button {
   border-top: 1px solid var(--line);
 }
-button:disabled {
-  color: var(--atlas-muted-action);
-  cursor: default;
-}
-button:hover:enabled {
-  background: var(--atlas-control-hover);
-}
 button svg {
-  width: 1.15rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -786,18 +763,14 @@ button svg {
   pointer-events: none;
 }
 @media (pointer: coarse) {
-  button {
-    width: var(--atlas-touch-target);
-    height: var(--atlas-touch-target);
-  }
   .hint {
     display: none;
   }
 }
-@media (max-width: 850px) {
-  button {
-    width: var(--atlas-touch-target);
-    height: var(--atlas-touch-target);
+@media (min-width: 851px) and (pointer: fine) {
+  .tools button {
+    width: 2.4rem;
+    height: 2.4rem;
   }
 }
 .tools {
@@ -825,7 +798,7 @@ button svg {
     display: flex;
     bottom: 0.15rem;
   }
-  button + button {
+  .tools button + button {
     border-top: none;
     border-left: 1px solid var(--line);
   }

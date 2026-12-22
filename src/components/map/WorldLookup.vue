@@ -2,7 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { getToneStyle } from '@/constants/continentTone'
 import { pickMirroredAssetUrl } from '@/utils/assetUrl'
-import { resultsFor, remember, hitId, matchCount, type Hit } from './lookup'
+import { resultsFor, remember, hitId, type Hit } from './lookup'
+import LookupStatus from './LookupStatus.vue'
 import CodeChip from '@/components/shared/CodeChip.vue'
 const props = defineProps<{ query: string }>()
 defineEmits<{ open: [hit: Hit] }>()
@@ -23,9 +24,7 @@ function limit(title: string) {
 }
 </script>
 <template>
-  <p role="status" :class="{ 'sr-only': count }">
-    {{ count ? matchCount(query, count) : 'No matches. Try a country, region or plate code.' }}
-  </p>
+  <LookupStatus :query="query" :count="count" hint="Try a country, region or plate code." />
   <div v-if="count" :key="query" class="matches">
     <section v-for="group in groups" :key="group.title">
       <div class="group-title">

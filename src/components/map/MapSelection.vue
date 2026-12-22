@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import StarEmpty from '@/assets/icons/StarEmpty.vue'
 import StarFilled from '@/assets/icons/StarFilled.vue'
 import Close from '@/assets/icons/Close.vue'
+import IconButton from '@/components/shared/IconButton.vue'
 import { saved, toggleSaved } from './lookup'
 import type { MapShape } from './MapCanvas.vue'
 import type { ICountryDetailCode } from '@/models/country.model'
@@ -17,7 +18,7 @@ const props = defineProps<{
   marker: boolean
 }>()
 defineEmits<{ clear: []; select: [code: string] }>()
-const close = ref<HTMLButtonElement>()
+const close = ref<InstanceType<typeof IconButton>>()
 const wide = window.matchMedia('(min-width:851px)').matches
 defineExpose({ focus: () => close.value?.focus({ preventScroll: true }) })
 const states: Record<string, string> = {
@@ -67,7 +68,7 @@ function favoriteCode() {
   <section class="selection" aria-live="polite">
     <div class="top">
       <span v-if="active" class="plate">{{ label }}</span>
-      <button v-if="active" aria-label="Copy code" title="Copy code" @click="copyCode">
+      <IconButton v-if="active" label="Copy code" @click="copyCode">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -78,25 +79,18 @@ function favoriteCode() {
           <rect x="8" y="8" width="12" height="13" rx="2" />
           <path d="M15 5V4Q15 3 14 3H5Q3 3 3 5V14Q3 16 5 16" />
         </svg>
-      </button>
-      <button
+      </IconButton>
+      <IconButton
         v-if="active && !shape?.prefix"
         :aria-pressed="favorite"
-        :aria-label="favorite ? 'Remove saved area' : 'Save area'"
-        :title="favorite ? 'Remove saved area' : 'Save area'"
+        :label="favorite ? 'Remove saved area' : 'Save area'"
         @click="favoriteCode"
       >
         <StarFilled v-if="favorite" /><StarEmpty v-else />
-      </button>
-      <button
-        ref="close"
-        class="dismiss"
-        aria-label="Clear selected area"
-        title="Clear selected area"
-        @click="$emit('clear')"
-      >
+      </IconButton>
+      <IconButton ref="close" class="dismiss" label="Clear selected area" @click="$emit('clear')">
         <Close />
-      </button>
+      </IconButton>
     </div>
     <p v-if="feedback" role="status">{{ feedback }}</p>
     <small v-if="shape?.state && country === 'd'">{{ states[shape.state] }}</small>
@@ -189,27 +183,14 @@ details:not([open]) {
   margin-right: 0.65rem;
   user-select: all;
 }
-button {
-  display: grid;
-  place-items: center;
-  min-height: 2.5rem;
-  min-width: 2.5rem;
-  cursor: pointer;
-  border-radius: 0.4rem;
-  color: var(--text);
-}
-button:hover {
-  background: var(--atlas-control-hover);
+.top button {
+  flex: none;
 }
 button[aria-pressed='true'] {
   color: var(--atlas-favorite);
 }
 .dismiss {
   margin-left: auto;
-}
-svg {
-  width: 1.15rem;
-  height: 1.15rem;
 }
 h2 {
   font-size: 1.04rem;
@@ -231,11 +212,16 @@ p {
   margin-top: 0.4rem;
 }
 .choices button {
+  cursor: pointer;
+  border-radius: var(--atlas-radius-control);
   min-height: 2rem;
   padding: 0.25rem 0.55rem;
   border: 1px solid var(--line);
   font-size: 0.83rem;
   font-weight: 500;
+}
+.choices button:hover {
+  background: var(--atlas-control-hover);
 }
 .details-link {
   display: inline-flex;
@@ -253,7 +239,6 @@ p {
     max-height: none;
     overflow: visible;
   }
-  .top button,
   .choices button,
   .details-link {
     min-height: var(--atlas-touch-target);

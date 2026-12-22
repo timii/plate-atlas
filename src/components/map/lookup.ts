@@ -8,11 +8,6 @@ export function normalize(value: string) {
   return value.trim().toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '')
 }
 
-export function matchCount(query: string, count: number) {
-  if (!query.trim()) return ''
-  return `${count} ${count === 1 ? 'match' : 'matches'} for “${query.trim()}”.`
-}
-
 export const countries = [...countriesJson.countries].sort((a, b) =>
   a.country.localeCompare(b.country),
 )

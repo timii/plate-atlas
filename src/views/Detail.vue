@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { useCountriesStore } from '@/stores/countries'
 import { isOfTypeCodes, isOfTypeExampleImages } from '@/models/country.model'
 import countriesJson from '@/data/current-license-plates.json'
-import IconButton from '@/components/detail/IconButton.vue'
+import IconButton from '@/components/shared/IconButton.vue'
 import MapIcon from '@/assets/icons/MapIcon.vue'
 import StarEmpty from '@/assets/icons/StarEmpty.vue'
 import StarFilled from '@/assets/icons/StarFilled.vue'
@@ -260,21 +260,15 @@ watch(
               Show on map
             </RouterLink>
             <IconButton
-              v-if="canFavoriteCountry && isCountryFavorited"
-              :icon-component="StarFilled"
-              color="var(--atlas-favorite)"
+              v-if="canFavoriteCountry"
+              class="favorite"
               :label="favoriteButtonLabel"
-              :pressed="true"
+              :aria-pressed="isCountryFavorited"
               @click="onFavoriteClick"
-            />
-            <IconButton
-              v-else-if="canFavoriteCountry"
-              :icon-component="StarEmpty"
-              color="var(--atlas-muted-action)"
-              :label="favoriteButtonLabel"
-              :pressed="false"
-              @click="onFavoriteClick"
-            />
+            >
+              <StarFilled v-if="isCountryFavorited" />
+              <StarEmpty v-else />
+            </IconButton>
           </template>
         </PageHeader>
 
@@ -298,6 +292,13 @@ watch(
 </template>
 
 <style scoped>
+.favorite {
+  --icon-size: 1.5rem;
+  color: var(--atlas-muted-action);
+}
+.favorite[aria-pressed='true'] {
+  color: var(--atlas-favorite);
+}
 .map-link {
   display: flex;
   align-items: center;

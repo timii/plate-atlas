@@ -12,19 +12,17 @@ import MapCanvas, {
 } from '@/components/map/MapCanvas.vue'
 import MapSheet from '@/components/map/MapSheet.vue'
 import Search from '@/assets/icons/Search.vue'
+import ChevronDown from '@/assets/icons/ChevronDown.vue'
+import ChevronUp from '@/assets/icons/ChevronUp.vue'
+import IconButton from '@/components/shared/IconButton.vue'
 import SearchBar from '@/components/shared/SearchBar.vue'
 import CodeChip from '@/components/shared/CodeChip.vue'
+import Dropdown from '@/components/shared/Dropdown.vue'
 import EmptyState from '@/components/shared/EmptyState.vue'
 import MapSelection from '@/components/map/MapSelection.vue'
+import LookupStatus from '@/components/map/LookupStatus.vue'
 import WorldLookup from '@/components/map/WorldLookup.vue'
-import {
-  countries,
-  normalize,
-  remember,
-  hitId,
-  matchCount,
-  type Hit,
-} from '@/components/map/lookup'
+import { countries, normalize, remember, hitId, type Hit } from '@/components/map/lookup'
 import type { Viewpoint } from '@/components/map/MapCanvas.vue'
 import { CONTINENT_TONE_MAP, getContinentTone, getToneStyle } from '@/constants/continentTone'
 
@@ -72,7 +70,19 @@ window.visualViewport?.addEventListener('resize', resizeLookup)
 onBeforeUnmount(() => window.visualViewport?.removeEventListener('resize', resizeLookup))
 let origin: HTMLButtonElement | undefined
 const level = ref(compactHeight.matches ? 0 : 1)
-const labels = ref<'auto' | 'codes' | 'names' | 'none'>('auto')
+const labelModes = [
+  { id: 1, value: 'auto', label: 'Auto' },
+  { id: 2, value: 'codes', label: 'Codes' },
+  { id: 3, value: 'names', label: 'Names' },
+  { id: 4, value: 'none', label: 'No labels' },
+] as const
+const labels = ref<(typeof labelModes)[number]['value']>('auto')
+const labelsOpen = ref(false)
+const labelItems = computed(() =>
+  labelModes
+    .filter(({ value }) => !regional.value?.outline || value === 'names' || value === 'none')
+    .map((mode) => ({ ...mode, selected: labels.value === mode.value })),
+)
 const osm = computed(() => ['cgo', 'cl', 'ma', 'sk', 'srb', 'hr'].includes(key.value))
 const borders = ref(true)
 const expanded = ref(false)
@@ -91,7 +101,7 @@ onBeforeUnmount(() => window.removeEventListener('pointerdown', dismissSettings)
 const stackedLayout = window.matchMedia(
   '(max-width:639px), (max-width:850px) and (min-height:501px)',
 )
-const expandedButton = ref<HTMLButtonElement>()
+const expandedButton = ref<InstanceType<typeof IconButton>>()
 function toggleFullscreen() {
   expanded.value = !expanded.value
   if (expanded.value && stackedLayout.matches) level.value = 0
@@ -358,7 +368,7 @@ function clearArea() {
         <span v-if="!country" class="total">{{ countries.length }} countries and territories</span>
       </div>
       <div class="display">
-        <details ref="settings" class="settings">
+        <details ref="settings" class="settings" @toggle="labelsOpen = false">
           <summary aria-label="Map options" title="Map options">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" />
@@ -366,15 +376,13 @@ function clearArea() {
             <span>Map options</span>
           </summary>
           <div class="options">
-            <label
-              >Labels
-              <select v-model="labels" aria-label="Map labels">
-                <option v-if="!regional?.outline" value="auto">Auto</option>
-                <option v-if="!regional?.outline" value="codes">Codes</option>
-                <option value="names">Names</option>
-                <option value="none">No labels</option>
-              </select></label
-            >
+            <Dropdown
+              label="Labels"
+              :list="labelItems"
+              :open="labelsOpen"
+              @toggle="labelsOpen = $event"
+              @select="labels = $event.value"
+            />
             <label v-if="regional?.borders"
               ><input v-model="borders" type="checkbox" /> State borders</label
             >
@@ -402,11 +410,10 @@ function clearArea() {
             </div>
           </div>
         </details>
-        <button
+        <IconButton
           class="toggle-sidebar"
           :aria-expanded="!sidebarHidden"
-          :aria-label="sidebarHidden ? 'Show search panel' : 'Hide search panel'"
-          :title="sidebarHidden ? 'Show search panel' : 'Hide search panel'"
+          :label="sidebarHidden ? 'Show search panel' : 'Hide search panel'"
           @click="sidebarHidden = !sidebarHidden"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -414,11 +421,11 @@ function clearArea() {
             <path d="M14 4v16" />
             <path :d="sidebarHidden ? 'm10 9-3 3 3 3' : 'm7 9 3 3-3 3'" />
           </svg>
-        </button>
-        <button
+        </IconButton>
+        <IconButton
           ref="expandedButton"
           :aria-pressed="expanded"
-          :aria-label="expanded ? 'Exit full screen' : 'Full screen'"
+          :label="expanded ? 'Exit full screen' : 'Full screen'"
           @click="toggleFullscreen"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -430,7 +437,7 @@ function clearArea() {
               "
             />
           </svg>
-        </button>
+        </IconButton>
       </div>
     </header>
     <div class="explorer" :data-level="level">
@@ -500,7 +507,8 @@ function clearArea() {
               >{{ countryCodeLabel(country.code) }} ·
               <span class="country-word">Country </span>info</span
             >
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+            <ChevronUp v-if="infoOpen" aria-hidden="true" />
+            <ChevronDown v-else aria-hidden="true" />
           </button>
         </template>
         <aside v-if="!country" ref="panel" aria-label="Country lookup">
@@ -589,14 +597,17 @@ function clearArea() {
               placeholder="Search by area or code"
               aria-label="Search area codes"
             />
-            <p role="status" :class="{ 'sr-only': areaResults.length }">
-              {{
-                areaResults.length
-                  ? matchCount(search, areaResults.length)
-                  : 'No matching areas or codes.'
-              }}
-            </p>
-            <div class="results areas" :class="{ 'long-codes': longCodes }" :key="query">
+            <LookupStatus
+              :query="search"
+              :count="areaResults.length"
+              hint="Try another area name or plate code."
+            />
+            <div
+              v-if="areaResults.length"
+              class="results areas"
+              :class="{ 'long-codes': longCodes }"
+              :key="query"
+            >
               <template v-for="(area, i) in areaResults" :key="area.code">
                 <h3 v-if="query && i === 0 && exact(area.code)">Exact code</h3>
                 <h3 v-else-if="i > 0 && exact(areaResults[i - 1]!.code) && !exact(area.code)">
@@ -867,23 +878,17 @@ figure img {
   gap: 0.65rem;
   flex: none;
 }
-.display select,
 .display button {
+  --icon-size: 1.1rem;
+  width: 2.35rem;
+  height: 2.35rem;
   border: 1px solid var(--line);
-  border-radius: var(--atlas-radius-control);
-  padding: 0.35rem 0.55rem;
-  min-height: 2.35rem;
   background: var(--surface);
   color: var(--text);
-  cursor: pointer;
 }
 .display label {
   gap: 0.4rem;
   cursor: pointer;
-}
-.display button {
-  display: grid;
-  place-items: center;
 }
 .display svg {
   width: 1.1rem;
@@ -929,13 +934,8 @@ figure img {
     max-height: 1rem;
   }
   .country-toggle svg {
-    width: 1rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-  }
-  .country-toggle[aria-expanded='true'] svg {
-    transform: rotate(180deg);
+    margin: 0;
+    color: inherit;
   }
 
   .map-page {
@@ -984,14 +984,9 @@ figure img {
     gap: 0.5rem;
     font-size: 0.81rem;
   }
-  .display select,
   .display button,
   .display label {
-    min-height: 2.75rem;
-  }
-  .display select {
-    min-width: 7rem;
-    padding-inline: 0.65rem;
+    min-height: var(--atlas-touch-target);
   }
   .display button {
     width: 2.75rem;
@@ -1150,16 +1145,17 @@ figure img {
   display: none;
 }
 .settings summary:hover,
-.display button:hover,
 .settings[open] summary {
   background: var(--atlas-control-hover);
 }
 .options {
+  --dropdown-max-height: max(5rem, calc(100dvh - 13rem));
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
   width: min(19rem, calc(100vw - 2 * var(--atlas-page-gutter)));
-  z-index: 10;
+  /* The listbox can overlap the bottom navigation on short landscape screens. */
+  z-index: 51;
   background: var(--atlas-elevated-bg);
   border: 1px solid var(--line);
   box-shadow: var(--atlas-panel-shadow);
@@ -1167,9 +1163,6 @@ figure img {
   border-radius: 0.75rem;
   display: grid;
   gap: var(--atlas-spacing-sm);
-}
-.options label:first-child {
-  justify-content: space-between;
 }
 .options .legend {
   justify-content: start;

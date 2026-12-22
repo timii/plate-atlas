@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import ChevronDown from '@/assets/icons/ChevronDown.vue'
+import ChevronUp from '@/assets/icons/ChevronUp.vue'
+import IconButton from '@/components/shared/IconButton.vue'
 
 const level = defineModel<number>({ required: true })
 defineProps<{ title: string }>()
@@ -98,21 +101,18 @@ function end(event: PointerEvent) {
         @click="cycle"
       >
         <span>{{ title }}</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path :d="level === 2 ? 'M5 9l7 7 7-7' : 'M5 15l7-7 7 7'" />
-        </svg>
+        <ChevronDown v-if="level === 2" aria-hidden="true" />
+        <ChevronUp v-else aria-hidden="true" />
       </button>
       <slot name="action" />
-      <button
+      <IconButton
         v-if="level === 1"
         class="collapse-panel"
-        type="button"
-        aria-label="Collapse panel"
-        title="Collapse panel"
+        label="Collapse panel"
         @click="collapse"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8l6 6 6-6M5 19h14" /></svg>
-      </button>
+      </IconButton>
     </div>
     <slot />
   </section>
@@ -122,7 +122,7 @@ function end(event: PointerEvent) {
   display: contents;
 }
 .sheet-bar,
-.collapse-panel,
+.sheet-bar .collapse-panel,
 .handle {
   display: none;
 }
@@ -189,19 +189,17 @@ function end(event: PointerEvent) {
   .sheet-bar:has(.collapse-panel) {
     padding-right: 0.25rem;
   }
-  .collapse-panel {
-    display: grid;
-    place-items: center;
+  .sheet-bar .collapse-panel {
+    display: inline-flex;
     flex: none;
-    width: var(--atlas-touch-target);
-    height: var(--atlas-touch-target);
-    cursor: pointer;
     margin-left: 0.25rem;
   }
-  .handle svg,
-  .collapse-panel svg {
-    width: 1.1rem;
+  .handle svg {
     flex: none;
+    margin: 0;
+    color: var(--muted);
+  }
+  .collapse-panel svg {
     fill: none;
     stroke: var(--muted);
     stroke-width: 2;
