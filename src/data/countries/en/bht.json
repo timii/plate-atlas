@@ -3,19 +3,23 @@
   "entries": [
     {
       "code": "1",
-      "name": "Western Bhutan"
+      "name": "Thimphu"
     },
     {
       "code": "2",
-      "name": "Central Bhutan"
+      "name": "Phuentsholing"
     },
     {
       "code": "3",
-      "name": "Eastern Bhutan"
+      "name": "Gelephu"
     },
     {
       "code": "4",
-      "name": "Southern Bhutan"
+      "name": "Samdrup Jongkhar"
+    },
+    {
+      "code": "5",
+      "name": "Monggar"
     }
   ]
 }

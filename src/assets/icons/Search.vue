@@ -1,0 +1,13 @@
+<template>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
+    <circle cx="10.5" cy="10.5" r="7" />
+    <path d="m16 16 5 5" />
+  </svg>
+</template>

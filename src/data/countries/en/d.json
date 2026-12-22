@@ -3,7 +3,7 @@
   "entries": [
     {
       "code": "A",
-      "name": "Augsburg City"
+      "name": "Augsburg City and District"
     },
     {
       "code": "AA",
@@ -11,7 +11,7 @@
     },
     {
       "code": "AB",
-      "name": "Aschaffenburg District"
+      "name": "Aschaffenburg City and District"
     },
     {
       "code": "ABG",
@@ -59,11 +59,12 @@
     },
     {
       "code": "AN",
-      "name": "Ansbach District"
+      "name": "Ansbach City and District"
     },
     {
       "code": "ANA",
-      "name": "Erzgebirge District"
+      "name": "Erzgebirge District",
+      "alias": "Annaberg"
     },
     {
       "code": "ANG",
@@ -71,7 +72,8 @@
     },
     {
       "code": "ANK",
-      "name": "Vorpommern-Greifswald District(Excluding Greifswald City)"
+      "name": "Vorpommern-Greifswald District (Excluding Greifswald City)",
+      "alias": "Anklam"
     },
     {
       "code": "AÖ",
@@ -107,7 +109,8 @@
     },
     {
       "code": "AT",
-      "name": "Mecklenburgische Seenplatte District(Excluding Neubrandenburg City)"
+      "name": "Mecklenburgische Seenplatte District (Excluding Neubrandenburg City)",
+      "alias": "Altentreptow"
     },
     {
       "code": "AU",
@@ -135,7 +138,7 @@
     },
     {
       "code": "BA",
-      "name": "Bamberg City"
+      "name": "Bamberg City and District"
     },
     {
       "code": "BAD",
@@ -155,7 +158,8 @@
     },
     {
       "code": "BBL",
-      "name": "Brandenburg Government, Landtag, and Police"
+      "name": "Brandenburg Government, Landtag, and Police",
+      "kind": "special"
     },
     {
       "code": "BC",
@@ -167,7 +171,8 @@
     },
     {
       "code": "BD",
-      "name": "German Bundestag, Bundesrat, Office of the Federal President, Federal Government and Ministries, Federal fiscal administration (incl. Federal Customs Service), and Federal Constitutional Court"
+      "name": "German Bundestag, Bundesrat, Office of the Federal President, Federal Government and Ministries, Federal fiscal administration (incl. Federal Customs Service), and Federal Constitutional Court",
+      "kind": "special"
     },
     {
       "code": "BE",
@@ -279,7 +284,8 @@
     },
     {
       "code": "BP",
-      "name": "German Federal Police"
+      "name": "German Federal Police",
+      "kind": "special"
     },
     {
       "code": "BRA",
@@ -311,7 +317,8 @@
     },
     {
       "code": "BSB",
-      "name": "Osnabrück District"
+      "name": "Osnabrück District",
+      "alias": "Bersenbrück"
     },
     {
       "code": "BSK",
@@ -319,7 +326,7 @@
     },
     {
       "code": "BT",
-      "name": "Bayreuth District"
+      "name": "Bayreuth City and District"
     },
     {
       "code": "BTF",
@@ -335,7 +342,8 @@
     },
     {
       "code": "BÜR",
-      "name": "Paderborn District"
+      "name": "Paderborn District",
+      "alias": "Büren"
     },
     {
       "code": "BÜS",
@@ -343,19 +351,23 @@
     },
     {
       "code": "BÜZ",
-      "name": "Rostock District"
+      "name": "Rostock District",
+      "alias": "Bützow"
     },
     {
       "code": "BW",
-      "name": "Federal Waterways and Shipping Administration"
+      "name": "Federal Waterways and Shipping Administration",
+      "kind": "special"
     },
     {
       "code": "BWL",
-      "name": "Baden-Württemberg Government, Landtag, and Police"
+      "name": "Baden-Württemberg Government, Landtag, and Police",
+      "kind": "special"
     },
     {
       "code": "BYL",
-      "name": "Bavaria Government and Landtag"
+      "name": "Bavaria Government and Landtag",
+      "kind": "special"
     },
     {
       "code": "BZ",
@@ -395,7 +407,7 @@
     },
     {
       "code": "CO",
-      "name": "Coburg CityCoburg District"
+      "name": "Coburg City and District"
     },
     {
       "code": "COC",
@@ -423,7 +435,7 @@
     },
     {
       "code": "DA",
-      "name": "Darmstadt City"
+      "name": "Darmstadt and Darmstadt-Dieburg District"
     },
     {
       "code": "DAH",
@@ -443,7 +455,7 @@
     },
     {
       "code": "DD",
-      "name": "Saxony Police"
+      "name": "Dresden City · also Saxony Police"
     },
     {
       "code": "DE",
@@ -471,7 +483,8 @@
     },
     {
       "code": "DIL",
-      "name": "Lahn-Dill District(Excluding Wetzlar City)"
+      "name": "Lahn-Dill District, including Wetzlar",
+      "alias": "Dillkreis (Dillenburg)"
     },
     {
       "code": "DIN",
@@ -495,7 +508,8 @@
     },
     {
       "code": "DM",
-      "name": "Mecklenburgische Seenplatte District(Excluding Neubrandenburg City)"
+      "name": "Mecklenburgische Seenplatte District (Excluding Neubrandenburg City)",
+      "alias": "Demmin"
     },
     {
       "code": "DN",
@@ -515,7 +529,8 @@
     },
     {
       "code": "DUD",
-      "name": "Göttingen District(Excluding Göttingen City)"
+      "name": "Göttingen District (Excluding Göttingen City)",
+      "alias": "Duderstadt"
     },
     {
       "code": "DÜW",
@@ -555,7 +570,8 @@
     },
     {
       "code": "ECK",
-      "name": "Rendsburg-Eckernförde District"
+      "name": "Rendsburg-Eckernförde District",
+      "alias": "Eckernförde"
     },
     {
       "code": "ED",
@@ -567,7 +583,7 @@
     },
     {
       "code": "EF",
-      "name": "Thuringia Police"
+      "name": "Erfurt City · also Thuringia Police"
     },
     {
       "code": "EG",
@@ -723,7 +739,7 @@
     },
     {
       "code": "FR",
-      "name": "Freiburg im Breisgau City"
+      "name": "Freiburg im Breisgau and Breisgau-Hochschwarzwald District"
     },
     {
       "code": "FRG",
@@ -735,11 +751,12 @@
     },
     {
       "code": "FRW",
-      "name": "Märkisch-Oderland District"
+      "name": "Märkisch-Oderland District",
+      "alias": "Bad Freienwalde"
     },
     {
       "code": "FS",
-      "name": "Moosburg an der Isar City(A subdivision of Freising District)"
+      "name": "Freising District, including Moosburg"
     },
     {
       "code": "FT",
@@ -751,7 +768,7 @@
     },
     {
       "code": "FÜ",
-      "name": "Fürth City"
+      "name": "Fürth City and District"
     },
     {
       "code": "FÜS",
@@ -791,7 +808,8 @@
     },
     {
       "code": "GDB",
-      "name": "Nordwestmecklenburg District(Excluding Wismar City)"
+      "name": "Nordwestmecklenburg District (Excluding Wismar City)",
+      "alias": "Gadebusch"
     },
     {
       "code": "GE",
@@ -847,11 +865,13 @@
     },
     {
       "code": "GMN",
-      "name": "Vorpommern-Rügen District(Excluding Stralsund City)"
+      "name": "Vorpommern-Rügen District (Excluding Stralsund City)",
+      "alias": "Grimmen"
     },
     {
       "code": "GN",
-      "name": "Main-Kinzig District(Excluding Hanau City)"
+      "name": "Main-Kinzig District (Excluding Hanau City)",
+      "alias": "Gelnhausen"
     },
     {
       "code": "GNT",
@@ -859,7 +879,7 @@
     },
     {
       "code": "GÖ",
-      "name": "Göttingen District(Excluding Göttingen City)"
+      "name": "Göttingen City and District"
     },
     {
       "code": "GOA",
@@ -927,11 +947,12 @@
     },
     {
       "code": "GVM",
-      "name": "Nordwestmecklenburg District(Excluding Wismar City)"
+      "name": "Nordwestmecklenburg District (Excluding Wismar City)",
+      "alias": "Grevesmühlen"
     },
     {
       "code": "GW",
-      "name": "Vorpommern-Greifswald District(Excluding Greifswald City)"
+      "name": "Vorpommern-Greifswald District (Excluding Greifswald City)"
     },
     {
       "code": "GZ",
@@ -939,7 +960,7 @@
     },
     {
       "code": "H",
-      "name": "Hanover City(A subdivision of Hanover Region)"
+      "name": "Hanover Region, including Hanover City"
     },
     {
       "code": "HA",
@@ -963,7 +984,7 @@
     },
     {
       "code": "HB",
-      "name": "Bremen City"
+      "name": "Bremen and Bremerhaven"
     },
     {
       "code": "HBN",
@@ -971,7 +992,8 @@
     },
     {
       "code": "HBS",
-      "name": "Harz District"
+      "name": "Harz District",
+      "alias": "Halberstadt"
     },
     {
       "code": "HC",
@@ -983,7 +1005,7 @@
     },
     {
       "code": "HD",
-      "name": "Rhein-Neckar District"
+      "name": "Heidelberg and Rhein-Neckar District"
     },
     {
       "code": "HDH",
@@ -1011,7 +1033,8 @@
     },
     {
       "code": "HEL",
-      "name": "Hesse Government and Landtag"
+      "name": "Hesse Government and Landtag",
+      "kind": "special"
     },
     {
       "code": "HER",
@@ -1031,11 +1054,12 @@
     },
     {
       "code": "HGN",
-      "name": "Ludwigslust-Parchim District"
+      "name": "Ludwigslust-Parchim District",
+      "alias": "Hagenow"
     },
     {
       "code": "HGW",
-      "name": "Greifswald City(A subdivision of Vorpommern-Greifswald District)"
+      "name": "Greifswald City (A subdivision of Vorpommern-Greifswald District)"
     },
     {
       "code": "HH",
@@ -1071,15 +1095,16 @@
     },
     {
       "code": "HMÜ",
-      "name": "Göttingen District(Excluding Göttingen City)"
+      "name": "Göttingen District (Excluding Göttingen City)",
+      "alias": "Hann. Münden"
     },
     {
       "code": "HN",
-      "name": "Heilbronn District"
+      "name": "Heilbronn City and District"
     },
     {
       "code": "HO",
-      "name": "Hof District"
+      "name": "Hof City and District"
     },
     {
       "code": "HOG",
@@ -1095,7 +1120,8 @@
     },
     {
       "code": "HOM",
-      "name": "Saarpfalz District(Excluding Sankt Ingbert City)"
+      "name": "Saarpfalz District (Excluding Sankt Ingbert City)",
+      "alias": "Saarpfalz-Kreis (Homburg)"
     },
     {
       "code": "HOR",
@@ -1131,11 +1157,11 @@
     },
     {
       "code": "HST",
-      "name": "Stralsund City(A subdivision of Vorpommern-Rügen District)"
+      "name": "Stralsund City (A subdivision of Vorpommern-Rügen District)"
     },
     {
       "code": "HU",
-      "name": "Main-Kinzig District"
+      "name": "Hanau and Main-Kinzig District"
     },
     {
       "code": "HV",
@@ -1147,7 +1173,7 @@
     },
     {
       "code": "HWI",
-      "name": "Wismar City(A subdivision of Nordwestmecklenburg District)"
+      "name": "Wismar City (A subdivision of Nordwestmecklenburg District)"
     },
     {
       "code": "HX",
@@ -1163,7 +1189,7 @@
     },
     {
       "code": "IGB",
-      "name": "St. Ingbert City(A subdivision of Saarpfalz District)"
+      "name": "St. Ingbert City (A subdivision of Saarpfalz District)"
     },
     {
       "code": "IK",
@@ -1199,7 +1225,8 @@
     },
     {
       "code": "JÜL",
-      "name": "Düren District"
+      "name": "Düren District",
+      "alias": "Jülich"
     },
     {
       "code": "K",
@@ -1207,7 +1234,7 @@
     },
     {
       "code": "KA",
-      "name": "Karlsruhe City"
+      "name": "Karlsruhe City and District"
     },
     {
       "code": "KB",
@@ -1243,7 +1270,7 @@
     },
     {
       "code": "KH",
-      "name": "Bad Kreuznach District(Excluding Bad Kreuznach City)"
+      "name": "Bad Kreuznach City and District"
     },
     {
       "code": "KI",
@@ -1259,7 +1286,7 @@
     },
     {
       "code": "KL",
-      "name": "Kaiserslautern District"
+      "name": "Kaiserslautern City and District"
     },
     {
       "code": "KLE",
@@ -1275,7 +1302,7 @@
     },
     {
       "code": "KN",
-      "name": "Konstanz District(Excluding Büsingen am Hochrhein Municipality)"
+      "name": "Konstanz District (Excluding Büsingen am Hochrhein Municipality)"
     },
     {
       "code": "KO",
@@ -1303,7 +1330,7 @@
     },
     {
       "code": "KS",
-      "name": "Kassel DistrictKassel City"
+      "name": "Kassel City and District"
     },
     {
       "code": "KT",
@@ -1327,7 +1354,8 @@
     },
     {
       "code": "KY",
-      "name": "Ostprignitz-Ruppin District"
+      "name": "Ostprignitz-Ruppin District",
+      "alias": "Kyritz"
     },
     {
       "code": "KYF",
@@ -1335,11 +1363,11 @@
     },
     {
       "code": "L",
-      "name": "Leipzig City"
+      "name": "Leipzig City and District"
     },
     {
       "code": "LA",
-      "name": "Landshut District"
+      "name": "Landshut City and District"
     },
     {
       "code": "LAN",
@@ -1371,7 +1399,7 @@
     },
     {
       "code": "LDK",
-      "name": "Lahn-Dill District(Excluding Wetzlar City)"
+      "name": "Lahn-Dill District, including Wetzlar"
     },
     {
       "code": "LDS",
@@ -1399,7 +1427,7 @@
     },
     {
       "code": "LH",
-      "name": "Coesfeld DistrictUnna District"
+      "name": "Coesfeld and Unna Districts"
     },
     {
       "code": "LI",
@@ -1455,11 +1483,13 @@
     },
     {
       "code": "LSA",
-      "name": "Saxony-Anhalt Government, Landtag, and Police"
+      "name": "Saxony-Anhalt Government, Landtag, and Police",
+      "kind": "special"
     },
     {
       "code": "LSN",
-      "name": "Saxony Government and Landtag,"
+      "name": "Saxony Government and Landtag,",
+      "kind": "special"
     },
     {
       "code": "LSZ",
@@ -1483,7 +1513,7 @@
     },
     {
       "code": "M",
-      "name": "Munich City"
+      "name": "Munich City and District"
     },
     {
       "code": "MA",
@@ -1511,7 +1541,8 @@
     },
     {
       "code": "MC",
-      "name": "Mecklenburgische Seenplatte District(Excluding Neubrandenburg City)"
+      "name": "Mecklenburgische Seenplatte District (Excluding Neubrandenburg City)",
+      "alias": "Malchin"
     },
     {
       "code": "MD",
@@ -1539,7 +1570,8 @@
     },
     {
       "code": "MEL",
-      "name": "Osnabrück District"
+      "name": "Osnabrück District",
+      "alias": "Melle"
     },
     {
       "code": "MER",
@@ -1583,7 +1615,7 @@
     },
     {
       "code": "MKK",
-      "name": "Main-Kinzig District(Excluding Hanau City)"
+      "name": "Main-Kinzig District (Excluding Hanau City)"
     },
     {
       "code": "ML",
@@ -1611,7 +1643,7 @@
     },
     {
       "code": "MON",
-      "name": "Aachen RegionDüren District"
+      "name": "Aachen Region and Düren District"
     },
     {
       "code": "MOS",
@@ -1631,7 +1663,7 @@
     },
     {
       "code": "MSE",
-      "name": "Mecklenburgische Seenplatte District(Excluding Neubrandenburg City)"
+      "name": "Mecklenburgische Seenplatte District (Excluding Neubrandenburg City)"
     },
     {
       "code": "MSH",
@@ -1643,7 +1675,8 @@
     },
     {
       "code": "MST",
-      "name": "Mecklenburgische Seenplatte District(Excluding Neubrandenburg City)"
+      "name": "Mecklenburgische Seenplatte District (Excluding Neubrandenburg City)",
+      "alias": "Mecklenburg-Strelitz"
     },
     {
       "code": "MTK",
@@ -1663,11 +1696,13 @@
     },
     {
       "code": "MÜR",
-      "name": "Mecklenburgische Seenplatte District(Excluding Neubrandenburg City)"
+      "name": "Mecklenburgische Seenplatte District (Excluding Neubrandenburg City)",
+      "alias": "Müritz"
     },
     {
       "code": "MVL",
-      "name": "Mecklenburg-Vorpommern Government, Landtag, and Police"
+      "name": "Mecklenburg-Vorpommern Government, Landtag, and Police",
+      "kind": "special"
     },
     {
       "code": "MW",
@@ -1683,7 +1718,7 @@
     },
     {
       "code": "MZ",
-      "name": "Mainz City"
+      "name": "Mainz and Mainz-Bingen District"
     },
     {
       "code": "MZG",
@@ -1707,7 +1742,7 @@
     },
     {
       "code": "NB",
-      "name": "Neubrandenburg City(A subdivision of Mecklenburgische Seenplatte District)"
+      "name": "Neubrandenburg City (A subdivision of Mecklenburgische Seenplatte District)"
     },
     {
       "code": "ND",
@@ -1731,7 +1766,7 @@
     },
     {
       "code": "NEC",
-      "name": "Coburg CityCoburg District"
+      "name": "Coburg City and District"
     },
     {
       "code": "NEN",
@@ -1763,7 +1798,8 @@
     },
     {
       "code": "NL",
-      "name": "Lower Saxony Government and Landtag"
+      "name": "Lower Saxony Government and Landtag",
+      "kind": "special"
     },
     {
       "code": "NM",
@@ -1803,11 +1839,12 @@
     },
     {
       "code": "NR",
-      "name": "Neuwied District(Excluding Neuwied City)"
+      "name": "Neuwied City and District"
     },
     {
       "code": "NRW",
-      "name": "North Rhine-Westphalia Government, Landtag, and State Police"
+      "name": "North Rhine-Westphalia Government, Landtag, and State Police",
+      "kind": "special"
     },
     {
       "code": "NT",
@@ -1819,7 +1856,8 @@
     },
     {
       "code": "NVP",
-      "name": "Vorpommern-Rügen District(Excluding Stralsund City)"
+      "name": "Vorpommern-Rügen District (Excluding Stralsund City)",
+      "alias": "Nordvorpommern"
     },
     {
       "code": "NW",
@@ -1827,7 +1865,7 @@
     },
     {
       "code": "NWM",
-      "name": "Nordwestmecklenburg District(Excluding Wismar City)"
+      "name": "Nordwestmecklenburg District (Excluding Wismar City)"
     },
     {
       "code": "NY",
@@ -1835,7 +1873,8 @@
     },
     {
       "code": "NZ",
-      "name": "Mecklenburgische Seenplatte District(Excluding Neubrandenburg City)"
+      "name": "Mecklenburgische Seenplatte District (Excluding Neubrandenburg City)",
+      "alias": "Neustrelitz"
     },
     {
       "code": "OA",
@@ -1875,7 +1914,7 @@
     },
     {
       "code": "OF",
-      "name": "Offenbach DistrictOffenbach am Main City"
+      "name": "Offenbach am Main and Offenbach District"
     },
     {
       "code": "OG",
@@ -1887,7 +1926,8 @@
     },
     {
       "code": "OHA",
-      "name": "Göttingen District(Excluding Göttingen City)"
+      "name": "Göttingen District (Excluding Göttingen City)",
+      "alias": "Osterode am Harz"
     },
     {
       "code": "ÖHR",
@@ -1907,7 +1947,7 @@
     },
     {
       "code": "OL",
-      "name": "Oldenburg City"
+      "name": "Oldenburg City and District"
     },
     {
       "code": "OP",
@@ -1919,7 +1959,7 @@
     },
     {
       "code": "OS",
-      "name": "Osnabrück District"
+      "name": "Osnabrück City and District"
     },
     {
       "code": "OSL",
@@ -1947,7 +1987,7 @@
     },
     {
       "code": "PA",
-      "name": "Passau City"
+      "name": "Passau City and District"
     },
     {
       "code": "PAF",
@@ -1979,7 +2019,7 @@
     },
     {
       "code": "PF",
-      "name": "Pforzheim City"
+      "name": "Pforzheim and Enzkreis"
     },
     {
       "code": "PI",
@@ -2015,11 +2055,12 @@
     },
     {
       "code": "PS",
-      "name": "Pirmasens City"
+      "name": "Pirmasens and Südwestpfalz District"
     },
     {
       "code": "PW",
-      "name": "Vorpommern-Greifswald District(Excluding Greifswald City)"
+      "name": "Vorpommern-Greifswald District (Excluding Greifswald City)",
+      "alias": "Pasewalk"
     },
     {
       "code": "PZ",
@@ -2035,7 +2076,7 @@
     },
     {
       "code": "R",
-      "name": "Regensburg City"
+      "name": "Regensburg City and District"
     },
     {
       "code": "RA",
@@ -2051,7 +2092,8 @@
     },
     {
       "code": "RDG",
-      "name": "Vorpommern-Rügen District(Excluding Stralsund City)"
+      "name": "Vorpommern-Rügen District (Excluding Stralsund City)",
+      "alias": "Ribnitz-Damgarten"
     },
     {
       "code": "RE",
@@ -2095,7 +2137,8 @@
     },
     {
       "code": "RM",
-      "name": "Mecklenburgische Seenplatte District(Excluding Neubrandenburg City)"
+      "name": "Mecklenburgische Seenplatte District (Excluding Neubrandenburg City)",
+      "alias": "Röbel (Müritz)"
     },
     {
       "code": "RN",
@@ -2103,7 +2146,7 @@
     },
     {
       "code": "RO",
-      "name": "Rosenheim District"
+      "name": "Rosenheim City and District"
     },
     {
       "code": "ROD",
@@ -2139,7 +2182,8 @@
     },
     {
       "code": "RPL",
-      "name": "Rhineland-Palatinate Government, Landtag, and State Police"
+      "name": "Rhineland-Palatinate Government, Landtag, and State Police",
+      "kind": "special"
     },
     {
       "code": "RS",
@@ -2163,7 +2207,8 @@
     },
     {
       "code": "RÜG",
-      "name": "Vorpommern-Rügen District(Excluding Stralsund City)"
+      "name": "Vorpommern-Rügen District (Excluding Stralsund City)",
+      "alias": "Rügen"
     },
     {
       "code": "RV",
@@ -2195,7 +2240,8 @@
     },
     {
       "code": "SAL",
-      "name": "Saarland Government, Landtag, and State Police"
+      "name": "Saarland Government, Landtag, and State Police",
+      "kind": "special"
     },
     {
       "code": "SAN",
@@ -2207,11 +2253,12 @@
     },
     {
       "code": "SB",
-      "name": "Saarbrücken Region(Excluding Völklingen City)"
+      "name": "Saarbrücken Region (Excluding Völklingen City)"
     },
     {
       "code": "SBG",
-      "name": "Vorpommern-Greifswald District(Excluding Greifswald City)"
+      "name": "Vorpommern-Greifswald District (Excluding Greifswald City)",
+      "alias": "Strasburg"
     },
     {
       "code": "SBK",
@@ -2259,7 +2306,8 @@
     },
     {
       "code": "SFB",
-      "name": "Oberspreewald-Lausitz District"
+      "name": "Oberspreewald-Lausitz District",
+      "alias": "Senftenberg"
     },
     {
       "code": "SFT",
@@ -2275,7 +2323,8 @@
     },
     {
       "code": "SH",
-      "name": "Schleswig-Holstein Government, Landtag, and Schleswig-Holstein Police"
+      "name": "Schleswig-Holstein Government, Landtag, and Schleswig-Holstein Police",
+      "kind": "special"
     },
     {
       "code": "SHA",
@@ -2315,7 +2364,7 @@
     },
     {
       "code": "SLE",
-      "name": "Düren DistrictEuskirchen District"
+      "name": "Düren and Euskirchen Districts"
     },
     {
       "code": "SLF",
@@ -2339,7 +2388,8 @@
     },
     {
       "code": "SLÜ",
-      "name": "Main-Kinzig District(Excluding Hanau City)"
+      "name": "Main-Kinzig District (Excluding Hanau City)",
+      "alias": "Schlüchtern"
     },
     {
       "code": "SLZ",
@@ -2395,7 +2445,7 @@
     },
     {
       "code": "SR",
-      "name": "Straubing City"
+      "name": "Straubing and Straubing-Bogen District"
     },
     {
       "code": "SRB",
@@ -2431,7 +2481,8 @@
     },
     {
       "code": "STO",
-      "name": "Sigmaringen District"
+      "name": "Sigmaringen District",
+      "alias": "Stockach"
     },
     {
       "code": "SU",
@@ -2447,7 +2498,7 @@
     },
     {
       "code": "SW",
-      "name": "Schweinfurt District"
+      "name": "Schweinfurt City and District"
     },
     {
       "code": "SWA",
@@ -2491,11 +2542,13 @@
     },
     {
       "code": "THL",
-      "name": "Thuringia Government and Landtag"
+      "name": "Thuringia Government and Landtag",
+      "kind": "special"
     },
     {
       "code": "THW",
-      "name": "Federal Agency for Technical Relief"
+      "name": "Federal Agency for Technical Relief",
+      "kind": "special"
     },
     {
       "code": "TIR",
@@ -2515,7 +2568,7 @@
     },
     {
       "code": "TR",
-      "name": "Trier-Saarburg DistrictTrier City"
+      "name": "Trier and Trier-Saarburg District"
     },
     {
       "code": "TS",
@@ -2543,7 +2596,8 @@
     },
     {
       "code": "UEM",
-      "name": "Vorpommern-Greifswald District(Excluding Greifswald City)"
+      "name": "Vorpommern-Greifswald District (Excluding Greifswald City)",
+      "alias": "Ueckermünde"
     },
     {
       "code": "UFF",
@@ -2555,7 +2609,7 @@
     },
     {
       "code": "UL",
-      "name": "Alb-Donau District"
+      "name": "Ulm and Alb-Donau District"
     },
     {
       "code": "UM",
@@ -2591,7 +2645,7 @@
     },
     {
       "code": "VG",
-      "name": "Vorpommern-Greifswald District(Excluding Greifswald City)"
+      "name": "Vorpommern-Greifswald District (Excluding Greifswald City)"
     },
     {
       "code": "VIB",
@@ -2607,7 +2661,7 @@
     },
     {
       "code": "VK",
-      "name": "Völklingen City(A subdivision of Saarbrücken Region)"
+      "name": "Völklingen City (A subdivision of Saarbrücken Region)"
     },
     {
       "code": "VOH",
@@ -2615,7 +2669,7 @@
     },
     {
       "code": "VR",
-      "name": "Vorpommern-Rügen District(Excluding Stralsund City)"
+      "name": "Vorpommern-Rügen District (Excluding Stralsund City)"
     },
     {
       "code": "VS",
@@ -2703,7 +2757,8 @@
     },
     {
       "code": "WIS",
-      "name": "Nordwestmecklenburg District(Excluding Wismar City)"
+      "name": "Nordwestmecklenburg District (Excluding Wismar City)",
+      "alias": "Wismar"
     },
     {
       "code": "WIT",
@@ -2723,7 +2778,8 @@
     },
     {
       "code": "WLG",
-      "name": "Vorpommern-Greifswald District(Excluding Greifswald City)"
+      "name": "Vorpommern-Greifswald District (Excluding Greifswald City)",
+      "alias": "Wolgast"
     },
     {
       "code": "WM",
@@ -2771,7 +2827,8 @@
     },
     {
       "code": "WRN",
-      "name": "Mecklenburgische Seenplatte District(Excluding Neubrandenburg City)"
+      "name": "Mecklenburgische Seenplatte District (Excluding Neubrandenburg City)",
+      "alias": "Waren"
     },
     {
       "code": "WS",
@@ -2795,7 +2852,8 @@
     },
     {
       "code": "WTL",
-      "name": "Osnabrück District"
+      "name": "Osnabrück District",
+      "alias": "Wittlage"
     },
     {
       "code": "WTM",
@@ -2803,7 +2861,7 @@
     },
     {
       "code": "WÜ",
-      "name": "Würzburg City"
+      "name": "Würzburg City and District"
     },
     {
       "code": "WUG",
@@ -2827,7 +2885,7 @@
     },
     {
       "code": "WZ",
-      "name": "Lahn-Dill District"
+      "name": "Lahn-Dill District, including Wetzlar"
     },
     {
       "code": "WZL",
@@ -2835,11 +2893,13 @@
     },
     {
       "code": "X",
-      "name": "NATO Headquarters in Germany"
+      "name": "NATO Headquarters in Germany",
+      "kind": "special"
     },
     {
       "code": "Y",
-      "name": "Bundeswehr (German Federal Military)"
+      "name": "Bundeswehr (German Federal Military)",
+      "kind": "special"
     },
     {
       "code": "Z",

@@ -3,9 +3,16 @@ import ChevronDown from '@/assets/icons/ChevronDown.vue'
 import ChevronUp from '@/assets/icons/ChevronUp.vue'
 import FieldLabel from '@/components/shared/FieldLabel.vue'
 import type { IDropdownItem } from '@/models/dropdown.model'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue'
-
-let dropdownIdCounter = 0
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useId,
+  watch,
+  type PropType,
+} from 'vue'
 
 const props = defineProps({
   label: {
@@ -25,7 +32,7 @@ const props = defineProps({
 const emits = defineEmits(['select', 'toggle'])
 const rootEl = ref<HTMLElement | null>(null)
 const triggerEl = ref<HTMLElement | null>(null)
-const baseId = `filter-dropdown-${++dropdownIdCounter}`
+const baseId = `filter-dropdown-${useId()}`
 const labelId = `${baseId}-label`
 const valueId = `${baseId}-value`
 const listboxId = `${baseId}-list`
@@ -107,7 +114,7 @@ function openFromTrigger(index: number) {
     return
   }
 
-  activeIndex.value = clampIndex(index)
+  focusOption(index)
 
   if (!props.open) {
     emits('toggle', true)
@@ -211,14 +218,24 @@ onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onDocumentPointerDown)
 })
 
+// A constrained list can hide the virtual focus while the trigger keeps DOM focus.
+watch(
+  activeOptionId,
+  (id) => {
+    if (!id) return
+    const option = document.getElementById(id)
+    const list = option?.parentElement
+    if (list && list.scrollHeight > list.clientHeight) {
+      option.scrollIntoView({ block: 'nearest' })
+    }
+  },
+  { flush: 'post' },
+)
+
 watch(
   () => props.open,
-  (isOpen) => {
-    if (!isOpen) {
-      return
-    }
-
-    syncActiveIndexToSelection()
+  (open) => {
+    if (!open) syncActiveIndexToSelection()
   },
 )
 
@@ -324,6 +341,9 @@ watch(
   z-index: 40;
   width: 100%;
   min-width: 12rem;
+  max-height: var(--dropdown-max-height, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--atlas-control-border-subtle);
   border-radius: var(--atlas-radius-control);
   background: var(--atlas-dropdown-surface);
@@ -381,6 +401,18 @@ watch(
     right: 0;
     width: 100%;
     min-width: 0;
+  }
+}
+
+@media (max-width: 850px), (pointer: coarse) {
+  .trigger,
+  .item {
+    min-height: var(--atlas-touch-target);
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
   }
 }
 </style>

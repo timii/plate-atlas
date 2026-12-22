@@ -3,43 +3,53 @@
   "entries": [
     {
       "code": "01",
-      "name": "Sud (Abidjan)"
+      "name": "Sud (Abidjan)",
+      "kind": "historical"
     },
     {
       "code": "02",
-      "name": "Centre-Ouest (Daola)"
+      "name": "Centre-Ouest (Daloa)",
+      "kind": "historical"
     },
     {
       "code": "03",
-      "name": "Nord (Korhogo)"
+      "name": "Nord (Korhogo)",
+      "kind": "historical"
     },
     {
       "code": "04",
-      "name": "Centre-Nord (Bouake)"
+      "name": "Centre-Nord (Bouake)",
+      "kind": "historical"
     },
     {
       "code": "05",
-      "name": "Est (Abengourou)"
+      "name": "Est (Abengourou)",
+      "kind": "historical"
     },
     {
       "code": "06",
-      "name": "Ouest (Man)"
+      "name": "Ouest (Man)",
+      "kind": "historical"
     },
     {
       "code": "07",
-      "name": "Centre (Yamoussoukro)"
+      "name": "Centre (Yamoussoukro)",
+      "kind": "historical"
     },
     {
       "code": "08",
-      "name": "Nord-Est (Bondoukou)"
+      "name": "Nord-Est (Bondoukou)",
+      "kind": "historical"
     },
     {
       "code": "09",
-      "name": "Sud-Ouest (San Pedro)"
+      "name": "Sud-Ouest (San Pedro)",
+      "kind": "historical"
     },
     {
       "code": "10",
-      "name": "Nord-Ouest (Odienne)"
+      "name": "Nord-Ouest (Odienne)",
+      "kind": "historical"
     }
   ]
 }

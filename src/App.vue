@@ -16,9 +16,8 @@ import Header from './components/header/Header.vue'
 }
 
 @media (max-width: 760px) {
-  /* keep the same static header flow on smaller screens */
   .app-main {
-    padding: 0 var(--atlas-page-gutter-mobile) 0;
+    padding-bottom: var(--atlas-mobile-nav-height);
   }
 }
 </style>

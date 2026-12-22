@@ -119,6 +119,16 @@ function detailStructuredData(
 }
 
 function seoEntryForRoute(route: RouteLocationNormalizedLoaded): SeoEntry {
+  if (route.name === 'map') {
+    const country = findCountry(route.params.code)
+    return {
+      canonicalPath: '/map',
+      title: `${country ? country.country + ' · ' : ''}License Plate Map | Plate Atlas`,
+      description: 'Explore country and regional license plate codes on an interactive world map.',
+      structuredData: [websiteSchema()],
+    }
+  }
+
   if (route.name === 'detail') {
     const matchedCountry = findCountry(route.params.code)
     const countryName = matchedCountry?.country ?? findCountryName(route.params.code)

@@ -1,19 +1,14 @@
 <script setup lang="ts">
-import { computed, useSlots } from 'vue'
-
 const props = defineProps<{
   title: string
   meta?: string
   metaAccent?: string
   description?: string
 }>()
-
-const slots = useSlots()
-const hasActions = computed(() => Boolean(slots.actions))
 </script>
 
 <template>
-  <header class="page-header" :class="{ 'page-header--with-actions': hasActions }">
+  <header class="page-header" :class="{ 'page-header--with-actions': $slots.actions }">
     <div class="copy">
       <h1>{{ props.title }}</h1>
       <p v-if="props.meta || props.metaAccent" class="meta">
@@ -22,7 +17,7 @@ const hasActions = computed(() => Boolean(slots.actions))
       </p>
       <p v-if="props.description" class="description">{{ props.description }}</p>
     </div>
-    <div v-if="hasActions" class="actions">
+    <div v-if="$slots.actions" class="actions">
       <slot name="actions" />
     </div>
   </header>
@@ -71,6 +66,8 @@ h1 {
 
 .actions {
   display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   align-self: flex-start;
   margin-top: calc(var(--atlas-spacing-xs) + 0.1rem);
 }
@@ -90,6 +87,23 @@ h1 {
 
   .page-header--with-actions .copy {
     max-width: calc(100% - 3rem);
+  }
+}
+
+@media (max-width: 540px) {
+  .page-header--with-actions {
+    flex-wrap: wrap;
+  }
+
+  .page-header--with-actions .copy {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .actions {
+    width: 100%;
+    margin-top: 0;
+    justify-content: space-between;
   }
 }
 </style>
