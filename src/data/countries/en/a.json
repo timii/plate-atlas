@@ -15,7 +15,8 @@
     },
     {
       "code": "BA",
-      "name": "Bad Aussee sub-district"
+      "name": "Bad Aussee sub-district",
+      "alias": "Bad Aussee, Altaussee, Grundlsee and Bad Mitterndorf"
     },
     {
       "code": "BB",
@@ -67,7 +68,7 @@
     },
     {
       "code": "E",
-      "name": "Eisenstadt"
+      "name": "Eisenstadt and Rust"
     },
     {
       "code": "EF",
@@ -111,7 +112,8 @@
     },
     {
       "code": "GB",
-      "name": "Gröbming sub-district"
+      "name": "Gröbming sub-district",
+      "alias": "Gröbming, Aich, Michaelerberg-Pruggern, Mitterberg-Sankt Martin, Ramsau am Dachstein, Sölk, Haus, Öblarn and Schladming"
     },
     {
       "code": "GD",
@@ -403,7 +405,7 @@
     },
     {
       "code": "SW",
-      "name": "Schwechat City"
+      "name": "Schwechat and Vienna Airport"
     },
     {
       "code": "SZ",
@@ -499,7 +501,8 @@
     },
     {
       "code": "WU",
-      "name": "Wien-Umgebung"
+      "name": "Wien-Umgebung",
+      "kind": "historical"
     },
     {
       "code": "WY",

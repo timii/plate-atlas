@@ -67,13 +67,14 @@ async function main() {
   }
 
   for (const [fileName, fileContents] of detailContents.entries()) {
-    if (!Array.isArray(fileContents)) {
+    const examples = Array.isArray(fileContents) ? fileContents : fileContents.examples
+    if (!Array.isArray(examples)) {
       continue
     }
 
     const countryCode = fileName.replace(/\.json$/i, '').toLowerCase()
 
-    fileContents.forEach((category, categoryIndex) => {
+    examples.forEach((category, categoryIndex) => {
       if (!category || typeof category !== 'object' || !Array.isArray(category.images)) {
         return
       }

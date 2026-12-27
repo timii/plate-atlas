@@ -1,3 +1,4 @@
+import { CONTINENT_TONE_MAP } from '@/constants/continentTone'
 import countriesJson from '@/data/current-license-plates.json'
 import type { ICountry, ICountryData } from '@/models/country.model'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
@@ -16,6 +17,11 @@ const seoBaseUrl = 'https://timii.github.io/plate-atlas'
 const defaultDescription =
   'Explore international vehicle registration codes and license plate formats by country or territory, code, and continent.'
 const countryData = countriesJson as ICountryData
+const overviewTitle = pageTitle('Countries and territories')
+
+function pageTitle(view: string, place?: string): string {
+  return `${place ? place + ' · ' : ''}${view} | Plate Atlas`
+}
 
 function siteUrl(path: string): string {
   return `${seoBaseUrl}${path}`
@@ -33,15 +39,6 @@ function findCountry(codeParam: string | string[] | undefined): ICountry | null 
       return normalizeCountryCode(country.code) === normalizeCountryCode(code)
     }) ?? null
   )
-}
-
-function findCountryName(codeParam: string | string[] | undefined): string {
-  const code = Array.isArray(codeParam) ? codeParam[0] : codeParam
-  if (!code) {
-    return 'Country or territory'
-  }
-
-  return findCountry(codeParam)?.country ?? code.toUpperCase()
 }
 
 function websiteSchema(): StructuredDataEntry {
@@ -74,7 +71,7 @@ function overviewStructuredData(): StructuredDataEntry[] {
     {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: 'Countries and territories | Plate Atlas',
+      name: overviewTitle,
       url: siteUrl('/overview'),
       description: defaultDescription,
       numberOfItems: countryData.countries.length,
@@ -82,11 +79,8 @@ function overviewStructuredData(): StructuredDataEntry[] {
   ]
 }
 
-function detailStructuredData(
-  countryName: string,
-  detailPath: string,
-  matchedCountry: ICountry | null,
-): StructuredDataEntry[] {
+function detailStructuredData(matchedCountry: ICountry, detailPath: string): StructuredDataEntry[] {
+  const countryName = matchedCountry.country
   return [
     websiteSchema(),
     breadcrumbSchema([
@@ -96,46 +90,62 @@ function detailStructuredData(
     {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
-      name: `${countryName} License Plate Format`,
+      name: pageTitle('Plate details', countryName),
       url: siteUrl(detailPath),
       description: `Explore license plate format details, regional identifiers, and example plates for ${countryName}.`,
       isPartOf: siteUrl('/overview'),
-      about: matchedCountry
-        ? {
-            '@type': 'Place',
-            name: matchedCountry.country,
-          }
-        : undefined,
-      keywords: matchedCountry
-        ? [
-            matchedCountry.country,
-            matchedCountry.code,
-            'license plate format',
-            'vehicle registration code',
-          ].join(', ')
-        : 'license plate format, vehicle registration code',
+      about: { '@type': 'Place', name: countryName },
+      keywords: [
+        countryName,
+        matchedCountry.code,
+        'license plate format',
+        'vehicle registration code',
+      ].join(', '),
     },
   ]
 }
 
 function seoEntryForRoute(route: RouteLocationNormalizedLoaded): SeoEntry {
+  if (route.name === 'map') {
+    const country = findCountry(route.params.code)
+    const filter = route.query.continent
+    const validFilter = typeof filter === 'string' && Object.hasOwn(CONTINENT_TONE_MAP, filter)
+    const place = country?.country ?? (validFilter ? filter : undefined)
+
+    return {
+      canonicalPath: '/map',
+      title: place ? pageTitle('Map', place) : pageTitle('World map'),
+      description: 'Explore country and regional license plate codes on an interactive world map.',
+      structuredData: [websiteSchema()],
+    }
+  }
+
   if (route.name === 'detail') {
     const matchedCountry = findCountry(route.params.code)
-    const countryName = matchedCountry?.country ?? findCountryName(route.params.code)
+    if (!matchedCountry) {
+      return {
+        canonicalPath: '/overview',
+        title: pageTitle('Country or territory not found'),
+        description: defaultDescription,
+        structuredData: [websiteSchema()],
+      }
+    }
+
+    const countryName = matchedCountry.country
     const detailPath = `/overview/${normalizeCountryCode(String(route.params.code ?? ''))}`
 
     return {
       canonicalPath: detailPath,
-      title: `${countryName} License Plate Format | Plate Atlas`,
+      title: pageTitle('Plate details', countryName),
       description: `Explore license plate format details, regional identifiers, and example plates for ${countryName}.`,
-      structuredData: detailStructuredData(countryName, detailPath, matchedCountry),
+      structuredData: detailStructuredData(matchedCountry, detailPath),
     }
   }
 
   // treat overview as default entry for the app and fallback route metadata
   return {
     canonicalPath: '/overview',
-    title: 'Plate Atlas | World License Plate Codes and Formats',
+    title: overviewTitle,
     description: defaultDescription,
     structuredData: overviewStructuredData(),
   }

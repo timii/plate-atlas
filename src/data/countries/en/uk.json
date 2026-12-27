@@ -626,6 +626,10 @@
       "name": "Brighton"
     },
     {
+      "code": "GW",
+      "name": "Brighton"
+    },
+    {
       "code": "GX",
       "name": "Brighton"
     },
@@ -723,51 +727,62 @@
     },
     {
       "code": "HW",
-      "name": "Portsmouth Isle of Wight"
+      "name": "Isle of Wight"
     },
     {
       "code": "KA",
-      "name": "Luton"
+      "name": "Borehamwood",
+      "alias": "Former office: Luton"
     },
     {
       "code": "KB",
-      "name": "Luton"
+      "name": "Borehamwood",
+      "alias": "Former office: Luton"
     },
     {
       "code": "KC",
-      "name": "Luton"
+      "name": "Borehamwood",
+      "alias": "Former office: Luton"
     },
     {
       "code": "KD",
-      "name": "Luton"
+      "name": "Borehamwood",
+      "alias": "Former office: Luton"
     },
     {
       "code": "KE",
-      "name": "Luton"
+      "name": "Borehamwood",
+      "alias": "Former office: Luton"
     },
     {
       "code": "KF",
-      "name": "Luton"
+      "name": "Borehamwood",
+      "alias": "Former office: Luton"
     },
     {
       "code": "KG",
-      "name": "Luton"
+      "name": "Borehamwood",
+      "alias": "Former office: Luton"
     },
     {
       "code": "KH",
-      "name": "Luton"
+      "name": "Borehamwood",
+      "alias": "Former office: Luton"
     },
     {
       "code": "KJ",
-      "name": "Luton"
+      "name": "Borehamwood",
+      "alias": "Former office: Luton"
     },
     {
       "code": "KK",
-      "name": "Luton"
+      "name": "Borehamwood",
+      "alias": "Former office: Luton"
     },
     {
       "code": "KL",
-      "name": "Luton"
+      "name": "Borehamwood",
+      "alias": "Former office: Luton"
     },
     {
       "code": "KM",
@@ -855,39 +870,48 @@
     },
     {
       "code": "LK",
-      "name": "Stanmore"
+      "name": "Borehamwood",
+      "alias": "Former office: Stanmore"
     },
     {
       "code": "LL",
-      "name": "Stanmore"
+      "name": "Borehamwood",
+      "alias": "Former office: Stanmore"
     },
     {
       "code": "LM",
-      "name": "Stanmore"
+      "name": "Borehamwood",
+      "alias": "Former office: Stanmore"
     },
     {
       "code": "LN",
-      "name": "Stanmore"
+      "name": "Borehamwood",
+      "alias": "Former office: Stanmore"
     },
     {
       "code": "LO",
-      "name": "Stanmore"
+      "name": "Borehamwood",
+      "alias": "Former office: Stanmore"
     },
     {
       "code": "LP",
-      "name": "Stanmore"
+      "name": "Borehamwood",
+      "alias": "Former office: Stanmore"
     },
     {
       "code": "LR",
-      "name": "Stanmore"
+      "name": "Borehamwood",
+      "alias": "Former office: Stanmore"
     },
     {
       "code": "LS",
-      "name": "Stanmore"
+      "name": "Borehamwood",
+      "alias": "Former office: Stanmore"
     },
     {
       "code": "LT",
-      "name": "Stanmore"
+      "name": "Borehamwood",
+      "alias": "Former office: Stanmore"
     },
     {
       "code": "LU",
@@ -959,7 +983,8 @@
     },
     {
       "code": "MN",
-      "name": "Manchester"
+      "name": "Reserved for the Isle of Man",
+      "kind": "special"
     },
     {
       "code": "MO",
@@ -1023,7 +1048,7 @@
     },
     {
       "code": "NF",
-      "name": "Newcastle"
+      "name": "No assignment in the DVLA memory tag table"
     },
     {
       "code": "NG",
@@ -1279,95 +1304,118 @@
     },
     {
       "code": "RA",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RB",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RC",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RD",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RE",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RF",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RG",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RH",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RJ",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RK",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RL",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RM",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RN",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RO",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RP",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RR",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RS",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RT",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RU",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RV",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RW",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RX",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "RY",
-      "name": "Reading"
+      "name": "Theale",
+      "alias": "Reading postal area"
     },
     {
       "code": "SA",
@@ -1687,7 +1735,7 @@
     },
     {
       "code": "YL",
-      "name": "Sheffield"
+      "name": "Leeds"
     },
     {
       "code": "YM",
@@ -1719,11 +1767,11 @@
     },
     {
       "code": "YU",
-      "name": "Sheffield"
+      "name": "Beverley"
     },
     {
       "code": "YV",
-      "name": "Beverley"
+      "name": "Sheffield"
     },
     {
       "code": "YW",

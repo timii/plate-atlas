@@ -1,41 +1,50 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial. Further division is made by the coat of arms of the corresponding city, placed after the regional identifier letters to denote subdivisions (Format: AB 123-CD).",
+  "format": "The first two letters identify one of 11 registration areas. On a standard plate, the coat of arms after the letters identifies the municipality where the administrative unit has its seat. Several units can share the same code.",
   "entries": [
     {
       "code": "CE",
-      "name": "Celje (Mestna občina Celje)"
+      "name": "Celje (Mestna občina Celje)",
+      "alias": "Laško, Mozirje, Slovenske Konjice, Šentjur pri Celju, Šmarje pri Jelšah, Velenje, Žalec"
     },
     {
       "code": "GO",
-      "name": "Nova Gorica (Mestna občina Nova Gorica)"
+      "name": "Nova Gorica (Mestna občina Nova Gorica)",
+      "alias": "Ajdovščina, Idrija, Tolmin"
     },
     {
       "code": "KK",
-      "name": "Krško (Mestna občina Krško)"
+      "name": "Krško (Mestna občina Krško)",
+      "alias": "Brežice, Sevnica"
     },
     {
       "code": "KP",
-      "name": "Koper (Mestna občina Koper)"
+      "name": "Koper (Mestna občina Koper)",
+      "alias": "Izola, Piran, Sežana, Ilirska Bistrica"
     },
     {
       "code": "KR",
-      "name": "Kranj (Mestna občina Kranj)"
+      "name": "Kranj (Mestna občina Kranj)",
+      "alias": "Jesenice, Radovljica, Škofja Loka, Tržič"
     },
     {
       "code": "LJ",
-      "name": "Ljubljana (Mestna občina Ljubljana)"
+      "name": "Ljubljana (Mestna občina Ljubljana)",
+      "alias": "Domžale, Grosuplje, Hrastnik, Kamnik, Kočevje, Litija, Logatec, Ribnica, Trbovlje, Vrhnika, Zagorje ob Savi, Cerknica"
     },
     {
       "code": "MB",
-      "name": "Maribor (Mestna občina Maribor)"
+      "name": "Maribor (Mestna občina Maribor)",
+      "alias": "Lenart, Ormož, Pesnica, Ptuj, Ruše, Slovenska Bistrica"
     },
     {
       "code": "MS",
-      "name": "Murska Sobota (Mestna občina Murska Sobota)"
+      "name": "Murska Sobota (Mestna občina Murska Sobota)",
+      "alias": "Gornja Radgona, Lendava, Ljutomer"
     },
     {
       "code": "NM",
-      "name": "Novo Mesto (Mestna občina Novo mesto)"
+      "name": "Novo Mesto (Mestna občina Novo mesto)",
+      "alias": "Črnomelj, Metlika, Trebnje"
     },
     {
       "code": "PO",
@@ -43,7 +52,8 @@
     },
     {
       "code": "SG",
-      "name": "Slovenj Gradec (Mestna občina Slovenj Gradec)"
+      "name": "Slovenj Gradec (Mestna občina Slovenj Gradec)",
+      "alias": "Dravograd, Radlje ob Dravi, Ravne na Koroškem"
     }
   ]
 }

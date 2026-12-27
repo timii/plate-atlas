@@ -1,0 +1,13 @@
+{
+  "CE": ["Celje","Laško","Mozirje","Slovenske Konjice","Šentjur pri Celju","Šmarje pri Jelšah","Velenje","Žalec"],
+  "GO": ["Nova Gorica","Ajdovščina","Idrija","Tolmin"],
+  "KK": ["Krško","Brežice","Sevnica"],
+  "KP": ["Koper","Izola","Piran","Sežana","Ilirska Bistrica"],
+  "KR": ["Kranj","Jesenice","Radovljica","Škofja Loka","Tržič"],
+  "LJ": ["Ljubljana","Domžale","Grosuplje","Hrastnik","Kamnik","Kočevje","Litija","Logatec","Ribnica","Trbovlje","Vrhnika","Zagorje ob Savi","Cerknica"],
+  "MB": ["Maribor","Lenart","Ormož","Pesnica","Ptuj","Ruše","Slovenska Bistrica"],
+  "MS": ["Murska Sobota","Gornja Radgona","Lendava","Ljutomer"],
+  "NM": ["Novo mesto","Črnomelj","Metlika","Trebnje"],
+  "PO": ["Postojna"],
+  "SG": ["Slovenj Gradec","Dravograd","Radlje ob Dravi","Ravne na Koroškem"]
+}

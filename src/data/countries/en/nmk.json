@@ -7,11 +7,13 @@
     },
     {
       "code": "BT",
-      "name": "Bitola (Битола)"
+      "name": "Bitola (Битола)",
+      "alias": "Mogila, Novaci"
     },
     {
       "code": "DB",
-      "name": "Debar (Дебар)"
+      "name": "Debar (Дебар)",
+      "alias": "Centar Župa"
     },
     {
       "code": "DE",
@@ -27,15 +29,18 @@
     },
     {
       "code": "GE",
-      "name": "Gevgelija (Гевгелија)"
+      "name": "Gevgelija (Гевгелија)",
+      "alias": "Bogdanci, Dojran"
     },
     {
       "code": "GV",
-      "name": "Gostivar (Гостивар)"
+      "name": "Gostivar (Гостивар)",
+      "alias": "Vrapčište, Mavrovo and Rostuša"
     },
     {
       "code": "KA",
-      "name": "Kavadarci (Кавадарци)"
+      "name": "Kavadarci (Кавадарци)",
+      "alias": "Rosoman"
     },
     {
       "code": "KI",
@@ -43,11 +48,13 @@
     },
     {
       "code": "KO",
-      "name": "Kočani (Кочани)"
+      "name": "Kočani (Кочани)",
+      "alias": "Zrnovci, Češinovo-Obleševo"
     },
     {
       "code": "KP",
-      "name": "Kriva Palanka (Крива Паланка)"
+      "name": "Kriva Palanka (Крива Паланка)",
+      "alias": "Rankovce"
     },
     {
       "code": "KR",
@@ -59,11 +66,13 @@
     },
     {
       "code": "KU",
-      "name": "Kumanovo (Куманово)"
+      "name": "Kumanovo (Куманово)",
+      "alias": "Lipkovo, Staro Nagoričane"
     },
     {
       "code": "MB",
-      "name": "Makedonski Brod (Македонски Брод)"
+      "name": "Makedonski Brod (Македонски Брод)",
+      "alias": "Plasnica"
     },
     {
       "code": "MK",
@@ -75,7 +84,8 @@
     },
     {
       "code": "OH",
-      "name": "Ohrid (Охрид)"
+      "name": "Ohrid (Охрид)",
+      "alias": "Debarca"
     },
     {
       "code": "PE",
@@ -83,7 +93,8 @@
     },
     {
       "code": "PP",
-      "name": "Prilep (Прилеп)"
+      "name": "Prilep (Прилеп)",
+      "alias": "Dolneni, Krivogaštani"
     },
     {
       "code": "PS",
@@ -91,7 +102,8 @@
     },
     {
       "code": "RA",
-      "name": "Radoviš (Радовиш)"
+      "name": "Radoviš (Радовиш)",
+      "alias": "Konče"
     },
     {
       "code": "RE",
@@ -99,19 +111,23 @@
     },
     {
       "code": "SK",
-      "name": "Skopje (Скопје)"
+      "name": "Skopje (Скопје)",
+      "alias": "Aračinovo, Zelenikovo, Ilinden, Petrovec, Sopište, Studeničani, Čučer-Sandevo"
     },
     {
       "code": "SN",
-      "name": "Sveti Nikole (Свети Николе)"
+      "name": "Sveti Nikole (Свети Николе)",
+      "alias": "Lozovo"
     },
     {
       "code": "SR",
-      "name": "Strumica (Струмица)"
+      "name": "Strumica (Струмица)",
+      "alias": "Bosilovo, Vasilevo, Novo Selo"
     },
     {
       "code": "ST",
-      "name": "Štip (Штип)"
+      "name": "Štip (Штип)",
+      "alias": "Karbinci"
     },
     {
       "code": "SU",
@@ -119,7 +135,8 @@
     },
     {
       "code": "TE",
-      "name": "Tetovo (Тетово)"
+      "name": "Tetovo (Тетово)",
+      "alias": "Bogovinje, Brvenica, Želino, Jegunovce, Tearce"
     },
     {
       "code": "VA",
@@ -127,7 +144,8 @@
     },
     {
       "code": "VE",
-      "name": "Veles (Велес)"
+      "name": "Veles (Велес)",
+      "alias": "Gradsko, Čaška"
     },
     {
       "code": "VI",

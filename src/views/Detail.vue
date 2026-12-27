@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { onBeforeRouteLeave, useRoute } from 'vue-router'
 import { useCountriesStore } from '@/stores/countries'
 import { isOfTypeCodes, isOfTypeExampleImages } from '@/models/country.model'
 import countriesJson from '@/data/current-license-plates.json'
-import IconButton from '@/components/detail/IconButton.vue'
+import IconButton from '@/components/shared/IconButton.vue'
+import MapIcon from '@/assets/icons/MapIcon.vue'
 import StarEmpty from '@/assets/icons/StarEmpty.vue'
 import StarFilled from '@/assets/icons/StarFilled.vue'
 import Loading from '@/components/detail/Loading.vue'
@@ -17,10 +18,22 @@ import { getContinentTone, getToneStyle } from '@/constants/continentTone'
 import { cacheCountryDetailImages } from '@/pwa/offlineDetailImages'
 import { hasCountryDetailsFile, loadCountryDetails } from '@/utils/countryDetailsLoader'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
+import { countryCodeLabel as displayCountryCode, normalize } from '@/utils/countryCode'
 
 const route = useRoute()
 const countriesStore = useCountriesStore()
 const detailsStore = useDetailsStore()
+// These maps use a state name as the stable ID and a short label on the plate.
+const stateMaps = import.meta.glob<{ shapes: { codes: string[]; short?: string }[] }>(
+  '/src/data/maps/{aus,cdn,usa}.json',
+  { import: 'default' },
+)
+const exactArea = computed(
+  () =>
+    detailsStore.details.find(
+      (e) => normalize(e.short ?? e.code) === normalize(detailsStore.searchTerm),
+    )?.code,
+)
 
 type DetailStatus = 'loading' | 'ready' | 'not-found' | 'error'
 
@@ -30,7 +43,9 @@ const countryHasCodes = ref(false)
 const formatDescription = ref('')
 const detailErrorMessage = ref('')
 
-const countryCode = computed(() => normalizeCountryCode((route.params.code as string | undefined) ?? ''))
+const countryCode = computed(() =>
+  normalizeCountryCode((route.params.code as string | undefined) ?? ''),
+)
 
 const selectedCountry = computed(() => {
   return countriesStore.countries.countries.find((country) => {
@@ -38,9 +53,13 @@ const selectedCountry = computed(() => {
   })
 })
 
-const countryName = computed(() => selectedCountry.value?.country ?? 'No country or territory found')
+const countryName = computed(
+  () => selectedCountry.value?.country ?? 'No country or territory found',
+)
 const countryContinent = computed(() => selectedCountry.value?.continent ?? '-')
-const countryCodeLabel = computed(() => selectedCountry.value?.code || countryCode.value.toUpperCase() || '-')
+const countryCodeLabel = computed(() =>
+  displayCountryCode(selectedCountry.value?.code || countryCode.value.toUpperCase() || '-'),
+)
 const countryMeta = computed(() => `${countryCodeLabel.value} · `)
 const countryMetaAccent = computed(() => countryContinent.value)
 const canFavoriteCountry = computed(() => Boolean(selectedCountry.value))
@@ -124,6 +143,7 @@ function ensureCountriesLoaded() {
 
 // clear whichever detail branch was rendered for the previous route
 function resetDetailContent() {
+  detailsStore.searchTerm = ''
   formatDescription.value = ''
   countryHasCodes.value = false
   detailsStore.details = []
@@ -152,19 +172,36 @@ async function loadDetailsFor(code: string) {
     // reuse the preloaded request when navigation started from the overview
     const countryDetails = await loadCountryDetails(code)
 
-    if (isOfTypeExampleImages(countryDetails)) {
-      detailsStore.exampleImages = countryDetails
-      countryHasCodes.value = false
-      detailStatus.value = 'ready'
+    if (countryCode.value !== code) return
+    const examples = isOfTypeExampleImages(countryDetails)
+      ? countryDetails
+      : countryDetails.examples
+    if (examples?.length) {
+      detailsStore.exampleImages = examples
       // cache country images from page code so first mobile loads do not depend on service worker control
-      cacheCountryDetailImages(countryDetails).catch((error) => {
+      cacheCountryDetailImages(examples).catch((error) => {
         console.error('failed to cache detail images', error)
       })
+    }
+
+    if (isOfTypeExampleImages(countryDetails)) {
+      detailStatus.value = 'ready'
       return
     }
 
     if (isOfTypeCodes(countryDetails)) {
-      detailsStore.details = countryDetails.entries
+      const layer = await stateMaps['/src/data/maps/' + code + '.json']?.().catch(() => undefined)
+      if (countryCode.value !== code) return
+      detailsStore.details = countryDetails.entries.map((entry) => ({
+        ...entry,
+        short: layer?.shapes.find((s) => s.codes.includes(entry.code))?.short,
+      }))
+      const selected = detailsStore.details.find((e) => e.code === route.query.area)
+      const previousSearch = window.history.state?.detailSearch
+      detailsStore.searchTerm =
+        typeof previousSearch === 'string'
+          ? previousSearch
+          : (selected?.short ?? selected?.code ?? '')
       formatDescription.value = countryDetails.format
       countryHasCodes.value = true
       detailStatus.value = 'ready'
@@ -197,6 +234,17 @@ watch(
   { immediate: true },
 )
 
+// Keep a filtered list on Back without applying its search to a fresh visit.
+onBeforeRouteLeave((to, from) => {
+  const state = window.history.state
+  if (to.name === 'map' && state?.current === from.fullPath) {
+    window.history.replaceState(
+      { ...state, detailSearch: detailsStore.searchTerm, detailArea: to.query.area },
+      '',
+    )
+  }
+})
+
 onBeforeUnmount(() => {
   document.documentElement.style.removeProperty('--atlas-page-tone')
 })
@@ -222,13 +270,28 @@ watch(
     }
 
     await loadDetailsFor(code)
+
+    // The router restores scroll while the asynchronous table is still empty.
+    const state = window.history.state
+    if (countryHasCodes.value && typeof state?.detailSearch === 'string') {
+      await nextTick()
+      if (state.scroll) window.scrollTo(state.scroll.left, state.scroll.top)
+      if (typeof state.detailArea === 'string') {
+        document
+          .getElementById('area-' + encodeURIComponent(state.detailArea))
+          ?.focus({ preventScroll: true })
+      }
+    }
   },
   { immediate: true },
 )
 </script>
 
 <template>
-  <section class="detail-page -mx-4 min-h-screen px-4 pb-12 sm:-mx-6 sm:px-6" :style="toneStyle">
+  <section
+    class="detail-page -mx-(--atlas-page-gutter) min-h-screen px-(--atlas-page-gutter)"
+    :style="toneStyle"
+  >
     <div class="content-shell">
       <div v-if="loading" class="loading-wrap">
         <Loading />
@@ -241,22 +304,28 @@ watch(
           :meta-accent="detailPageMetaAccent"
         >
           <template #actions>
+            <RouterLink
+              v-if="selectedCountry"
+              class="map-link"
+              :to="{
+                name: 'map',
+                params: { code: countryCode },
+                query: { area: exactArea, continent: route.query.continent },
+              }"
+            >
+              <MapIcon />
+              Show on map
+            </RouterLink>
             <IconButton
-              v-if="canFavoriteCountry && isCountryFavorited"
-              :icon-component="StarFilled"
-              color="var(--atlas-favorite)"
+              v-if="canFavoriteCountry"
+              class="favorite"
               :label="favoriteButtonLabel"
-              :pressed="true"
+              :aria-pressed="isCountryFavorited"
               @click="onFavoriteClick"
-            />
-            <IconButton
-              v-else-if="canFavoriteCountry"
-              :icon-component="StarEmpty"
-              color="var(--atlas-muted-action)"
-              :label="favoriteButtonLabel"
-              :pressed="false"
-              @click="onFavoriteClick"
-            />
+            >
+              <StarFilled v-if="isCountryFavorited" />
+              <StarEmpty v-else />
+            </IconButton>
           </template>
         </PageHeader>
 
@@ -265,11 +334,12 @@ watch(
           :format-description="formatDescription"
         />
         <DetailExampleImagesContent
-          v-else-if="detailStatus === 'ready'"
+          v-if="detailStatus === 'ready' && detailsStore.exampleImages.length"
           :country-name="countryName"
+          :has-codes="countryHasCodes"
         />
         <EmptyState
-          v-else
+          v-if="detailStatus !== 'ready'"
           :title="detailEmptyStateTitle"
           :message="detailEmptyStateMessage"
           aria-live="polite"
@@ -280,6 +350,30 @@ watch(
 </template>
 
 <style scoped>
+.favorite {
+  --icon-size: 1.5rem;
+  color: var(--atlas-muted-action);
+}
+.favorite[aria-pressed='true'] {
+  color: var(--atlas-favorite);
+}
+.map-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  font-size: var(--atlas-text-md);
+  min-height: var(--atlas-touch-target);
+}
+.map-link svg {
+  width: 1rem;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  fill: none;
+}
+.map-link:hover {
+  text-decoration: underline;
+}
 .detail-page {
   --tone: var(--atlas-default-accent);
   --surface: var(--atlas-surface);

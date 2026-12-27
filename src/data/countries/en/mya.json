@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the three-letter regional code at the start of the top line; it is followed by a township number and appears above the six-character serial (Format: YGN-38 above ABC123).",
+  "format": "A three-letter regional code and township number appear above the serial. Two documented Yangon examples are listed here.",
   "entries": [
     {
       "code": "AYY",
@@ -60,6 +60,20 @@
     {
       "code": "YGN",
       "name": "Yangon Region (ရန်ကုန်တိုင်းဒေသကြီး)"
+    },
+    {
+      "code": "YGN-13",
+      "name": "North Dagon Township (Yangon)"
+    },
+    {
+      "code": "YGN-38",
+      "name": "Dagon Township (Yangon)"
     }
-  ]
+  ],
+  "groups": {
+    "YGN": [
+      "YGN-13",
+      "YGN-38"
+    ]
+  }
 }

@@ -23,7 +23,8 @@
     },
     {
       "code": "BO",
-      "name": "Bor (Бор)"
+      "name": "Bor (Бор)",
+      "alias": "Majdanpek"
     },
     {
       "code": "BP",
@@ -47,7 +48,8 @@
     },
     {
       "code": "VA",
-      "name": "Valjevo (Ваљево)"
+      "name": "Valjevo (Ваљево)",
+      "alias": "Lajkovac, Ljig, Mionica, Osečina"
     },
     {
       "code": "VB",
@@ -63,7 +65,8 @@
     },
     {
       "code": "VR",
-      "name": "Vranje (Врање)"
+      "name": "Vranje (Врање)",
+      "alias": "Bosilegrad, Vladičin Han, Preševo, Trgovište"
     },
     {
       "code": "VS",
@@ -71,7 +74,8 @@
     },
     {
       "code": "VŠ",
-      "name": "Vršac (Вршац)"
+      "name": "Vršac (Вршац)",
+      "alias": "Bela Crkva, Plandište"
     },
     {
       "code": "GM",
@@ -83,11 +87,13 @@
     },
     {
       "code": "ZA",
-      "name": "Zaječar (Зајечар)"
+      "name": "Zaječar (Зајечар)",
+      "alias": "Boljevac, Sokobanja"
     },
     {
       "code": "ZR",
-      "name": "Zrenjanin (Зрењанин)"
+      "name": "Zrenjanin (Зрењанин)",
+      "alias": "Žitište, Nova Crnja, Novi Bečej, Sečanj"
     },
     {
       "code": "IN",
@@ -99,7 +105,8 @@
     },
     {
       "code": "JA",
-      "name": "Jagodina (Јагодина)"
+      "name": "Jagodina (Јагодина)",
+      "alias": "Rekovac"
     },
     {
       "code": "KA",
@@ -115,7 +122,8 @@
     },
     {
       "code": "KG",
-      "name": "Kragujevac (Крагујевац)"
+      "name": "Kragujevac (Крагујевац)",
+      "alias": "Batočina, Knić, Lapovo, Rača"
     },
     {
       "code": "KŽ",
@@ -123,7 +131,8 @@
     },
     {
       "code": "KI",
-      "name": "Kikinda (Кикинда)"
+      "name": "Kikinda (Кикинда)",
+      "alias": "Novi Kneževac, Čoka"
     },
     {
       "code": "KL",
@@ -139,7 +148,8 @@
     },
     {
       "code": "KŠ",
-      "name": "Kruševac (Крушевац)"
+      "name": "Kruševac (Крушевац)",
+      "alias": "Brus, Varvarin, Ćićevac"
     },
     {
       "code": "LB",
@@ -147,11 +157,13 @@
     },
     {
       "code": "LE",
-      "name": "Leskovac (Лесковац)"
+      "name": "Leskovac (Лесковац)",
+      "alias": "Bojnik, Medveđa, Crna Trava"
     },
     {
       "code": "LO",
-      "name": "Loznica (Лозница)"
+      "name": "Loznica (Лозница)",
+      "alias": "Krupanj, Ljubovija, Mali Zvornik"
     },
     {
       "code": "LU",
@@ -167,7 +179,8 @@
     },
     {
       "code": "NI",
-      "name": "Niš (Ниш)"
+      "name": "Niš (Ниш)",
+      "alias": "Gadžin Han, Doljevac, Merošina, Ražanj, Svrljig"
     },
     {
       "code": "NP",
@@ -175,11 +188,13 @@
     },
     {
       "code": "NS",
-      "name": "Novi Sad (Нови Сад)"
+      "name": "Novi Sad (Нови Сад)",
+      "alias": "Bač, Bački Petrovac, Beočin, Žabalj, Srbobran, Sremski Karlovci, Temerin, Titel"
     },
     {
       "code": "PA",
-      "name": "Pančevo (Панчево)"
+      "name": "Pančevo (Панчево)",
+      "alias": "Alibunar, Kovačica, Opovo"
     },
     {
       "code": "PB",
@@ -191,11 +206,13 @@
     },
     {
       "code": "PI",
-      "name": "Pirot (Пирот)"
+      "name": "Pirot (Пирот)",
+      "alias": "Babušnica, Bela Palanka, Dimitrovgrad"
     },
     {
       "code": "PK",
-      "name": "Prokuplje (Прокупље)"
+      "name": "Prokuplje (Прокупље)",
+      "alias": "Blace, Žitorađa, Kuršumlija"
     },
     {
       "code": "PN",
@@ -203,7 +220,8 @@
     },
     {
       "code": "PO",
-      "name": "Požarevac (Пожаревац)"
+      "name": "Požarevac (Пожаревац)",
+      "alias": "Veliko Gradište, Golubac, Žabari, Žagubica, Kučevo, Malo Crniće"
     },
     {
       "code": "PP",
@@ -211,7 +229,7 @@
     },
     {
       "code": "PT",
-      "name": "Petrovac (Петровац)"
+      "name": "Petrovac na Mlavi (Петровац на Млави)"
     },
     {
       "code": "RA",
@@ -219,11 +237,13 @@
     },
     {
       "code": "RU",
-      "name": "Ruma (Рума)"
+      "name": "Ruma (Рума)",
+      "alias": "Irig, Pećinci"
     },
     {
       "code": "SA",
-      "name": "Senta (Сента)"
+      "name": "Senta (Сента)",
+      "alias": "Ada"
     },
     {
       "code": "SM",
@@ -243,7 +263,8 @@
     },
     {
       "code": "SO",
-      "name": "Sombor (Сомбор)"
+      "name": "Sombor (Сомбор)",
+      "alias": "Apatin, Odžaci"
     },
     {
       "code": "SP",
@@ -255,7 +276,8 @@
     },
     {
       "code": "SU",
-      "name": "Subotica (Суботица)"
+      "name": "Subotica (Суботица)",
+      "alias": "Mali Iđoš"
     },
     {
       "code": "SC",
@@ -283,7 +305,8 @@
     },
     {
       "code": "UE",
-      "name": "Užice (Ужице)"
+      "name": "Užice (Ужице)",
+      "alias": "Arilje, Kosjerić, Čajetina"
     },
     {
       "code": "ČA",
@@ -291,7 +314,8 @@
     },
     {
       "code": "ŠA",
-      "name": "Šabac (Шабац)"
+      "name": "Šabac (Шабац)",
+      "alias": "Vladimirci"
     },
     {
       "code": "ŠI",

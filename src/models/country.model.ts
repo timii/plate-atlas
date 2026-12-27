@@ -32,6 +32,8 @@ export interface ICountryDetailExampleImages {
 
 // used for countries that have regions/areas in their license plates
 export interface ICountryDetailCode {
+  alias?: string
+  kind?: 'historical' | 'special'
   code: string // area/region code (such as "A" for Augsburg in Germany)
   name: string // name of the area/region
 }
@@ -39,6 +41,8 @@ export interface ICountryDetailCode {
 export interface ICountryDetailCodesWithFormat {
   format: string // description of where the regional identifier appears on the plate
   entries: ICountryDetailCode[] // list of area/region codes for the country
+  groups?: Record<string, string[]> // parent code, prefix or outline ID to local identifiers
+  examples?: ICountryDetailExampleImages[]
 }
 
 export type ICountryDetails = ICountryDetailCodesWithFormat | ICountryDetailExampleImages[]

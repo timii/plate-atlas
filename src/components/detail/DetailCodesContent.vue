@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MapIcon from '@/assets/icons/MapIcon.vue'
 import CodeChip from '@/components/shared/CodeChip.vue'
 import Dropdown from '@/components/shared/Dropdown.vue'
 import EmptyState from '@/components/shared/EmptyState.vue'
@@ -27,7 +28,7 @@ const sortDropdownItems = computed<IDropdownItem[]>(() => [
 ])
 
 const hasLongCodes = computed(() => {
-  return mappedDetails.value.some((detail) => detail.code.length > 6 || detail.code.includes(' '))
+  return mappedDetails.value.some((detail) => (detail.short ?? detail.code).length > 6)
 })
 
 function onSortSelect(item: IDropdownItem) {
@@ -50,7 +51,7 @@ function onSortToggle(nextOpen: boolean) {
         <FieldLabel text="Search" id="detail-codes-search-label" />
         <Searchbar
           v-model:text="searchTerm"
-          placeholder="Search by name or code"
+          placeholder="Name or code"
           input-id="detail-codes-search-input"
           aria-labelledby="detail-codes-search-label"
           aria-label="search regional codes by region, name or code"
@@ -65,9 +66,13 @@ function onSortToggle(nextOpen: boolean) {
         @toggle="onSortToggle"
       />
 
-      <InfoCard v-if="props.formatDescription" title="Plate format" full-width>
+      <InfoCard v-if="props.formatDescription" class="format" title="Plate format" full-width>
         <p>{{ props.formatDescription }}</p>
       </InfoCard>
+      <details v-if="props.formatDescription" class="compact-format">
+        <summary>Plate format</summary>
+        <p>{{ props.formatDescription }}</p>
+      </details>
 
       <template #footer>
         <p class="count">
@@ -83,10 +88,22 @@ function onSortToggle(nextOpen: boolean) {
       :class="{ 'rows--long-codes': hasLongCodes }"
       aria-label="regional code rows"
     >
-      <article v-for="detail in mappedDetails" :key="detail.code + detail.name" class="row">
-        <CodeChip :text="detail.code" :title="detail.code" accented :multiline="hasLongCodes" />
+      <RouterLink
+        v-for="detail in mappedDetails"
+        :key="detail.code"
+        :id="'area-' + encodeURIComponent(detail.code)"
+        class="row"
+        :to="{
+          name: 'map',
+          params: { code: $route.params.code },
+          query: { area: detail.code, continent: $route.query.continent },
+        }"
+        :aria-label="(detail.short ?? detail.code) + ' · ' + detail.name + ' · Open in map lookup'"
+      >
+        <CodeChip :text="detail.short ?? detail.code" accented :multiline="hasLongCodes" />
         <span class="name">{{ detail.name }}</span>
-      </article>
+        <MapIcon />
+      </RouterLink>
     </section>
 
     <EmptyState
@@ -112,6 +129,9 @@ function onSortToggle(nextOpen: boolean) {
 .search-wrap {
   min-width: 0;
 }
+.compact-format {
+  display: none;
+}
 
 .count {
   font-size: var(--atlas-text-sm);
@@ -136,12 +156,58 @@ function onSortToggle(nextOpen: boolean) {
   display: grid;
   gap: var(--atlas-spacing-sm);
   align-items: center;
-  grid-template-columns: var(--code-chip-width) minmax(0, 1fr);
+  grid-template-columns: var(--code-chip-width) minmax(0, 1fr) auto;
+  min-height: var(--atlas-touch-target);
+  scroll-margin-block: 4rem;
   border: 1px solid var(--atlas-row-line);
   border-left: var(--atlas-row-accent-width) solid color-mix(in oklab, var(--tone) 76%, #ffffff);
   border-radius: var(--atlas-radius-row);
   background: var(--atlas-row-bg);
   padding: 0.46rem 0.54rem;
+}
+.row svg {
+  width: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  color: var(--muted);
+}
+.row:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.row:active {
+  background: var(--atlas-control-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--atlas-control-hover);
+  }
+  .row:hover svg {
+    color: var(--text);
+  }
+}
+@media (max-width: 760px) {
+  .detail-codes :deep(.control-row) {
+    grid-template-columns: minmax(0, 1fr) 6rem;
+  }
+  .format {
+    display: none;
+  }
+  .compact-format {
+    display: block;
+    grid-column: 1/-1;
+    font-size: var(--atlas-text-md);
+  }
+  .compact-format summary {
+    line-height: var(--atlas-touch-target);
+    cursor: pointer;
+  }
+  .compact-format p {
+    color: var(--muted);
+    line-height: 1.45;
+  }
 }
 
 .name {

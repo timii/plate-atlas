@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the first 2-3 letters at the beginning of the plate (Format: WI 12345).",
+  "format": "The first letter identifies the voivodeship. The next one or two identify a city or county. Several series can share an area. Authorized combinations may not yet be in circulation.",
   "entries": [
     {
       "code": "D",
@@ -118,6 +118,10 @@
       "name": "Bialystok district (Białystok)"
     },
     {
+      "code": "BIB",
+      "name": "Bialystok district (Białystok)"
+    },
+    {
       "code": "BKL",
       "name": "Kolno"
     },
@@ -170,6 +174,10 @@
       "name": "Bycgoszcz town (Bydgoszcz)"
     },
     {
+      "code": "CBC",
+      "name": "Bydgoszcz district"
+    },
+    {
       "code": "CBR",
       "name": "Brodnica"
     },
@@ -178,7 +186,15 @@
       "name": "Bydgoszcz district"
     },
     {
+      "code": "CCE",
+      "name": "Chelmno (Chełmno)"
+    },
+    {
       "code": "CCH",
+      "name": "Chelmno (Chełmno)"
+    },
+    {
+      "code": "CCM",
       "name": "Chelmno (Chełmno)"
     },
     {
@@ -362,6 +378,14 @@
       "name": "Wroclaw district (Wrocław)"
     },
     {
+      "code": "DWW",
+      "name": "Wroclaw district (Wrocław)"
+    },
+    {
+      "code": "DX",
+      "name": "Wroclaw town (Wrocław)"
+    },
+    {
       "code": "DZA",
       "name": "Zabkowice (Ząbkowice Śląskie)"
     },
@@ -380,6 +404,10 @@
     {
       "code": "EBR",
       "name": "Brzeziny"
+    },
+    {
+      "code": "ED",
+      "name": "Lódz town (Łódź)"
     },
     {
       "code": "EKU",
@@ -506,6 +534,10 @@
       "name": "Swiebodzin (Świebodzin)"
     },
     {
+      "code": "FWS",
+      "name": "Wschowa (wschowski)"
+    },
+    {
       "code": "FZ",
       "name": "Zielona Góra town"
     },
@@ -558,6 +590,14 @@
       "name": "Kwidzyn"
     },
     {
+      "code": "GKY",
+      "name": "Kartuzy"
+    },
+    {
+      "code": "GKZ",
+      "name": "Kartuzy"
+    },
+    {
       "code": "GLE",
       "name": "Lebork (Lębork)"
     },
@@ -602,6 +642,14 @@
       "name": "Wejherowo"
     },
     {
+      "code": "GWO",
+      "name": "Wejherowo"
+    },
+    {
+      "code": "KBA",
+      "name": "Bochnia"
+    },
+    {
       "code": "KBC",
       "name": "Bochnia"
     },
@@ -620,6 +668,10 @@
     {
       "code": "KGR",
       "name": "Gorlice"
+    },
+    {
+      "code": "KK",
+      "name": "Kraków town"
     },
     {
       "code": "KLI",
@@ -663,6 +715,10 @@
     },
     {
       "code": "KRA",
+      "name": "Kraków district"
+    },
+    {
+      "code": "KRK",
       "name": "Kraków district"
     },
     {
@@ -774,6 +830,10 @@
       "name": "Lublin district"
     },
     {
+      "code": "LVB",
+      "name": "Lublin district"
+    },
+    {
       "code": "LWL",
       "name": "Wlodawa (Włodawa)"
     },
@@ -854,8 +914,24 @@
       "name": "Olsztyn district"
     },
     {
+      "code": "NOP",
+      "name": "Olsztyn district"
+    },
+    {
       "code": "NOS",
       "name": "Ostróda"
+    },
+    {
+      "code": "NOT",
+      "name": "Ostróda"
+    },
+    {
+      "code": "NOX",
+      "name": "Ostróda"
+    },
+    {
+      "code": "NOZ",
+      "name": "Olsztyn district"
     },
     {
       "code": "NPI",
@@ -894,6 +970,10 @@
       "name": "Namyslów (Namysłów)"
     },
     {
+      "code": "ONX",
+      "name": "Nysa"
+    },
+    {
       "code": "ONY",
       "name": "Nysa"
     },
@@ -916,6 +996,10 @@
     {
       "code": "OST",
       "name": "Strzelce Opolskie"
+    },
+    {
+      "code": "PA",
+      "name": "Kalisz town"
     },
     {
       "code": "PCH",
@@ -1058,6 +1142,14 @@
       "name": "Wrzesnia (Września)"
     },
     {
+      "code": "PX",
+      "name": "Poznan town (Poznań)"
+    },
+    {
+      "code": "PY",
+      "name": "Poznan town (Poznań)"
+    },
+    {
       "code": "PZ",
       "name": "Poznan district (Poznań)"
     },
@@ -1166,6 +1258,14 @@
       "name": "Rzeszów district"
     },
     {
+      "code": "RZR",
+      "name": "Rzeszów district"
+    },
+    {
+      "code": "RZZ",
+      "name": "Rzeszów district"
+    },
+    {
       "code": "SB",
       "name": "Bielsko-Biala town (Bielsko-Biała)"
     },
@@ -1182,11 +1282,19 @@
       "name": "Bierun - Ledziny (Bierun - Ledziny)"
     },
     {
+      "code": "SBN",
+      "name": "Bedzin (Będzin)"
+    },
+    {
       "code": "SC",
       "name": "Czestochowa town (Częstochowa)"
     },
     {
       "code": "SCI",
+      "name": "Cieszyn"
+    },
+    {
+      "code": "SCN",
       "name": "Cieszyn"
     },
     {
@@ -1196,6 +1304,10 @@
     {
       "code": "SD",
       "name": "Dabrowa Górnicza (Dąbrowa Górnicza)"
+    },
+    {
+      "code": "SE",
+      "name": "Bedzin (Będzin)"
     },
     {
       "code": "SG",
@@ -1214,7 +1326,7 @@
       "name": "Siemianowice Slaskie (Siemianowice Śląskie)"
     },
     {
-      "code": "SJJ",
+      "code": "SJ",
       "name": "Jaworzno"
     },
     {
@@ -1230,7 +1342,7 @@
       "name": "Klobuck (Kłobuck)"
     },
     {
-      "code": "SLR",
+      "code": "SL",
       "name": "Ruda Slaska (Ruda Śląska)"
     },
     {
@@ -1286,8 +1398,17 @@
       "name": "Tarnowskie Góry"
     },
     {
+      "code": "STN",
+      "name": "Tarnowskie Góry"
+    },
+    {
+      "code": "STR",
+      "name": "Tarnowskie Góry"
+    },
+    {
       "code": "STY",
-      "name": "Tychy district (Tychy (old), old)"
+      "name": "Former Tychy district",
+      "kind": "historical"
     },
     {
       "code": "SW",
@@ -1295,6 +1416,10 @@
     },
     {
       "code": "SWD",
+      "name": "Wodzislaw (Wodzisław Śląski)"
+    },
+    {
+      "code": "SWZ",
       "name": "Wodzislaw (Wodzisław Śląski)"
     },
     {
@@ -1334,12 +1459,24 @@
       "name": "Kazimierza Wielka"
     },
     {
+      "code": "TKC",
+      "name": "Kielce district"
+    },
+    {
       "code": "TKI",
+      "name": "Kielce district"
+    },
+    {
+      "code": "TKM",
       "name": "Kielce district"
     },
     {
       "code": "TKN",
       "name": "Konskie (Końskie)"
+    },
+    {
+      "code": "TKP",
+      "name": "Kielce district"
     },
     {
       "code": "TLW",
@@ -1374,12 +1511,20 @@
       "name": "Staszów"
     },
     {
+      "code": "AE",
+      "name": "Warsaw (Warszawa) · Mokotów"
+    },
+    {
+      "code": "AP",
+      "name": "Plock town (Płock)"
+    },
+    {
       "code": "WA",
-      "name": "Warszawa-Bialoleka (Gmina Warszawa-Białołęka)"
+      "name": "Warsaw (Warszawa) · Białołęka"
     },
     {
       "code": "WB",
-      "name": "Warszawa-Bemowo"
+      "name": "Warsaw (Warszawa) · Bemowo"
     },
     {
       "code": "WBR",
@@ -1391,15 +1536,15 @@
     },
     {
       "code": "WD",
-      "name": "Warszawa-Bielany"
+      "name": "Warsaw (Warszawa) · Bielany"
     },
     {
       "code": "WE",
-      "name": "Warszawa-Mokotów (Warszawa Mokotów railway station)"
+      "name": "Warsaw (Warszawa) · Mokotów"
     },
     {
       "code": "WF",
-      "name": "Warszawa-Praga Poludnie"
+      "name": "Warsaw (Warszawa) · Praga-Południe"
     },
     {
       "code": "WG",
@@ -1419,19 +1564,19 @@
     },
     {
       "code": "WH",
-      "name": "Warszawa-Praga Pólnoc"
+      "name": "Warsaw (Warszawa) · Praga-Północ"
     },
     {
       "code": "WI",
-      "name": "Warszawa-Sródmiescie (Śródmieście)"
+      "name": "Warsaw (Warszawa) · Śródmieście"
     },
     {
       "code": "WJ",
-      "name": "Warszawa-Targówek (Warszawa Targówek railway station)"
+      "name": "Warsaw (Warszawa) · Targówek"
     },
     {
       "code": "WK",
-      "name": "Warszawa-Ursus (Ursus)"
+      "name": "Warsaw (Warszawa) · Ursus"
     },
     {
       "code": "WKZ",
@@ -1463,7 +1608,7 @@
     },
     {
       "code": "WN",
-      "name": "Warszawa-Ursynów (Anschlussstelle Warszawa Ursynów)"
+      "name": "Warsaw (Warszawa) · Ursynów"
     },
     {
       "code": "WND",
@@ -1490,6 +1635,10 @@
       "name": "Plock town (Płock)"
     },
     {
+      "code": "WPA",
+      "name": "Piaseczno"
+    },
+    {
       "code": "WPI",
       "name": "Piaseczno"
     },
@@ -1502,12 +1651,28 @@
       "name": "Plonsk (Płońsk)"
     },
     {
+      "code": "WPP",
+      "name": "Pruszków"
+    },
+    {
       "code": "WPR",
+      "name": "Pruszków"
+    },
+    {
+      "code": "WPS",
       "name": "Pruszków"
     },
     {
       "code": "WPU",
       "name": "Pultusk (Pułtusk)"
+    },
+    {
+      "code": "WPW",
+      "name": "Piaseczno"
+    },
+    {
+      "code": "WPX",
+      "name": "Piaseczno"
     },
     {
       "code": "WPY",
@@ -1551,11 +1716,15 @@
     },
     {
       "code": "WT",
-      "name": "Warszawa-Wawer (Warszawa Wawer railway station)"
+      "name": "Warsaw (Warszawa) · Wawer"
     },
     {
       "code": "WU",
-      "name": "Warszawa-Ochota (Warszawa Ochota)"
+      "name": "Warsaw (Warszawa) · Ochota"
+    },
+    {
+      "code": "WV",
+      "name": "Wolomin (Wołomin)"
     },
     {
       "code": "WWE",
@@ -1566,16 +1735,20 @@
       "name": "Wolomin (Wołomin)"
     },
     {
+      "code": "WW",
+      "name": "Warsaw (Warszawa)"
+    },
+    {
       "code": "WWY",
       "name": "Wyszków"
     },
     {
       "code": "WX",
-      "name": "Warszawa-Zoliborz"
+      "name": "Warsaw (Warszawa) · Żoliborz"
     },
     {
       "code": "WY",
-      "name": "Warszawa-Wola (Wola)"
+      "name": "Warsaw (Warszawa) · Wola"
     },
     {
       "code": "WZ",
@@ -1634,6 +1807,10 @@
       "name": "Koszalin district"
     },
     {
+      "code": "ZLO",
+      "name": "Łobez (łobeski)"
+    },
+    {
       "code": "ZMY",
       "name": "Myslibórz (Myślibórz)"
     },
@@ -1672,6 +1849,484 @@
     {
       "code": "ZWA",
       "name": "Walcz (Wałcz)"
+    },
+    {
+      "code": "ZZ",
+      "name": "Szczecin"
     }
-  ]
+  ],
+  "groups": {
+    "D": [
+      "DB",
+      "DBA",
+      "DBL",
+      "DDZ",
+      "DGL",
+      "DGR",
+      "DJ",
+      "DJA",
+      "DJE",
+      "DKA",
+      "DKL",
+      "DL",
+      "DLB",
+      "DLE",
+      "DLU",
+      "DLW",
+      "DMI",
+      "DOA",
+      "DOL",
+      "DPL",
+      "DSR",
+      "DST",
+      "DSW",
+      "DTR",
+      "DW",
+      "DWL",
+      "DWR",
+      "DWW",
+      "DX",
+      "DZA",
+      "DZG",
+      "DZL"
+    ],
+    "C": [
+      "CAL",
+      "CB",
+      "CBC",
+      "CBR",
+      "CBY",
+      "CCE",
+      "CCH",
+      "CCM",
+      "CG",
+      "CGD",
+      "CGR",
+      "CIN",
+      "CLI",
+      "CMG",
+      "CNA",
+      "CRA",
+      "CRY",
+      "CSE",
+      "CSW",
+      "CT",
+      "CTR",
+      "CTU",
+      "CW",
+      "CWA",
+      "CWL",
+      "CZN"
+    ],
+    "L": [
+      "LB",
+      "LBI",
+      "LBL",
+      "LC",
+      "LCH",
+      "LHR",
+      "LJA",
+      "LKR",
+      "LKS",
+      "LLB",
+      "LLE",
+      "LLU",
+      "LOP",
+      "LPA",
+      "LPU",
+      "LRA",
+      "LRY",
+      "LSW",
+      "LTM",
+      "LU",
+      "LUB",
+      "LVB",
+      "LWL",
+      "LZ",
+      "LZA"
+    ],
+    "F": [
+      "FG",
+      "FGW",
+      "FKR",
+      "FMI",
+      "FNW",
+      "FSD",
+      "FSL",
+      "FSU",
+      "FSW",
+      "FWS",
+      "FZ",
+      "FZA",
+      "FZG",
+      "FZI"
+    ],
+    "E": [
+      "EBE",
+      "EBR",
+      "ED",
+      "EKU",
+      "EL",
+      "ELA",
+      "ELC",
+      "ELE",
+      "ELW",
+      "EOP",
+      "EP",
+      "EPA",
+      "EPD",
+      "EPI",
+      "EPJ",
+      "ERA",
+      "ERW",
+      "ES",
+      "ESI",
+      "ESK",
+      "ETM",
+      "EWE",
+      "EWI",
+      "EZD",
+      "EZG"
+    ],
+    "K": [
+      "KBA",
+      "KBC",
+      "KBR",
+      "KCH",
+      "KDA",
+      "KGR",
+      "KK",
+      "KLI",
+      "KMI",
+      "KMY",
+      "KN",
+      "KNS",
+      "KNT",
+      "KOL",
+      "KOS",
+      "KPR",
+      "KR",
+      "KRA",
+      "KRK",
+      "KSU",
+      "KT",
+      "KTA",
+      "KTT",
+      "KWA",
+      "KWI"
+    ],
+    "W": [
+      "AE",
+      "AP",
+      "WA",
+      "WB",
+      "WBR",
+      "WCI",
+      "WD",
+      "WE",
+      "WF",
+      "WG",
+      "WGM",
+      "WGR",
+      "WGS",
+      "WH",
+      "WI",
+      "WJ",
+      "WK",
+      "WKZ",
+      "WL",
+      "WLI",
+      "WLS",
+      "WM",
+      "WMA",
+      "WML",
+      "WN",
+      "WND",
+      "WO",
+      "WOR",
+      "WOS",
+      "WOT",
+      "WP",
+      "WPA",
+      "WPI",
+      "WPL",
+      "WPN",
+      "WPP",
+      "WPR",
+      "WPS",
+      "WPU",
+      "WPW",
+      "WPX",
+      "WPY",
+      "WPZ",
+      "WR",
+      "WRA",
+      "WS",
+      "WSC",
+      "WSE",
+      "WSI",
+      "WSK",
+      "WSZ",
+      "WT",
+      "WU",
+      "WV",
+      "WW",
+      "WWE",
+      "WWL",
+      "WWY",
+      "WX",
+      "WY",
+      "WZ",
+      "WZU",
+      "WZW",
+      "WZY"
+    ],
+    "O": [
+      "OB",
+      "OGL",
+      "OK",
+      "OKL",
+      "OKR",
+      "ONA",
+      "ONX",
+      "ONY",
+      "OOL",
+      "OP",
+      "OPO",
+      "OPR",
+      "OST"
+    ],
+    "R": [
+      "RBI",
+      "RBR",
+      "RDE",
+      "RJA",
+      "RJS",
+      "RK",
+      "RKL",
+      "RKR",
+      "RLA",
+      "RLE",
+      "RLS",
+      "RLU",
+      "RMI",
+      "RNI",
+      "RP",
+      "RPR",
+      "RPZ",
+      "RRS",
+      "RSA",
+      "RSR",
+      "RST",
+      "RT",
+      "RTA",
+      "RZ",
+      "RZE",
+      "RZR",
+      "RZZ"
+    ],
+    "B": [
+      "BAU",
+      "BBI",
+      "BGR",
+      "BHA",
+      "BI",
+      "BIA",
+      "BIB",
+      "BKL",
+      "BL",
+      "BLM",
+      "BMN",
+      "BS",
+      "BSE",
+      "BSI",
+      "BSK",
+      "BSU",
+      "BWM",
+      "BZA"
+    ],
+    "G": [
+      "GA",
+      "GBY",
+      "GCH",
+      "GCZ",
+      "GD",
+      "GDA",
+      "GKA",
+      "GKS",
+      "GKW",
+      "GKY",
+      "GKZ",
+      "GLE",
+      "GMB",
+      "GND",
+      "GPU",
+      "GS",
+      "GSL",
+      "GSP",
+      "GST",
+      "GSZ",
+      "GTC",
+      "GWE",
+      "GWO"
+    ],
+    "S": [
+      "SB",
+      "SBE",
+      "SBI",
+      "SBL",
+      "SBN",
+      "SC",
+      "SCI",
+      "SCN",
+      "SCZ",
+      "SD",
+      "SE",
+      "SG",
+      "SGL",
+      "SH",
+      "SI",
+      "SJ",
+      "SJZ",
+      "SK",
+      "SKL",
+      "SL",
+      "SLU",
+      "SM",
+      "SMI",
+      "SMY",
+      "SO",
+      "SPI",
+      "SPS",
+      "SR",
+      "SRB",
+      "SRC",
+      "SRS",
+      "ST",
+      "STA",
+      "STN",
+      "STR",
+      "SW",
+      "SWD",
+      "SWZ",
+      "SY",
+      "SZ",
+      "SZA",
+      "SZO",
+      "SZY",
+      "STY"
+    ],
+    "T": [
+      "TBU",
+      "TJE",
+      "TK",
+      "TKA",
+      "TKC",
+      "TKI",
+      "TKM",
+      "TKN",
+      "TKP",
+      "TLW",
+      "TOP",
+      "TOS",
+      "TPI",
+      "TSA",
+      "TSK",
+      "TST",
+      "TSZ"
+    ],
+    "N": [
+      "NBA",
+      "NBR",
+      "NDZ",
+      "NE",
+      "NEB",
+      "NEL",
+      "NGI",
+      "NGO",
+      "NIL",
+      "NKE",
+      "NLI",
+      "NMR",
+      "NNI",
+      "NNM",
+      "NO",
+      "NOE",
+      "NOL",
+      "NOP",
+      "NOS",
+      "NOT",
+      "NOX",
+      "NOZ",
+      "NPI",
+      "NSZ",
+      "NWE"
+    ],
+    "P": [
+      "PA",
+      "PCH",
+      "PCT",
+      "PGN",
+      "PGO",
+      "PGS",
+      "PJA",
+      "PK",
+      "PKA",
+      "PKE",
+      "PKL",
+      "PKN",
+      "PKO",
+      "PKR",
+      "PKS",
+      "PL",
+      "PLE",
+      "PMI",
+      "PN",
+      "PNT",
+      "PO",
+      "POB",
+      "POS",
+      "POT",
+      "POZ",
+      "PP",
+      "PPL",
+      "PRA",
+      "PSE",
+      "PSL",
+      "PSR",
+      "PSZ",
+      "PTU",
+      "PWA",
+      "PWL",
+      "PWR",
+      "PX",
+      "PY",
+      "PZ",
+      "PZL"
+    ],
+    "Z": [
+      "ZBI",
+      "ZCH",
+      "ZDR",
+      "ZGL",
+      "ZGR",
+      "ZGY",
+      "ZK",
+      "ZKA",
+      "ZKL",
+      "ZKO",
+      "ZLO",
+      "ZMY",
+      "ZPL",
+      "ZPY",
+      "ZS",
+      "ZSD",
+      "ZSL",
+      "ZST",
+      "ZSW",
+      "ZSZ",
+      "ZWA",
+      "ZZ"
+    ]
+  }
 }

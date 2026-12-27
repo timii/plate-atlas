@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the two-letter region code on the right end of the plate, with a two-digit department code below it (Format: Ab-123-CD with [EF/45]).",
+  "format": "The right panel shows the region above a two-digit department number. Two documented Dakar examples are included. Department names and boundaries remain unverified.",
   "entries": [
     {
       "code": "DB",
@@ -56,6 +56,22 @@
     {
       "code": "ZG",
       "name": "Ziguinchor Region (Région de Ziguinchor)"
+    },
+    {
+      "code": "DK 01",
+      "name": "Dakar Region · Department code 01",
+      "alias": "DK01"
+    },
+    {
+      "code": "DK 04",
+      "name": "Dakar Region · Department code 04",
+      "alias": "DK04"
     }
-  ]
+  ],
+  "groups": {
+    "DK": [
+      "DK 01",
+      "DK 04"
+    ]
+  }
 }

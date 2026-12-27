@@ -11,6 +11,14 @@ const router = createRouter({
       return savedPosition
     }
 
+    if (to.name === 'overview' && to.hash.startsWith('#country-')) {
+      const row = document.getElementById(to.hash.slice(1))
+      if (row) {
+        row.focus({ preventScroll: true })
+        return { el: row, top: window.innerHeight / 3 }
+      }
+    }
+
     return { top: 0 }
   },
   routes: [
@@ -22,6 +30,11 @@ const router = createRouter({
       path: '/overview',
       name: 'overview',
       component: Overview,
+    },
+    {
+      path: '/map/:code?',
+      name: 'map',
+      component: () => import('@/views/PlateMap.vue'),
     },
     {
       path: '/overview/:code',
