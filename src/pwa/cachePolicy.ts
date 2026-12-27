@@ -44,21 +44,22 @@ export const pwaManifest: Partial<ManifestOptions> = {
   orientation: 'portrait-primary',
   scope: '/plate-atlas/',
   start_url: '/plate-atlas/overview',
+  // change the icon URLs when the artwork changes so installed apps detect the update
   icons: [
     {
-      src: '/plate-atlas/pwa-192x192.png',
+      src: '/plate-atlas/pwa-192x192-v2.png',
       sizes: '192x192',
       type: 'image/png',
       purpose: 'any',
     },
     {
-      src: '/plate-atlas/pwa-512x512.png',
+      src: '/plate-atlas/pwa-512x512-v2.png',
       sizes: '512x512',
       type: 'image/png',
       purpose: 'any',
     },
     {
-      src: '/plate-atlas/pwa-maskable-512x512.png',
+      src: '/plate-atlas/pwa-maskable-512x512-v2.png',
       sizes: '512x512',
       type: 'image/png',
       purpose: 'maskable',
