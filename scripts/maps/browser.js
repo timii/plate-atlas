@@ -17,7 +17,21 @@ try {
   page.setDefaultTimeout(10000)
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
+  const checkTitle = async (label) => {
+    const title = label + ' | Plate Atlas'
+    await page.waitForFunction((expected) => document.title === expected, title)
+    assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), title)
+    assert.equal(await page.locator('meta[name="twitter:title"]').getAttribute('content'), title)
+  }
+
+  await page.goto('/overview')
+  await checkTitle('Countries and territories')
+  await page.goto('/overview/invalid')
+  await checkTitle('Country or territory not found')
+  await page.goto('/map?continent=Europe')
+  await checkTitle('Europe · Map')
   await page.goto('/map')
+  await checkTitle('World map')
   const map = page.locator('.geography')
   for (const [width, height] of [
     [1440, 900],
@@ -60,6 +74,7 @@ try {
   assert.equal(await page.locator('.examples figure').count(), 3)
   assert.equal(await page.locator('.areas button').count(), 7)
   await page.goto('/overview/rks')
+  await checkTitle('Kosovo · Plate details')
   await page.locator('.detail-examples').waitFor()
   assert.equal(await page.locator('.detail-examples .group').count(), 3)
   assert.equal(await page.locator('.detail-codes .row').count(), 7)
@@ -75,6 +90,7 @@ try {
     // Tiny islands are also selectable from the list. Test the SVG target independently of zoom.
     await target.dispatchEvent('click')
     await page.waitForURL((url) => decodeURIComponent(url.pathname) === '/map/' + key)
+    await checkTitle(country.country + ' · Map')
     const examples = Array.isArray(details)
     await page.locator(examples ? '.examples' : '.areas').waitFor({ state: 'attached' })
     assert.equal(
@@ -97,6 +113,7 @@ try {
     }
     await page.goBack()
     await page.waitForURL('**/map')
+    await checkTitle('World map')
   }
   assert.deepEqual(errors, [])
   console.log(`Checked ${countries.length} country targets and ${groupCount} regional groups.`)
