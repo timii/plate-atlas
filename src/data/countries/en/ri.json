@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial (Format: AB 1234 CDE).",
+  "format": "The first letters identify the registration area. In AB 1234 CDE the code is AB. Town markers show examples of places using the same code. A registration area can cover several towns or only part of a province.",
   "entries": [
     {
       "code": "A",
@@ -7,7 +7,8 @@
     },
     {
       "code": "AA",
-      "name": "Central Java (Kedu region)"
+      "name": "Central Java (Kedu region)",
+      "alias": "Magelang, Temanggung, Kebumen, Purworejo, Wonosobo"
     },
     {
       "code": "AB",
@@ -15,15 +16,18 @@
     },
     {
       "code": "AD",
-      "name": "Central Java (Surakarta region)"
+      "name": "Central Java (Surakarta region)",
+      "alias": "Sukoharjo, Klaten, Boyolali, Sragen, Karanganyar, Wonogiri"
     },
     {
       "code": "AE",
-      "name": "East Java (Madiun region)"
+      "name": "East Java (Madiun region)",
+      "alias": "Ngawi, Magetan, Ponorogo, Pacitan"
     },
     {
       "code": "AG",
-      "name": "East Java (Kediri region)"
+      "name": "East Java (Kediri region)",
+      "alias": "Nganjuk, Tulungagung, Blitar, Trenggalek"
     },
     {
       "code": "B",
@@ -75,7 +79,8 @@
     },
     {
       "code": "D",
-      "name": "West Java (central Preanger region)"
+      "name": "West Java (central Preanger region)",
+      "alias": "Bandung, Cimahi"
     },
     {
       "code": "DA",
@@ -139,7 +144,8 @@
     },
     {
       "code": "E",
-      "name": "West Java (Cirebon region)"
+      "name": "West Java (Cirebon region)",
+      "alias": "Indramayu, Majalengka, Kuningan"
     },
     {
       "code": "EA",
@@ -155,19 +161,23 @@
     },
     {
       "code": "F",
-      "name": "West Java (western Preanger region)"
+      "name": "West Java (western Preanger region)",
+      "alias": "Bogor, Sukabumi, Cianjur"
     },
     {
       "code": "G",
-      "name": "Central Java (Pekalongan region)"
+      "name": "Central Java (Pekalongan region)",
+      "alias": "Tegal, Brebes"
     },
     {
       "code": "H",
-      "name": "Central Java (Semarang region)"
+      "name": "Central Java (Semarang region)",
+      "alias": "Salatiga, Kendal, Demak"
     },
     {
       "code": "K",
-      "name": "Central Java (Pati region)"
+      "name": "Central Java (Pati region)",
+      "alias": "Kudus, Jepara, Rembang, Blora"
     },
     {
       "code": "KB",
@@ -191,15 +201,18 @@
     },
     {
       "code": "M",
-      "name": "East Java (Madura)"
+      "name": "East Java (Madura)",
+      "alias": "Bangkalan, Sampang, Pamekasan, Sumenep"
     },
     {
       "code": "N",
-      "name": "East Java (Malang region)"
+      "name": "East Java (Malang region)",
+      "alias": "Pasuruan, Probolinggo, Batu, Lumajang"
     },
     {
       "code": "P",
-      "name": "East Java (Besuki region)"
+      "name": "East Java (Besuki region)",
+      "alias": "Jember, Banyuwangi, Bondowoso, Situbondo"
     },
     {
       "code": "PA",
@@ -227,15 +240,18 @@
     },
     {
       "code": "R",
-      "name": "Central Java (Banyumas region)"
+      "name": "Central Java (Banyumas region)",
+      "alias": "Cilacap, Purbalingga, Banjarnegara"
     },
     {
       "code": "S",
-      "name": "East Java (Bojonegoro region)"
+      "name": "East Java (Bojonegoro region)",
+      "alias": "Tuban, Lamongan, Mojokerto, Jombang"
     },
     {
       "code": "T",
-      "name": "West Java (Karawang region)"
+      "name": "West Java (Karawang region)",
+      "alias": "Purwakarta, Subang"
     },
     {
       "code": "W",
@@ -243,7 +259,8 @@
     },
     {
       "code": "Z",
-      "name": "West Java (eastern Preanger region)"
+      "name": "West Java (eastern Preanger region)",
+      "alias": "Garut, Tasikmalaya, Sumedang, Ciamis"
     }
   ],
   "groups": {

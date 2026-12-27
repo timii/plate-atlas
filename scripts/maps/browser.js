@@ -69,17 +69,121 @@ try {
   await page.goto('/map/ind?area=MH-02')
   await page.locator('.selection').waitFor()
   assert.match(await page.locator('.selection h2').innerText(), /Mumbai West/)
-  await page.goto('/map/rks')
-  await page.locator('.examples').waitFor()
-  assert.equal(await page.locator('.examples figure').count(), 3)
-  assert.equal(await page.locator('.areas button').count(), 7)
-  await page.goto('/overview/rks')
-  await checkTitle('Kosovo · Plate details')
-  await page.locator('.detail-examples').waitFor()
-  assert.equal(await page.locator('.detail-examples .group').count(), 3)
-  assert.equal(await page.locator('.detail-codes .row').count(), 7)
+  await page.getByRole('textbox', { name: 'Search in Maharashtra' }).fill('MH 02')
+  assert.equal(await page.locator('.areas button').first().getAttribute('data-area'), 'MH-02')
 
   await page.setViewportSize({ width: 390, height: 844 })
+  for (const [country, code, name, markers] of [
+    ['cn', '甘P', 'Hezuo', 1],
+    ['mya', 'MDY-17', 'Patheingyi', 0],
+    ['ind', 'KL-05', 'Kottayam', 1],
+    ['ind', 'DL-13', 'Surajmal Vihar', 0],
+    ['wan', 'KJA', 'Ikeja', 1],
+    ['nep', 'BAGMATI 02', 'Gurjudhara', 0],
+    ['ri', 'M', 'Madura', 4],
+  ]) {
+    await page.goto('/map/' + country + '?area=' + encodeURIComponent(code))
+    await page.locator('.selection').waitFor({ state: 'attached' })
+    assert.ok((await page.locator('.selection').textContent()).includes(name), code)
+    assert.equal(await map.locator('.active .marker').count(), markers, code)
+    if (country === 'mya') assert.equal(await map.locator('.active path').count(), 1)
+    if (markers > 1) {
+      const bounds = await map.boundingBox()
+      for (const point of await map.locator('.active .marker').all()) {
+        const box = await point.boundingBox()
+        assert.ok(box.x >= bounds.x && box.x + box.width <= bounds.x + bounds.width, code)
+        assert.ok(box.y >= bounds.y && box.y + box.height <= bounds.y + bounds.height, code)
+      }
+    }
+  }
+  await page.goto('/map/gr')
+  const search = page.getByRole('textbox', { name: 'Search area codes' })
+  await search.fill('AX')
+  await page.locator('.areas button[data-area="ΑΧ"]').click()
+  await page.waitForURL((url) => url.searchParams.get('area') === 'ΑΧ')
+  assert.match(await page.locator('.selection').textContent(), /Patras/)
+  await page.goto('/overview/gr')
+  await page.locator('#detail-codes-search-input').fill('NX')
+  const vehicles = await page.locator('.detail-codes .row').allTextContents()
+  assert.ok(vehicles.some((text) => text.includes('Motorcycles')))
+  assert.ok(vehicles.some((text) => text.includes('Trucks')))
+  const showOnMap = page.getByRole('link', { name: 'Show on map', exact: true })
+  assert.equal(await showOnMap.getAttribute('href'), '/map/gr')
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const area of ['NX', 'ΝΧ']) {
+    await page.goto('/map/gr?area=' + encodeURIComponent(area))
+    await page.locator('.selection .details-link').click()
+    await showOnMap.click()
+    await page.waitForURL(
+      (url) => url.pathname === '/map/gr' && url.searchParams.get('area') === area,
+    )
+    assert.match(
+      await page.locator('.selection h2').innerText(),
+      area === 'NX' ? /Motorcycles/ : /Trucks/,
+    )
+  }
+
+  await page.goto('/map/rks')
+  await page.locator('.areas [data-area="01"]').waitFor()
+  assert.equal(await page.locator('.areas button').count(), 7)
+  assert.equal(await page.locator('.areas img, .examples').count(), 0)
+  await page.locator('.areas [data-area="01"]').click()
+  await page.waitForURL((url) => url.searchParams.get('area') === '01')
+  assert.match(await page.locator('.selection h2').textContent(), /Pristina/)
+  await page.locator('.selection .example-link').click()
+  await page.waitForURL(/#plate-examples$/)
+  const current = page.locator('.sample-hit[data-example-area="01"]:focus')
+  await current.waitFor()
+  assert.equal(await page.locator('.detail-examples .sample-hit').count(), 3)
+  assert.equal(await page.locator('.example-map').count(), 1)
+  await page.keyboard.press('Enter')
+  const preview = page.getByRole('dialog')
+  await preview.getByRole('button', { name: 'Zoom in' }).click()
+  const zoomed = preview.getByRole('region', { name: 'Zoomed plate image' })
+  assert.ok(await zoomed.evaluate((el) => el.scrollWidth > el.clientWidth))
+  await preview.getByRole('button', { name: 'Fit image' }).click()
+  assert.ok(
+    await preview.locator('.preview-media').evaluate((el) => el.scrollWidth === el.clientWidth),
+  )
+  await page.keyboard.press('Escape')
+  await current.waitFor()
+  // WebKit can activate a link by touch without moving focus to it.
+  await page.locator('.example-map').evaluate((link) => link.click())
+  await page.waitForURL(
+    (url) => url.pathname === '/map/rks' && url.searchParams.get('area') === '01',
+  )
+  await page.locator('.selection .example-link').waitFor()
+  await page.goBack()
+  await page.locator('.example-map:focus').waitFor()
+  assert.ok(
+    await page
+      .locator('.example-map')
+      .evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
+  )
+  await page.goto('/map/rks?area=02')
+  await page.locator('.selection h2').waitFor()
+  assert.equal(await page.locator('.selection .example-link').count(), 0)
+
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/map/rks')
+  await page.getByRole('button', { name: 'Country info', exact: true }).click()
+  await page.locator('.gallery-link').click()
+  await page.locator('#plate-examples:focus').waitFor()
+  await page.goBack()
+  await page.locator('#country-info.open .gallery-link:focus').waitFor()
+
+  await page.goto('/overview/rks')
+  await checkTitle('Kosovo · Plate details')
+  await page.locator('#area-01').waitFor()
+  assert.equal(await page.locator('.detail-examples .group').count(), 3)
+  assert.equal(await page.locator('.detail-codes .row').count(), 7)
+  assert.equal(await page.locator('.detail-codes .row img').count(), 0)
+  await page.locator('.examples-link').click()
+  await page.locator('#plate-examples:focus').waitFor()
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+  await page.setViewportSize({ width: 1280, height: 720 })
+
   await page.goto('/map')
   const countries = read('current-license-plates').countries
   let groupCount = 0

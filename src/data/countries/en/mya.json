@@ -1,5 +1,5 @@
 {
-  "format": "A three-letter regional code and township number appear above the serial. Two documented Yangon examples are listed here.",
+  "format": "Read the three regional letters and township number above the serial. Only the documented examples in Yangon and Mandalay are highlighted.",
   "entries": [
     {
       "code": "AYY",
@@ -68,12 +68,17 @@
     {
       "code": "YGN-38",
       "name": "Dagon Township (Yangon)"
+    },
+    {
+      "code": "MDY-17",
+      "name": "Patheingyi Township (Mandalay)"
     }
   ],
   "groups": {
     "YGN": [
       "YGN-13",
       "YGN-38"
-    ]
+    ],
+    "MDY": ["MDY-17"]
   }
 }

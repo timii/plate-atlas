@@ -1,9 +1,10 @@
 {
-  "format": "The regional identifier is the leading 2-3 letters at the beginning of the plate serial (Format: ABC-1234).",
+  "format": "The first two letters usually identify the registration area. For example, ΑΧ is issued in Patras, Achaia. Markers show towns associated with each series. Some series are reserved or limited to certain vehicles.",
   "entries": [
     {
       "code": "ΑΑ",
-      "name": "Achaia (Αχαία)"
+      "name": "Achaia (Αχαία)",
+      "alias": "Patras"
     },
     {
       "code": "ΑΒ",
@@ -11,11 +12,13 @@
     },
     {
       "code": "ΑΕ",
-      "name": "Lasithi (Λασιθίου)"
+      "name": "Lasithi (Λασιθίου)",
+      "alias": "Agios Nikolaos"
     },
     {
       "code": "ΑΖ",
-      "name": "Achaia (Αχαία)"
+      "name": "Achaia (Αχαία)",
+      "alias": "Patras"
     },
     {
       "code": "ΑΗ",
@@ -23,27 +26,33 @@
     },
     {
       "code": "ΑΙ",
-      "name": "Aitoloakarnania (Αιτωλοακαρνανίας)"
+      "name": "Aitoloakarnania (Αιτωλοακαρνανίας)",
+      "alias": "Agrinio"
     },
     {
       "code": "ΑΚ",
-      "name": "Laconia (Λακωνία)"
+      "name": "Laconia (Λακωνία)",
+      "alias": "Sparta"
     },
     {
       "code": "ΑΜ",
-      "name": "Phokida (Φωκίδα)"
+      "name": "Phokida (Φωκίδα)",
+      "alias": "Amfissa"
     },
     {
       "code": "ΑΝ",
-      "name": "Lasithi (Λασιθίου)"
+      "name": "Lasithi (Λασιθίου)",
+      "alias": "Agios Nikolaos"
     },
     {
       "code": "ΑΟ",
-      "name": "Achaia (Αχαία)"
+      "name": "Achaia (Αχαία)",
+      "alias": "Patras"
     },
     {
       "code": "ΑΡ",
-      "name": "Argolis (Αργολίδα)"
+      "name": "Argolis (Αργολίδα)",
+      "alias": "Nafplio"
     },
     {
       "code": "ΑΤ",
@@ -51,19 +60,23 @@
     },
     {
       "code": "AY",
-      "name": "Achaia (Αχαία)"
+      "name": "Achaia (Αχαία)",
+      "alias": "Patras"
     },
     {
       "code": "ΑΧ",
-      "name": "Achaia (Αχαία)"
+      "name": "Achaia (Αχαία)",
+      "alias": "Patras"
     },
     {
       "code": "ΒΑ",
-      "name": "Magnesia (Μαγνησία)"
+      "name": "Magnesia (Μαγνησία)",
+      "alias": "Volos"
     },
     {
       "code": "ΒΒ",
-      "name": "Magnesia (Μαγνησία)"
+      "name": "Magnesia (Μαγνησία)",
+      "alias": "Volos"
     },
     {
       "code": "ΒΕ",
@@ -79,35 +92,43 @@
     },
     {
       "code": "ΒΙ",
-      "name": "Boeotia (Βοιωτία)"
+      "name": "Boeotia (Βοιωτία)",
+      "alias": "Livadeia"
     },
     {
       "code": "ΒΚ",
-      "name": "East Attica (Ανατολικής Αττικής)"
+      "name": "East Attica (Ανατολικής Αττικής)",
+      "alias": "Pallini"
     },
     {
       "code": "ΒΜ",
-      "name": "East Attica (Ανατολικής Αττικής)"
+      "name": "East Attica (Ανατολικής Αττικής)",
+      "alias": "Pallini"
     },
     {
       "code": "ΒΝ",
-      "name": "West Attica (Δυτικής Αττικής)"
+      "name": "West Attica (Δυτικής Αττικής)",
+      "alias": "Elefsina"
     },
     {
       "code": "ΒΟ",
-      "name": "Magnesia (Μαγνησία)"
+      "name": "Magnesia (Μαγνησία)",
+      "alias": "Volos"
     },
     {
       "code": "ΒΡ",
-      "name": "West Attica (Δυτικής Αττικής)"
+      "name": "West Attica (Δυτικής Αττικής)",
+      "alias": "Elefsina"
     },
     {
       "code": "ΒΤ",
-      "name": "Magnesia (Μαγνησία)"
+      "name": "Magnesia (Μαγνησία)",
+      "alias": "Volos"
     },
     {
       "code": "ΒΥ",
-      "name": "Boeotia (Βοιωτία)"
+      "name": "Boeotia (Βοιωτία)",
+      "alias": "Livadeia"
     },
     {
       "code": "ΒΧ",
@@ -115,35 +136,43 @@
     },
     {
       "code": "ΕΑ",
-      "name": "Dodecanese (Δωδεκάνησα)"
+      "name": "Dodecanese (Δωδεκάνησα)",
+      "alias": "Kos"
     },
     {
       "code": "ΕΒ",
-      "name": "Evros (Έβρος)"
+      "name": "Evros (Έβρος)",
+      "alias": "Alexandroupoli"
     },
     {
       "code": "ΕΕ",
-      "name": "Pella (Πέλλας)"
+      "name": "Pella (Πέλλας)",
+      "alias": "Edessa"
     },
     {
       "code": "ΕΖ",
-      "name": "Cyclades (Κυκλάδες)"
+      "name": "Cyclades (Κυκλάδες)",
+      "alias": "Ermoupoli"
     },
     {
       "code": "ΕΗ",
-      "name": "Euboea (Εύβοια)"
+      "name": "Euboea (Εύβοια)",
+      "alias": "Chalkida"
     },
     {
       "code": "EI",
-      "name": "Euboea (Εύβοια)"
+      "name": "Euboea (Εύβοια)",
+      "alias": "Chalkida"
     },
     {
       "code": "EK",
-      "name": "Trucks (Φορτηγά)"
+      "name": "Trucks (Φορτηγά) · National transport",
+      "kind": "special"
     },
     {
       "code": "ΕΜ",
-      "name": "Cyclades (Κυκλάδες)"
+      "name": "Cyclades (Κυκλάδες)",
+      "alias": "Ermoupoli"
     },
     {
       "code": "ΕΡ",
@@ -171,7 +200,7 @@
     },
     {
       "code": "ΖΕ",
-      "name": "Thessaloniki (Θεσσαλονίκη)"
+      "name": "Athens (Αθήνα) · Reserved series"
     },
     {
       "code": "ΖΖ",
@@ -183,7 +212,7 @@
     },
     {
       "code": "ΖΙ",
-      "name": "Thessaloniki (Θεσσαλονίκη)"
+      "name": "Athens (Αθήνα) · Reserved series"
     },
     {
       "code": "ΖΚ",
@@ -199,7 +228,7 @@
     },
     {
       "code": "ΖΟ",
-      "name": "Thessaloniki (Θεσσαλονίκη)"
+      "name": "Athens (Αθήνα) · Reserved series"
     },
     {
       "code": "ΖΡ",
@@ -207,19 +236,23 @@
     },
     {
       "code": "ΖΤ",
-      "name": "West Attica (Δυτικής Αττικής)"
+      "name": "West Attica (Δυτικής Αττικής)",
+      "alias": "Elefsina"
     },
     {
       "code": "ΖΥ",
-      "name": "East Attica (Ανατολικής Αττικής)"
+      "name": "East Attica (Ανατολικής Αττικής)",
+      "alias": "Pallini"
     },
     {
       "code": "ΖΧ",
-      "name": "East Attica (Ανατολικής Αττικής)"
+      "name": "East Attica (Ανατολικής Αττικής)",
+      "alias": "Pallini"
     },
     {
       "code": "ΗΑ",
-      "name": "Ilia (Ηλεία)"
+      "name": "Ilia (Ηλεία)",
+      "alias": "Pyrgos"
     },
     {
       "code": "ΗΒ",
@@ -227,7 +260,8 @@
     },
     {
       "code": "ΗΕ",
-      "name": "Ilia (Ηλεία)"
+      "name": "Ilia (Ηλεία)",
+      "alias": "Pyrgos"
     },
     {
       "code": "ΗΖ",
@@ -247,11 +281,13 @@
     },
     {
       "code": "ΗΜ",
-      "name": "Imathia (Ημαθίας)"
+      "name": "Imathia (Ημαθίας)",
+      "alias": "Veria"
     },
     {
       "code": "ΗΝ",
-      "name": "Thesprotia (Θεσπρωτίας)"
+      "name": "Thesprotia (Θεσπρωτίας)",
+      "alias": "Igoumenitsa"
     },
     {
       "code": "ΗΟ",
@@ -267,15 +303,18 @@
     },
     {
       "code": "ΗΥ",
-      "name": "Phthiotis (Φθιώτιδας)"
+      "name": "Phthiotis (Φθιώτιδας)",
+      "alias": "Lamia"
     },
     {
       "code": "ΗΧ",
-      "name": "Imathia (Ημαθίας)"
+      "name": "Imathia (Ημαθίας)",
+      "alias": "Veria"
     },
     {
       "code": "ΙΑ",
-      "name": "Trucks (Φορτηγά)"
+      "name": "Trucks (Φορτηγά) · International transport",
+      "kind": "special"
     },
     {
       "code": "ΙΒ",
@@ -339,7 +378,8 @@
     },
     {
       "code": "ΚΕ",
-      "name": "Kefalonia and Ithaca (Κεφαλονιάς και Ιθάκης)"
+      "name": "Kefalonia and Ithaca (Κεφαλονιάς και Ιθάκης)",
+      "alias": "Argostoli"
     },
     {
       "code": "ΚΖ",
@@ -347,7 +387,8 @@
     },
     {
       "code": "ΚΗ",
-      "name": "Evrytania (Ευρυτανίας)"
+      "name": "Evrytania (Ευρυτανίας)",
+      "alias": "Karpenisi"
     },
     {
       "code": "ΚΙ",
@@ -355,23 +396,28 @@
     },
     {
       "code": "ΚΚ",
-      "name": "Rhodope (Ροδόπη)"
+      "name": "Rhodope (Ροδόπη)",
+      "alias": "Komotini"
     },
     {
       "code": "ΚΜ",
-      "name": "Messinia (Μεσσηνίας)"
+      "name": "Messinia (Μεσσηνίας)",
+      "alias": "Kalamata"
     },
     {
       "code": "ΚΝ",
-      "name": "Pieria (Πιερίας)"
+      "name": "Pieria (Πιερίας)",
+      "alias": "Katerini"
     },
     {
       "code": "ΚΟ",
-      "name": "Rhodope (Ροδόπη)"
+      "name": "Rhodope (Ροδόπη)",
+      "alias": "Komotini"
     },
     {
       "code": "ΚΡ",
-      "name": "Corinthia (Κορινθίας)"
+      "name": "Corinthia (Κορινθίας)",
+      "alias": "Corinth"
     },
     {
       "code": "ΚΤ",
@@ -383,11 +429,13 @@
     },
     {
       "code": "ΚΧ",
-      "name": "Dodecanese (Δωδεκάνησα)"
+      "name": "Dodecanese (Δωδεκάνησα)",
+      "alias": "Kos"
     },
     {
       "code": "ΜΑ",
-      "name": "Chalkidiki (Χαλκιδικής)"
+      "name": "Chalkidiki (Χαλκιδικής)",
+      "alias": "Polygyros"
     },
     {
       "code": "ΜΒ",
@@ -395,19 +443,23 @@
     },
     {
       "code": "ΜΕ",
-      "name": "Aitoloakarnania (Αιτωλοακαρνανίας)"
+      "name": "Aitoloakarnania (Αιτωλοακαρνανίας)",
+      "alias": "Messolonghi"
     },
     {
       "code": "ΜΖ",
-      "name": "Messinia (Μεσσηνίας)"
+      "name": "Messinia (Μεσσηνίας)",
+      "alias": "Kalamata"
     },
     {
       "code": "ΜΗ",
-      "name": "Lesvos (Λέσβος)"
+      "name": "Lesvos (Λέσβος)",
+      "alias": "Myrina"
     },
     {
       "code": "ΜΙ",
-      "name": "Phthiotis (Φθιώτιδας)"
+      "name": "Phthiotis (Φθιώτιδας)",
+      "alias": "Lamia"
     },
     {
       "code": "ΜΚ",
@@ -415,7 +467,8 @@
     },
     {
       "code": "ΜΜ",
-      "name": "Pella (Πέλλας)"
+      "name": "Pella (Πέλλας)",
+      "alias": "Edessa"
     },
     {
       "code": "ΜΝ",
@@ -427,19 +480,23 @@
     },
     {
       "code": "ΜΡ",
-      "name": "Laconia (Λακωνία)"
+      "name": "Laconia (Λακωνία)",
+      "alias": "Sparta"
     },
     {
       "code": "ΜΤ",
-      "name": "Lesbos (Λέσβος)"
+      "name": "Lesbos (Λέσβος)",
+      "alias": "Mytilene"
     },
     {
       "code": "ΜΥ",
-      "name": "Lesbos (Λέσβος)"
+      "name": "Lesbos (Λέσβος)",
+      "alias": "Mytilene"
     },
     {
       "code": "ΜΧ",
-      "name": "Evros (Έβρος)"
+      "name": "Evros (Έβρος)",
+      "alias": "Alexandroupoli"
     },
     {
       "code": "ΝΑ",
@@ -495,11 +552,12 @@
     },
     {
       "code": "NX",
-      "name": "Thessaloniki (Θεσσαλονίκη)"
+      "name": "Thessaloniki (Θεσσαλονίκη) · Motorcycles"
     },
     {
       "code": "ΝΧ",
-      "name": "Trucks (Φορτηγά)"
+      "name": "Trucks (Φορτηγά) · Prefectural transport",
+      "kind": "special"
     },
     {
       "code": "ΟΑ",
@@ -543,7 +601,8 @@
     },
     {
       "code": "ΟΡ",
-      "name": "Evros (Έβρος)"
+      "name": "Evros (Έβρος)",
+      "alias": "Orestiada"
     },
     {
       "code": "ΟΤ",
@@ -563,7 +622,8 @@
     },
     {
       "code": "ΡΒ",
-      "name": "Corinthia (Κορινθίας)"
+      "name": "Corinthia (Κορινθίας)",
+      "alias": "Corinth"
     },
     {
       "code": "ΡΕ",
@@ -583,7 +643,8 @@
     },
     {
       "code": "ΡΚ",
-      "name": "Dodecanese (Δωδεκάνησα)"
+      "name": "Dodecanese (Δωδεκάνησα)",
+      "alias": "Rhodes"
     },
     {
       "code": "ΡΜ",
@@ -595,7 +656,8 @@
     },
     {
       "code": "ΡΟ",
-      "name": "Dodecanese (Δωδεκάνησα)"
+      "name": "Dodecanese (Δωδεκάνησα)",
+      "alias": "Rhodes"
     },
     {
       "code": "ΡΡ",
@@ -607,15 +669,18 @@
     },
     {
       "code": "ΡΥ",
-      "name": "Dodecanese (Δωδεκάνησα)"
+      "name": "Dodecanese (Δωδεκάνησα)",
+      "alias": "Rhodes"
     },
     {
       "code": "ΡΧ",
-      "name": "Dodecanese (Δωδεκάνησα)"
+      "name": "Dodecanese (Δωδεκάνησα)",
+      "alias": "Rhodes"
     },
     {
       "code": "ΤΑ",
-      "name": "Taxis (Ταξί)"
+      "name": "Taxis (Ταξί)",
+      "kind": "special"
     },
     {
       "code": "ΤΒ",
@@ -631,11 +696,13 @@
     },
     {
       "code": "ΤΗ",
-      "name": "Aitoloakarnania (Αιτωλοακαρνανίας)"
+      "name": "Aitoloakarnania (Αιτωλοακαρνανίας)",
+      "alias": "Agrinio"
     },
     {
       "code": "ΤΙ",
-      "name": "Pieria (Πιερίας)"
+      "name": "Pieria (Πιερίας)",
+      "alias": "Katerini"
     },
     {
       "code": "ΤΚ",
@@ -643,7 +710,8 @@
     },
     {
       "code": "ΤΜ",
-      "name": "Argolis (Αργολίδα)"
+      "name": "Argolis (Αργολίδα)",
+      "alias": "Nafplio"
     },
     {
       "code": "ΤΝ",
@@ -655,11 +723,13 @@
     },
     {
       "code": "ΤΡ",
-      "name": "Arcadia (Αρκάδια)"
+      "name": "Arcadia (Αρκάδια)",
+      "alias": "Tripoli"
     },
     {
       "code": "ΤΤ",
-      "name": "Rhodope (Ροδόπη)"
+      "name": "Rhodope (Ροδόπη)",
+      "alias": "Komotini"
     },
     {
       "code": "ΤΥ",
@@ -707,27 +777,33 @@
     },
     {
       "code": "ΥΟ",
-      "name": "West Attica (Δυτικής Αττικής)"
+      "name": "West Attica (Δυτικής Αττικής)",
+      "alias": "Elefsina"
     },
     {
       "code": "ΥΡ",
-      "name": "West Attica (Δυτικής Αττικής)"
+      "name": "West Attica (Δυτικής Αττικής)",
+      "alias": "Elefsina"
     },
     {
       "code": "ΥΤ",
-      "name": "West Attica (Δυτικής Αττικής)"
+      "name": "West Attica (Δυτικής Αττικής)",
+      "alias": "Elefsina"
     },
     {
       "code": "ΥΥ",
-      "name": "East Attica (Ανατολικής Αττικής)"
+      "name": "East Attica (Ανατολικής Αττικής)",
+      "alias": "Pallini"
     },
     {
       "code": "ΥΧ",
-      "name": "East Attica (Ανατολικής Αττικής)"
+      "name": "East Attica (Ανατολικής Αττικής)",
+      "alias": "Pallini"
     },
     {
       "code": "ΧΑ",
-      "name": "Euboea (Εύβοια)"
+      "name": "Euboea (Εύβοια)",
+      "alias": "Chalkida"
     },
     {
       "code": "ΧΒ",
@@ -751,7 +827,8 @@
     },
     {
       "code": "ΧΚ",
-      "name": "Chalkidiki (Χαλκιδικής)"
+      "name": "Chalkidiki (Χαλκιδικής)",
+      "alias": "Polygyros"
     },
     {
       "code": "ΧΜ",

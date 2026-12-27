@@ -11,6 +11,9 @@ const router = createRouter({
       return savedPosition
     }
 
+    // The detail page positions this anchor once the country gallery has loaded.
+    if (to.name === 'detail' && to.hash === '#plate-examples') return false
+
     if (to.name === 'overview' && to.hash.startsWith('#country-')) {
       const row = document.getElementById(to.hash.slice(1))
       if (row) {

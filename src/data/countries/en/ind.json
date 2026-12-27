@@ -1,5 +1,5 @@
 {
-  "format": "The first letters identify the state or territory. The following number identifies a transport office. The directory includes Maharashtra offices MH-01 to MH-50. Markers show towns.",
+  "format": "The letters identify a state or territory. A number after them identifies the transport office. For example, MH is Maharashtra and MH-02 is Mumbai West. Office coverage includes Maharashtra, Delhi and selected Kerala series.",
   "entries": [
     {
       "code": "AN",
@@ -382,7 +382,7 @@
     },
     {
       "code": "MH-48",
-      "name": "Vasai · Maharashtra",
+      "name": "Vasai (Virar East) · Maharashtra",
       "alias": "MH48"
     },
     {
@@ -394,6 +394,162 @@
       "code": "MH-50",
       "name": "Karad · Maharashtra",
       "alias": "MH50"
+    },
+    {
+      "code": "DL-01",
+      "name": "Civil Lines (Khyber Pass) · Delhi",
+      "alias": "DL01"
+    },
+    {
+      "code": "DL-02",
+      "name": "IP Depot · Delhi",
+      "alias": "DL02"
+    },
+    {
+      "code": "DL-03",
+      "name": "Sheikh Sarai · Delhi",
+      "alias": "DL03"
+    },
+    {
+      "code": "DL-04",
+      "name": "Janakpuri · Delhi",
+      "alias": "DL04"
+    },
+    {
+      "code": "DL-05",
+      "name": "Loni Road · Delhi",
+      "alias": "DL05"
+    },
+    {
+      "code": "DL-06",
+      "name": "Sarai Kale Khan · Delhi",
+      "alias": "DL06"
+    },
+    {
+      "code": "DL-07",
+      "name": "Mayur Vihar · Delhi",
+      "alias": "DL07"
+    },
+    {
+      "code": "DL-08",
+      "name": "Wazirpur · Delhi",
+      "alias": "DL08"
+    },
+    {
+      "code": "DL-09",
+      "name": "Dwarka · Delhi",
+      "alias": "DL09"
+    },
+    {
+      "code": "DL-10",
+      "name": "Raja Garden · Delhi",
+      "alias": "DL10"
+    },
+    {
+      "code": "DL-11",
+      "name": "Rohini · Delhi",
+      "alias": "DL11"
+    },
+    {
+      "code": "DL-12",
+      "name": "Vasant Vihar · Delhi",
+      "alias": "DL12"
+    },
+    {
+      "code": "DL-13",
+      "name": "Surajmal Vihar · Delhi",
+      "alias": "DL13"
+    },
+    {
+      "code": "KL-01",
+      "name": "Thiruvananthapuram · Kerala",
+      "alias": "KL01"
+    },
+    {
+      "code": "KL-02",
+      "name": "Kollam · Kerala",
+      "alias": "KL02"
+    },
+    {
+      "code": "KL-03",
+      "name": "Pathanamthitta · Kerala",
+      "alias": "KL03"
+    },
+    {
+      "code": "KL-04",
+      "name": "Alappuzha · Kerala",
+      "alias": "KL04"
+    },
+    {
+      "code": "KL-05",
+      "name": "Kottayam · Kerala",
+      "alias": "KL05"
+    },
+    {
+      "code": "KL-06",
+      "name": "Idukki · Kerala",
+      "alias": "KL06"
+    },
+    {
+      "code": "KL-07",
+      "name": "Ernakulam · Kerala",
+      "alias": "KL07"
+    },
+    {
+      "code": "KL-08",
+      "name": "Thrissur · Kerala",
+      "alias": "KL08"
+    },
+    {
+      "code": "KL-09",
+      "name": "Palakkad · Kerala",
+      "alias": "KL09"
+    },
+    {
+      "code": "KL-10",
+      "name": "Malappuram · Kerala",
+      "alias": "KL10"
+    },
+    {
+      "code": "KL-11",
+      "name": "Kozhikode · Kerala",
+      "alias": "KL11"
+    },
+    {
+      "code": "KL-12",
+      "name": "Wayanad (Kalpetta) · Kerala",
+      "alias": "KL12"
+    },
+    {
+      "code": "KL-13",
+      "name": "Kannur · Kerala",
+      "alias": "KL13"
+    },
+    {
+      "code": "KL-14",
+      "name": "Kasaragod · Kerala",
+      "alias": "KL14"
+    },
+    {
+      "code": "KL-15",
+      "name": "Nationalised sector (statewide) · Kerala",
+      "alias": "KL15",
+      "kind": "special"
+    },
+    {
+      "code": "KL-16",
+      "name": "Attingal · Kerala",
+      "alias": "KL16"
+    },
+    {
+      "code": "KL-17",
+      "name": "Muvattupuzha · Kerala",
+      "alias": "KL17"
+    },
+    {
+      "code": "KL-18",
+      "name": "Vatakara · Kerala",
+      "alias": "KL18"
     }
   ],
   "groups": {
@@ -448,6 +604,41 @@
       "MH-48",
       "MH-49",
       "MH-50"
+    ],
+    "DL": [
+      "DL-01",
+      "DL-02",
+      "DL-03",
+      "DL-04",
+      "DL-05",
+      "DL-06",
+      "DL-07",
+      "DL-08",
+      "DL-09",
+      "DL-10",
+      "DL-11",
+      "DL-12",
+      "DL-13"
+    ],
+    "KL": [
+      "KL-01",
+      "KL-02",
+      "KL-03",
+      "KL-04",
+      "KL-05",
+      "KL-06",
+      "KL-07",
+      "KL-08",
+      "KL-09",
+      "KL-10",
+      "KL-11",
+      "KL-12",
+      "KL-13",
+      "KL-14",
+      "KL-15",
+      "KL-16",
+      "KL-17",
+      "KL-18"
     ]
   }
 }

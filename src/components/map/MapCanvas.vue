@@ -319,11 +319,13 @@ function focusArea() {
       )
   // Shared series can select several offices or several district polygons.
   if (props.selectedCode) {
-    const active = canvas.value.querySelectorAll<SVGGraphicsElement>(
-      '.active path, .active .marker',
-    )
-    if (active.length > 1) {
-      const boxes = Array.from(active, (target) => target.getBBox())
+    // On a direct link the first resize runs before Vue has drawn the marker circles.
+    const boxes = marker
+      ? props.layer.shapes.filter(isSelected).map(({ x, y }) => ({ x, y, width: 0, height: 0 }))
+      : Array.from(canvas.value.querySelectorAll<SVGPathElement>('.active path'), (path) =>
+          path.getBBox(),
+        )
+    if (boxes.length > 1) {
       const left = Math.min(...boxes.map((b) => b.x))
       const right = Math.max(...boxes.map((b) => b.x + b.width))
       const top = Math.min(...boxes.map((b) => b.y))

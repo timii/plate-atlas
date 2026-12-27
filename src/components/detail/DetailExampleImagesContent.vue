@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import EmptyState from '@/components/shared/EmptyState.vue'
+import MapIcon from '@/assets/icons/MapIcon.vue'
+import CodeChip from '@/components/shared/CodeChip.vue'
 import InfoCard from '@/components/detail/InfoCard.vue'
 import type { ICountryDetailExampleImage } from '@/models/country.model'
 import { getCachedDetailImageObjectUrl } from '@/pwa/offlineDetailImages'
@@ -21,12 +23,22 @@ const props = defineProps<{
   countryName: string
   hasCodes: boolean
 }>()
+const emit = defineEmits<{ showOnMap: [linkId: string] }>()
 const previewTitleId = 'detail-example-preview-title'
+
+function rememberMapLink(event: MouseEvent) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  if (event.currentTarget instanceof HTMLElement) emit('showOnMap', event.currentTarget.id)
+}
 
 const detailsStore = useDetailsStore()
 const { exampleImages } = storeToRefs(detailsStore)
+const areaNames = computed(
+  () => new Map(detailsStore.details.map((area) => [area.code, area.name])),
+)
 
 const previewImage = ref<PreviewImage | null>(null)
+const zoomed = ref(false)
 const previewPanelRef = ref<HTMLElement | null>(null)
 const previewCloseRef = ref<HTMLButtonElement | null>(null)
 const previouslyFocusedEl = ref<HTMLElement | null>(null)
@@ -95,7 +107,11 @@ function markFailedImage(
   }
 }
 
-function rememberObjectUrl(store: typeof previewObjectUrls | typeof thumbnailObjectUrls, key: string, url: string) {
+function rememberObjectUrl(
+  store: typeof previewObjectUrls | typeof thumbnailObjectUrls,
+  key: string,
+  url: string,
+) {
   const previousUrl = store.value[key]
   if (previousUrl && previousUrl !== url) {
     URL.revokeObjectURL(previousUrl)
@@ -174,6 +190,7 @@ function openPreview(imageObj: ExampleImage) {
   // restore focus to the thumbnail trigger after closing the dialog
   previouslyFocusedEl.value =
     document.activeElement instanceof HTMLElement ? document.activeElement : null
+  zoomed.value = false
   previewImage.value = previewSource(imageObj)
 }
 
@@ -293,23 +310,37 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="detail-examples">
+  <section class="detail-examples" :class="{ mixed: hasCodes }">
+    <h2 v-if="hasCodes" id="plate-examples" tabindex="-1">Plate examples</h2>
     <InfoCard v-if="!hasCodes" title="Plate format">
       <p>These examples show common plate formats in {{ countryNameInSentence }}.</p>
     </InfoCard>
 
     <template v-if="exampleImages && exampleImages.length > 0">
-      <section v-for="imageCategory in exampleImages" :key="imageCategory.category" class="group">
+      <section
+        v-for="(imageCategory, groupIndex) in exampleImages"
+        :key="imageCategory.category"
+        class="group"
+      >
         <header class="group-head">
-          <h2>{{ formatCategoryHeading(imageCategory.category) }}</h2>
-          <p class="group-count">{{ countLabel(imageCategory.images.length) }}</p>
+          <component :is="hasCodes ? 'h3' : 'h2'">{{
+            formatCategoryHeading(imageCategory.category)
+          }}</component>
+          <p v-if="!hasCodes || imageCategory.images.length > 1" class="group-count">
+            {{ countLabel(imageCategory.images.length) }}
+          </p>
         </header>
 
         <div class="samples" :class="{ 'samples--single': imageCategory.images.length === 1 }">
-          <figure v-for="imageObj in imageCategory.images" :key="imageObj.url" class="sample">
+          <figure
+            v-for="(imageObj, imageIndex) in imageCategory.images"
+            :key="imageObj.url"
+            class="sample"
+          >
             <button
               type="button"
               class="sample-hit"
+              :data-example-area="imageObj.areaCode"
               :aria-label="`Open preview for ${imageTitle(imageObj)}`"
               @click="openPreview(imageObj)"
             >
@@ -325,8 +356,26 @@ onBeforeUnmount(() => {
                   <span>Image not cached</span>
                 </div>
               </div>
-              <span class="sample-caption">{{ imageTitle(imageObj) }}</span>
+              <span v-if="!hasCodes" class="sample-caption">{{ imageTitle(imageObj) }}</span>
             </button>
+            <figcaption v-if="hasCodes">
+              <p>{{ imageTitle(imageObj) }}</p>
+              <RouterLink
+                v-if="imageObj.areaCode && areaNames.has(imageObj.areaCode)"
+                :id="`example-map-${groupIndex}-${imageIndex}`"
+                class="example-map"
+                @click.capture="rememberMapLink"
+                :to="{
+                  name: 'map',
+                  params: { code: $route.params.code },
+                  query: { area: imageObj.areaCode, continent: $route.query.continent },
+                }"
+              >
+                <CodeChip :text="imageObj.areaCode" accented />
+                <span>{{ areaNames.get(imageObj.areaCode) }}</span>
+                <span class="map-action"><MapIcon /> Show on map</span>
+              </RouterLink>
+            </figcaption>
           </figure>
         </div>
       </section>
@@ -351,16 +400,30 @@ onBeforeUnmount(() => {
       <div class="preview-head">
         <p :id="previewTitleId" class="preview-title">{{ previewImage.title }}</p>
         <button
+          v-if="hasPreviewSource(previewImage)"
+          type="button"
+          class="preview-action"
+          @click="zoomed = !zoomed"
+        >
+          {{ zoomed ? 'Fit image' : 'Zoom in' }}
+        </button>
+        <button
           ref="previewCloseRef"
           type="button"
-          class="preview-close"
+          class="preview-action"
           aria-label="close preview"
           @click="closePreview"
         >
           Close
         </button>
       </div>
-      <div class="preview-media">
+      <div
+        class="preview-media"
+        :class="{ zoomed }"
+        :tabindex="zoomed ? 0 : undefined"
+        :role="zoomed ? 'region' : undefined"
+        :aria-label="zoomed ? 'Zoomed plate image' : undefined"
+      >
         <div v-if="!hasPreviewSource(previewImage)" class="preview-fallback" role="status">
           <strong>Image not cached</strong>
           <span>This plate image has not been cached yet</span>
@@ -393,6 +456,77 @@ onBeforeUnmount(() => {
   padding-top: calc(var(--atlas-spacing-sm) + 0.04rem);
   display: grid;
   gap: var(--atlas-spacing-sm);
+}
+
+.mixed {
+  margin-block: var(--atlas-spacing-md);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+}
+#plate-examples {
+  grid-column: 1 / -1;
+  font-size: 1.3rem;
+  font-weight: 560;
+  scroll-margin-top: 5rem;
+}
+.mixed .group {
+  min-width: 0;
+  padding-top: var(--atlas-spacing-md);
+}
+.mixed .samples {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mixed h3 {
+  font-weight: 540;
+  font-size: 0.96rem;
+}
+.mixed .sample-hit {
+  scroll-margin-top: 8rem;
+  cursor: zoom-in;
+}
+.mixed .sample-hit:focus-visible,
+.example-map:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.mixed .plate-wrap {
+  width: 100%;
+  height: 6rem;
+}
+.mixed .plate-wrap img {
+  max-width: 15rem;
+}
+.mixed figcaption {
+  margin-top: var(--atlas-spacing-sm);
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.example-map,
+.map-action {
+  display: flex;
+  align-items: center;
+  gap: var(--atlas-spacing-xs);
+}
+.example-map {
+  min-height: var(--atlas-touch-target);
+  color: var(--text);
+  flex-wrap: wrap;
+  gap: var(--atlas-spacing-sm);
+  margin-top: var(--atlas-spacing-xs);
+}
+.map-action {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  text-decoration-color: var(--tone);
+}
+.map-action svg {
+  width: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
 }
 
 .group-head {
@@ -552,6 +686,9 @@ onBeforeUnmount(() => {
 }
 
 .preview-panel {
+  grid-template-columns: minmax(0, 1fr);
+  max-height: calc(100dvh - 2rem);
+  grid-template-rows: auto minmax(0, 1fr);
   width: min(54rem, calc(100vw - 2rem));
   border: 1px solid color-mix(in oklab, var(--line) 52%, #0b0810 48%);
   border-radius: var(--atlas-radius-panel);
@@ -571,7 +708,7 @@ onBeforeUnmount(() => {
 }
 
 .preview-title {
-  margin: 0;
+  margin: 0 auto 0 0;
   min-width: 0;
   font-size: 0.74rem;
   font-weight: 500;
@@ -580,7 +717,7 @@ onBeforeUnmount(() => {
   overflow-wrap: anywhere;
 }
 
-.preview-close {
+.preview-action {
   min-height: 1.9rem;
   border: 1px solid var(--atlas-action-border-subtle);
   border-radius: var(--atlas-radius-control);
@@ -599,18 +736,18 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
-.preview-close:hover {
+.preview-action:hover {
   border-color: color-mix(in oklab, var(--tone, #97a0b5) 48%, var(--line));
   color: var(--text);
   background: color-mix(in oklab, var(--atlas-action-surface-subtle) 92%, var(--surface));
 }
 
-.preview-close:active {
+.preview-action:active {
   border-color: color-mix(in oklab, var(--tone, #97a0b5) 54%, var(--line));
   background: color-mix(in oklab, var(--atlas-action-surface-subtle) 84%, var(--surface));
 }
 
-.preview-close:focus-visible {
+.preview-action:focus-visible {
   outline: none;
   border-color: color-mix(in oklab, var(--tone, #97a0b5) 62%, var(--line));
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone, #97a0b5) 56%, var(--line));
@@ -618,7 +755,7 @@ onBeforeUnmount(() => {
 
 /* expand the touch target without inflating the desktop button shape */
 @media (hover: none), (pointer: coarse) {
-  .preview-close {
+  .preview-action {
     min-height: var(--atlas-touch-target);
   }
 }
@@ -633,8 +770,16 @@ onBeforeUnmount(() => {
 .preview-media {
   border-radius: 0.38rem;
   background: transparent;
-  overflow: hidden;
+  max-height: min(70dvh, 34rem);
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: 0;
+}
+
+.preview-media.zoomed img {
+  width: 200%;
+  max-width: none;
+  max-height: none;
 }
 
 .preview-fallback {
@@ -736,18 +881,20 @@ onBeforeUnmount(() => {
   }
 
   .preview-head {
-    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: var(--atlas-spacing-xs);
   }
 
   .preview-title {
+    flex-basis: 100%;
     font-size: 0.77rem;
     line-height: 1.28;
     padding-top: 0;
   }
 
-  .preview-close {
-    min-height: 2.05rem;
+  .preview-action {
+    min-height: var(--atlas-touch-target);
     padding-inline: 0.68rem;
   }
 

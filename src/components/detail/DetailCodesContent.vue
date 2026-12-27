@@ -21,6 +21,15 @@ const { mappedDetailsLength, allDetailsLength, mappedDetails, searchTerm, sortMo
   storeToRefs(detailsStore)
 
 const sortDropdownOpen = ref(false)
+const exampleCount = computed(() =>
+  detailsStore.exampleImages.reduce((count, group) => count + group.images.length, 0),
+)
+
+function showExamples() {
+  const gallery = document.getElementById('plate-examples')
+  gallery?.focus({ preventScroll: true })
+  gallery?.scrollIntoView()
+}
 
 const sortDropdownItems = computed<IDropdownItem[]>(() => [
   { id: 1, label: 'Name', value: 'name', selected: sortMode.value === 'name' },
@@ -75,10 +84,15 @@ function onSortToggle(nextOpen: boolean) {
       </details>
 
       <template #footer>
-        <p class="count">
-          Showing <span>{{ mappedDetailsLength }}</span> out of
-          <span>{{ allDetailsLength }}</span> codes
-        </p>
+        <div class="summary">
+          <p class="count">
+            Showing <span>{{ mappedDetailsLength }}</span> out of
+            <span>{{ allDetailsLength }}</span> codes
+          </p>
+          <button v-if="exampleCount" type="button" class="examples-link" @click="showExamples">
+            Plate examples ({{ exampleCount }})
+          </button>
+        </div>
       </template>
     </FilterPanel>
 
@@ -142,6 +156,21 @@ function onSortToggle(nextOpen: boolean) {
 
 .count span {
   color: var(--text);
+}
+.summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 var(--atlas-spacing-sm);
+}
+.examples-link {
+  min-height: var(--atlas-touch-target);
+  font-size: var(--atlas-text-md);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--tone);
+  text-underline-offset: 0.25em;
 }
 
 .rows {

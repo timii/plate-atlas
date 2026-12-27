@@ -4,7 +4,7 @@ const cameras = new Map<string, Viewpoint>()
 </script>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, nextTick, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import MapCanvas, {
   type MapItem,
   type MapLayer,
@@ -32,7 +32,7 @@ import { isOfTypeCodes, isOfTypeExampleImages, type ICountryDetails } from '@/mo
 import { pickMirroredAssetUrl } from '@/utils/assetUrl'
 import { loadCountryDetails } from '@/utils/countryDetailsLoader'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
-import { countryCodeLabel, normalize } from '@/utils/countryCode'
+import { countryCodeLabel, normalize, seriesKey } from '@/utils/countryCode'
 
 const route = useRoute()
 const router = useRouter()
@@ -126,7 +126,10 @@ const labels = ref<(typeof labelModes)[number]['value']>('auto')
 const labelsOpen = ref(false)
 const labelItems = computed(() =>
   labelModes
-    .filter(({ value }) => !regional.value?.outline || value === 'names' || value === 'none')
+    .filter(
+      ({ value }) =>
+        !regional.value?.outline || !hasMarkers.value || value === 'names' || value === 'none',
+    )
     .map((mode) => ({ ...mode, selected: labels.value === mode.value })),
 )
 const osm = computed(() => ['cgo', 'cl', 'ma', 'sk', 'srb', 'hr'].includes(key.value))
@@ -174,10 +177,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', escape))
 const areaData = computed(() =>
   details.value && isOfTypeCodes(details.value) ? details.value : undefined,
 )
+const linkedExamples = computed(
+  () => areaData.value?.examples?.flatMap((group) => group.images) ?? [],
+)
 const examples = computed(() =>
-  details.value && isOfTypeExampleImages(details.value)
-    ? details.value
-    : (areaData.value?.examples ?? []),
+  details.value && isOfTypeExampleImages(details.value) ? details.value : [],
 )
 const areas = computed(() => new Map(areaData.value?.entries.map((area) => [area.code, area])))
 const groups = computed(() =>
@@ -274,11 +278,11 @@ const query = computed(() => normalize(search.value.trim()))
 const alternative = computed(() =>
   key.value === 'd' ? query.value.replace(/([aou])e/g, '$1') : query.value,
 )
+const seriesQuery = computed(() => seriesKey(search.value))
 function exact(code: string) {
-  const input = search.value.trim().toLowerCase()
   return (
-    code.toLowerCase() === input ||
-    !!mapped.value.get(code)?.some((s) => s.short?.toLowerCase() === input)
+    seriesKey(code) === seriesQuery.value ||
+    !!mapped.value.get(code)?.some((s) => s.short && seriesKey(s.short) === seriesQuery.value)
   )
 }
 const areaResults = computed(() => {
@@ -288,7 +292,7 @@ const areaResults = computed(() => {
       const names =
         mapped.value.get(area.code)?.map((s) => [s.name, s.short, s.state].join(' ')) ?? []
       const text = normalize([area.code, area.name, area.alias, ...names].join(' '))
-      return text.includes(query.value) || text.includes(alternative.value)
+      return text.includes(query.value) || text.includes(alternative.value) || exact(area.code)
     }) ?? []
   if (!query.value) return results
   return results.sort((a, b) => Number(exact(b.code)) - Number(exact(a.code)))
@@ -301,6 +305,16 @@ async function toggleInfo() {
   panel.value?.scrollTo(0, 0)
   if (!infoOpen.value) infoButton.value?.focus({ preventScroll: true })
 }
+
+onBeforeRouteLeave((to, from) => {
+  const state = window.history.state
+  if (state?.current !== from.fullPath) return
+  const fromInfo = to.name === 'detail' && to.hash === '#plate-examples' && !to.query.area
+  if (!fromInfo && !state.galleryReturn) return
+  const galleryReturn = fromInfo ? { open: infoOpen.value, level: level.value } : null
+  window.history.replaceState({ ...state, galleryReturn }, '')
+})
+
 async function widenSearch() {
   const term = search.value
   await router.push({
@@ -372,6 +386,17 @@ watch(
       if (localResult.status === 'fulfilled' && localResult.value)
         localLayers.value = localResult.value
     }
+
+    // Let the selection watcher finish setting the default sheet position first.
+    const saved = window.history.state?.galleryReturn
+    if (saved && linkedExamples.value.length) {
+      await nextTick()
+      if (stale) return
+      infoOpen.value = saved.open || stackedLayout.matches
+      level.value = saved.level || 1
+      await nextTick()
+      panel.value?.querySelector<HTMLElement>('.gallery-link')?.focus()
+    }
   },
   { immediate: true },
 )
@@ -390,7 +415,7 @@ watch([key, continent, () => region.value?.id], ([code, , id], [previous, , last
   })
 })
 watch(regional, (layer) => {
-  labels.value = layer?.outline ? 'names' : 'auto'
+  labels.value = layer?.outline && hasMarkers.value ? 'names' : 'auto'
 })
 
 function openCountry(code: string) {
@@ -603,11 +628,12 @@ function clearArea() {
             >
             <ContinentFilter v-if="!country" :selected="continent" @select="filterContinent" />
             <div v-else-if="regional" class="legend">
-              <span v-if="regional.outline"
+              <span v-if="regional.outline && hasMarkers"
                 >{{ mapped.size }} of {{ scopeSize }} codes ·
                 {{ key === 'ci' ? 'Historical towns' : 'Town markers' }} only</span
               >
               <span v-else-if="hasMarkers">Region borders and city markers</span>
+              <span v-else-if="regional.outline">Highlighted townships have documented codes</span>
               <span v-else-if="!region && groups.length"
                 >{{ groups.length }} {{ groups.length === 1 ? 'region' : 'regions' }} with local
                 codes</span
@@ -704,6 +730,9 @@ function clearArea() {
             >Select a voivodeship to see cities and counties</span
           >
           <span v-else-if="!region && groups.length">Select a region to explore local codes</span>
+          <span v-else-if="regional.outline && !hasMarkers"
+            >{{ mapped.size }} documented township{{ mapped.size === 1 ? '' : 's' }}</span
+          >
           <span v-else
             >{{ mapped.size }} of {{ scopeSize }} codes
             {{ hasMarkers ? 'located' : 'mapped' }}</span
@@ -773,6 +802,7 @@ function clearArea() {
             :code="selectedCode"
             :name="activeName"
             :entries="selection"
+            :examples="linkedExamples"
             :shared="mapped.get(selectedCode) ?? []"
             :marker="!!selected && !selected.path && !parentSelection"
             @clear="clearArea"
@@ -797,6 +827,17 @@ function clearArea() {
             <div class="links">
               <RouterLink :to="{ name: 'detail', params: { code: key }, query: sourceQuery }"
                 >Plate details</RouterLink
+              >
+              <RouterLink
+                v-if="linkedExamples.length"
+                class="gallery-link"
+                :to="{
+                  name: 'detail',
+                  params: { code: key },
+                  query: sourceQuery,
+                  hash: '#plate-examples',
+                }"
+                >Examples ({{ linkedExamples.length }})</RouterLink
               >
               <RouterLink :to="{ name: 'overview', hash: '#country-' + key.replaceAll(' ', '-') }"
                 >Show in list</RouterLink
@@ -880,9 +921,10 @@ function clearArea() {
                   @click="chooseCode(area.code, $event)"
                 >
                   <CodeChip :text="displayCode(area.code)" accented :multiline="longCodes" />
-                  <span
-                    >{{ area.name }}<small v-if="area.alias">{{ area.alias }}</small
-                    ><small v-if="area.kind === 'historical'">Historical</small>
+                  <span>
+                    {{ area.name }}
+                    <small v-if="area.alias">{{ area.alias }}</small>
+                    <small v-if="area.kind === 'historical'">Historical</small>
                     <small v-if="parents.has(area.code)"
                       >{{ parents.get(area.code)?.codes.size }} local
                       {{ parents.get(area.code)?.codes.size === 1 ? 'code' : 'codes' }}</small
@@ -1054,10 +1096,6 @@ small {
   display: block;
   color: var(--muted);
   font-size: var(--atlas-text-xs);
-}
-.areas:has(+ .examples) {
-  flex: none;
-  overflow: visible;
 }
 .examples {
   margin: 0;
