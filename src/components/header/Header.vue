@@ -214,6 +214,7 @@ onBeforeUnmount(() => {
 }
 
 .brand-link {
+  min-height: var(--atlas-touch-target);
   display: inline-flex;
   align-items: center;
   gap: var(--atlas-spacing-sm);
@@ -389,10 +390,6 @@ nav svg {
 
 @media (max-width: 520px) {
   .header-inner {
-    gap: var(--atlas-spacing-sm);
-  }
-
-  .brand-link {
     gap: var(--atlas-spacing-sm);
   }
 

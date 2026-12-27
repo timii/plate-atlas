@@ -17,7 +17,7 @@ const props = defineProps<{
   shared: MapShape[]
   marker: boolean
 }>()
-defineEmits<{ clear: []; select: [code: string] }>()
+const emit = defineEmits<{ clear: []; select: [code: string]; notify: [message: string] }>()
 const close = ref<InstanceType<typeof IconButton>>()
 const wide = window.matchMedia('(min-width:851px)').matches
 defineExpose({ focus: () => close.value?.focus({ preventScroll: true }) })
@@ -39,34 +39,54 @@ const states: Record<string, string> = {
   ST: 'Sachsen-Anhalt',
   TH: 'Thüringen',
 }
-const active = computed(() => props.code || props.shape?.prefix || props.entries[0]?.code || '')
+const cityOverview = computed(() => !!props.shape?.city && !props.code)
+const active = computed(() =>
+  cityOverview.value ? '' : props.code || props.shape?.prefix || props.entries[0]?.code || '',
+)
 const label = computed(() => props.shape?.short || active.value)
 const id = computed(() => props.country + '/' + active.value)
 const favorite = computed(() => saved.value.includes(id.value))
-const alternatives = computed(() =>
-  props.shape?.prefix
-    ? props.entries.map((e) => e.code)
-    : props.shared.length > 1
-      ? []
-      : (props.shape?.codes.filter((c) => c !== active.value) ?? []),
+const alternatives = computed(
+  () =>
+    props.shape?.related ??
+    (props.shape?.prefix
+      ? props.entries.map((e) => e.code)
+      : props.shared.length > 1
+        ? []
+        : (props.shape?.codes.filter((c) => c !== active.value) ?? [])),
 )
+const choicesTitle = computed(() => {
+  const count = alternatives.value.length
+  if (cityOverview.value) return count + ' city codes'
+  if (props.shape?.prefix) return count + ' codes with this prefix'
+  const kind = props.shape?.related ? 'related' : 'other'
+  return count + ' ' + kind + (count === 1 ? ' code' : ' codes')
+})
 const feedback = ref('')
 async function copyCode() {
+  feedback.value = ''
+  const code = label.value
   try {
-    await navigator.clipboard.writeText(label.value)
-    feedback.value = 'Copied ' + label.value
+    await navigator.clipboard.writeText(code)
+    emit('notify', 'Copied ' + code)
   } catch {
     feedback.value = 'Copy unavailable. Select the code to copy it manually.'
   }
 }
 function favoriteCode() {
   toggleSaved(id.value)
-  feedback.value = favorite.value ? 'Saved to world map' : 'Removed from saved areas'
+  emit(
+    'notify',
+    favorite.value
+      ? 'Saved ' + label.value + ' to world map'
+      : 'Removed ' + label.value + ' from saved areas',
+  )
 }
 </script>
 <template>
   <section class="selection" aria-live="polite">
     <div class="top">
+      <h2 v-if="!active">{{ name }}</h2>
       <span v-if="active" class="plate">{{ label }}</span>
       <IconButton v-if="active" label="Copy code" @click="copyCode">
         <svg
@@ -94,8 +114,17 @@ function favoriteCode() {
     </div>
     <p v-if="feedback" role="status">{{ feedback }}</p>
     <small v-if="shape?.state && country === 'd'">{{ states[shape.state] }}</small>
-    <h2>{{ name }}</h2>
-    <p v-if="!entries.length">No verified registration code for this boundary.</p>
+    <h2 v-if="active">{{ name }}</h2>
+    <p v-if="shape?.city && !marker">
+      The outline shows the city. Individual district borders aren’t shown.
+    </p>
+    <p v-else-if="shape?.related">
+      Related codes are listed below. Their issuing area may differ from this boundary.
+    </p>
+    <p v-else-if="!entries.length">No verified registration code for this boundary.</p>
+    <p v-else-if="country === 'n' && entries[0]?.kind === 'special'">
+      Nationwide series · No local issuing area
+    </p>
     <p v-else-if="!shape">
       {{ entries[0]?.kind === 'special' ? 'Special registration' : 'List only' }} · No verified
       issuing boundary.
@@ -116,24 +145,24 @@ function favoriteCode() {
       Alternative code{{ entries[0]?.alias ? ' · ' + entries[0].alias : '' }} · Primary
       {{ shape.primary }}
     </p>
-    <details v-if="alternatives.length" :open="wide">
-      <summary>
-        {{ alternatives.length }}
-        {{
-          shape?.prefix
-            ? 'codes with this prefix'
-            : alternatives.length === 1
-              ? 'other code'
-              : 'other codes'
-        }}
-      </summary>
+    <details v-if="alternatives.length" :open="wide || cityOverview || !!shape?.related">
+      <summary>{{ choicesTitle }}</summary>
       <div class="choices">
         <button v-for="other in alternatives" :key="other" @click="$emit('select', other)">
           {{ other }}
         </button>
       </div>
     </details>
-    <RouterLink class="details-link" :to="{ name: 'detail', params: { code: country } }"
+    <RouterLink
+      class="details-link"
+      :to="{
+        name: 'detail',
+        params: { code: country },
+        query: {
+          area: active && !shape?.prefix ? active : undefined,
+          continent: $route.query.continent,
+        },
+      }"
       >View plate details <span aria-hidden="true">→</span></RouterLink
     >
   </section>

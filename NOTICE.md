@@ -27,6 +27,8 @@ The local maps in `src/data/maps/` use simplified and projected boundaries. They
 - Germany uses [VG250 districts and municipalities, 31 December 2024](https://daten.gdz.bkg.bund.de/produkte/vg/vg250_ebenen_1231/2024/), © BKG (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), [data sources](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf).
 - Austria uses the [2021 district boundaries](https://github.com/ginseng666/GeoJSON-TopoJSON-Austria) from Statistik Austria, data.statistik.gv.at, and Stadt Wien, data.wien.gv.at, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
+Myanmar uses [Myanmar Information Management Unit administrative boundaries via OCHA](https://data.humdata.org/dataset/cod-ab-mmr) (ADM1, 2024), [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). Plate Atlas merged the Bago and Shan subdivisions within each region, simplified the geometry and projected it for display.
+
 Additional layers are adapted from [geoBoundaries gbOpen](https://www.geoboundaries.org/), Runfola et al. (2020), [geoBoundaries, a global database of political administrative boundaries](https://doi.org/10.1371/journal.pone.0231866).
 
 - Bangladesh (ADM2, Bangladesh Bureau of Statistics / OCHA ROAP, 2020) and Nepal (ADM1, Survey Department of Nepal, 2020) use [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).
@@ -36,7 +38,9 @@ Additional layers are adapted from [geoBoundaries gbOpen](https://www.geoboundar
 
 Japan uses the [Ministry of Land, Infrastructure, Transport and Tourism's National Land Numerical Information](https://nlftp.mlit.go.jp/ksj/) (administrative areas, 2021), simplified by [SmartNews](https://github.com/smartnews-smri/japan-topography) and grouped into registration areas by Plate Atlas. 国土数値情報（行政区域データ）（国土交通省）を加工して作成。
 
-Town markers in Côte d’Ivoire, Greece, Lebanon, Namibia, Norway and the United Kingdom use [GeoNames](https://www.geonames.org/) coordinates, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), projected onto Natural Earth 1:10m country outlines. They mark localities associated with codes, not exact office locations or jurisdiction borders.
+Polish city and county boundaries are simplified from the August 2025 [Geoportal extract](https://github.com/waszkiewiczja/GeoJSON-Polska-Wojewodztwa-Powiaty-Gminy) and matched to [Annex 13 of the Polish registration regulation](https://api.sejm.gov.pl/eli/acts/DU/2024/1709/text/O/D20241709.pdf#page=79).
+
+Town markers in Belize, Côte d’Ivoire, Greece, Iran, Lebanon, Malaysia, Namibia, Norway, South Africa, Turkmenistan and the United Kingdom use [GeoNames](https://www.geonames.org/) coordinates, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), projected onto Natural Earth 1:10m country or regional outlines. They mark localities associated with codes, not exact office locations or jurisdiction borders.
 
 See [map sources and maintenance](./scripts/maps/README.md) for assignment tables, geographic identifiers, modifications and coverage limits.
 

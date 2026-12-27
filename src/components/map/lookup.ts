@@ -2,11 +2,7 @@ import { ref } from 'vue'
 import countriesJson from '@/data/current-license-plates.json'
 import index from 'virtual:plate-index'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
-import { countryCodeLabel } from '@/utils/countryCode'
-
-export function normalize(value: string) {
-  return value.trim().toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '')
-}
+import { countryCodeLabel, normalize } from '@/utils/countryCode'
 
 export const countries = [...countriesJson.countries].sort((a, b) =>
   a.country.localeCompare(b.country),

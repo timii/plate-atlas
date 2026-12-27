@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { onBeforeRouteLeave, useRoute } from 'vue-router'
 import { useCountriesStore } from '@/stores/countries'
 import { isOfTypeCodes, isOfTypeExampleImages } from '@/models/country.model'
 import countriesJson from '@/data/current-license-plates.json'
@@ -18,10 +18,22 @@ import { getContinentTone, getToneStyle } from '@/constants/continentTone'
 import { cacheCountryDetailImages } from '@/pwa/offlineDetailImages'
 import { hasCountryDetailsFile, loadCountryDetails } from '@/utils/countryDetailsLoader'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
+import { countryCodeLabel as displayCountryCode, normalize } from '@/utils/countryCode'
 
 const route = useRoute()
 const countriesStore = useCountriesStore()
 const detailsStore = useDetailsStore()
+// These maps use a state name as the stable ID and a short label on the plate.
+const stateMaps = import.meta.glob<{ shapes: { codes: string[]; short?: string }[] }>(
+  '/src/data/maps/{aus,cdn,usa}.json',
+  { import: 'default' },
+)
+const exactArea = computed(
+  () =>
+    detailsStore.details.find(
+      (e) => normalize(e.short ?? e.code) === normalize(detailsStore.searchTerm),
+    )?.code,
+)
 
 type DetailStatus = 'loading' | 'ready' | 'not-found' | 'error'
 
@@ -45,8 +57,8 @@ const countryName = computed(
   () => selectedCountry.value?.country ?? 'No country or territory found',
 )
 const countryContinent = computed(() => selectedCountry.value?.continent ?? '-')
-const countryCodeLabel = computed(
-  () => selectedCountry.value?.code || countryCode.value.toUpperCase() || '-',
+const countryCodeLabel = computed(() =>
+  displayCountryCode(selectedCountry.value?.code || countryCode.value.toUpperCase() || '-'),
 )
 const countryMeta = computed(() => `${countryCodeLabel.value} · `)
 const countryMetaAccent = computed(() => countryContinent.value)
@@ -131,6 +143,7 @@ function ensureCountriesLoaded() {
 
 // clear whichever detail branch was rendered for the previous route
 function resetDetailContent() {
+  detailsStore.searchTerm = ''
   formatDescription.value = ''
   countryHasCodes.value = false
   detailsStore.details = []
@@ -171,7 +184,18 @@ async function loadDetailsFor(code: string) {
     }
 
     if (isOfTypeCodes(countryDetails)) {
-      detailsStore.details = countryDetails.entries
+      const layer = await stateMaps['/src/data/maps/' + code + '.json']?.().catch(() => undefined)
+      if (countryCode.value !== code) return
+      detailsStore.details = countryDetails.entries.map((entry) => ({
+        ...entry,
+        short: layer?.shapes.find((s) => s.codes.includes(entry.code))?.short,
+      }))
+      const selected = detailsStore.details.find((e) => e.code === route.query.area)
+      const previousSearch = window.history.state?.detailSearch
+      detailsStore.searchTerm =
+        typeof previousSearch === 'string'
+          ? previousSearch
+          : (selected?.short ?? selected?.code ?? '')
       formatDescription.value = countryDetails.format
       countryHasCodes.value = true
       detailStatus.value = 'ready'
@@ -204,6 +228,17 @@ watch(
   { immediate: true },
 )
 
+// Keep a filtered list on Back without applying its search to a fresh visit.
+onBeforeRouteLeave((to, from) => {
+  const state = window.history.state
+  if (to.name === 'map' && state?.current === from.fullPath) {
+    window.history.replaceState(
+      { ...state, detailSearch: detailsStore.searchTerm, detailArea: to.query.area },
+      '',
+    )
+  }
+})
+
 onBeforeUnmount(() => {
   document.documentElement.style.removeProperty('--atlas-page-tone')
 })
@@ -229,6 +264,18 @@ watch(
     }
 
     await loadDetailsFor(code)
+
+    // The router restores scroll while the asynchronous table is still empty.
+    const state = window.history.state
+    if (countryHasCodes.value && typeof state?.detailSearch === 'string') {
+      await nextTick()
+      if (state.scroll) window.scrollTo(state.scroll.left, state.scroll.top)
+      if (typeof state.detailArea === 'string') {
+        document
+          .getElementById('area-' + encodeURIComponent(state.detailArea))
+          ?.focus({ preventScroll: true })
+      }
+    }
   },
   { immediate: true },
 )
@@ -254,7 +301,11 @@ watch(
             <RouterLink
               v-if="selectedCountry"
               class="map-link"
-              :to="{ name: 'map', params: { code: countryCode } }"
+              :to="{
+                name: 'map',
+                params: { code: countryCode },
+                query: { area: exactArea, continent: route.query.continent },
+              }"
             >
               <MapIcon />
               Show on map

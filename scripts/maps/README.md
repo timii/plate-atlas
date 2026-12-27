@@ -1,6 +1,6 @@
 # Regional map maintenance
 
-The app loads one local JSON layer at a time. Every country with a code table has a layer. Coverage varies within a country. A code can occur in more than one shape. A shape with no code and no province prefix is shown with hatching. Keep a code in the country table when the evidence is insufficient to draw its jurisdiction.
+The app loads a country layer and its optional local layers on demand. Every country with a code table has a layer. Coverage varies within a country. A code can occur in more than one shape. A shape with no code and no province prefix is shown with hatching. Keep a code in the country table when the evidence is insufficient to draw its jurisdiction.
 
 ## Rebuilding the ten layers in this directory
 
@@ -37,6 +37,25 @@ Each row of `places.json` contains a [GeoNames](https://download.geonames.org/ex
 - **Norway** uses matches between the atlas and [Statens vegvesen](https://www.vegvesen.no/kjoretoy/eie-og-vedlikeholde/skilt/skiltserier/). The outline shows mainland Norway and nearby islands. Svalbard and unresolved series remain searchable.
 - **Namibia, Lebanon, Greece and Côte d’Ivoire** use towns in the respective atlas tables. Côte d’Ivoire shows the historical system. Greece marks only Athens, Piraeus and Thessaloniki. A prefecture name alone does not establish a town or an issuing boundary.
 
-## Checking older layers
+## Capital coverage
+
+Run `node scripts/maps/generate.js path/to/extracts --capitals` with `ne.zip` and the [MIMU/OCHA GeoJSON archive](https://data.humdata.org/dataset/3ac9b527-dff2-4b9f-a16e-476aa821896a/resource/fb9131c1-316b-45a6-a2f0-ad83377d61f4/download/mmr_admin_boundaries.geojson.zip) saved as `mmr.zip`. Use the ADM1 edition with Nay Pyi Taw (MMR.018) separate from Mandalay (MMR.010). The [Road Transport Administration Department](https://www.myanmarrtad.com/?q=node%2F22) lists NPW. Group Bago East and West and the three Shan records before simplification.
+
+The same command overlays GeoNames cities500 points on the existing Natural Earth layers for [Belmopan](https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Belize), [Ashgabat](https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Turkmenistan) and [Tehran](https://hamirent.com/blog/iranian-car-plate-number/). Keep city codes off the surrounding polygons. Tehran’s marker groups the atlas entries for Tehran City and excludes shared Tehran / Alborz codes. A marker indicates the locality only.
+
+Norway’s [national plate series](https://www.vegvesen.no/kjoretoy/eie-og-vedlikeholde/skilt/skiltserier/) include electric vehicles. Keep these special codes searchable without an Oslo marker.
+
+## Other regional maps
 
 The other regional maps use the source editions in NOTICE. Compare the source ID, local and English names, aliases, neighboring polygons and the atlas entry before filling a gap. Some Natural Earth records use historical names or duplicate a neighbor's name. In particular, AFG-1753 is Daykundi, KHM-1787 is Kampong Speu and the Vietnamese matches use the locality names in the GeoNames fields. Unidentified source geometries stay unassigned. Chinese outlines select province prefixes. Indonesian provinces with several local issuing areas must not be assigned to just one of them.
+
+## Subregional layers
+
+Run `node scripts/maps/generate.js path/to/extracts --subregions` with `ne.zip` from the table above and [powiaty.json from the August 2025 Geoportal extract](https://github.com/waszkiewiczja/GeoJSON-Polska-Wojewodztwa-Powiaty-Gminy). Run the data tests after generation.
+
+- Poland uses four-digit TERYT codes in `powiats.json`. Match the voivodeship and city or county name in [Annex 13, pages 79–88](https://api.sejm.gov.pl/eli/acts/DU/2024/1709/text/O/D20241709.pdf#page=79) to the extract and retain only codes in the atlas. Use an empty array for an unmatched shape. The 16 layers have 380 boundaries and 393 distinct atlas codes. The [Warsaw entry on page 83](https://api.sejm.gov.pl/eli/acts/DU/2024/1709/text/O/D20241709.pdf#page=83) lists 15 suffixes for the capital. The W-series codes, including WW, share the city outline (1465). Borough names are search hints only. SJJ, SLR and the old STY stay in the list. A supplementary voivodeship code opens the same layer as its primary code.
+- Malaysia (Sabah and Sarawak) and South Africa (Western Cape) use Natural Earth province outlines. `child-places.json` follows the town marker format above. Each point identifies a named town in the atlas and may represent several codes. Secondary towns in the same entry remain in the text. Kedah and the 31 Chinese province prefixes use only the parent outline with local codes listed separately.
+
+Brazzaville (COG-4855) is assigned code 4 under [Article 34](https://sgg.cg/textes-officiels/decrets/2003/congo-decret-2003-61.pdf#page=5). Lima Province and Jakarta use the `related` field for suggestions from the atlas. These codes stay outside the shape’s `codes` array because the issuing areas and administrative boundaries may differ.
+
+The initial audit of 104 country layers found 53 with all codes assigned to polygons, 43 with some codes outside the assigned polygons, six with town markers, one with province prefixes (China) and one with optional state lines (Germany). This counts coverage of the country layer before opening subregions. Germany already shows its districts directly. Unmatched codes, shared initials and state lines alone do not establish another issuing level. Extend the explicit grouping rules in `regionsFor` only with evidence for a parent and its local series.

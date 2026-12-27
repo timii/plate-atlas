@@ -11,6 +11,8 @@ export interface Viewpoint {
 }
 
 export interface MapShape {
+  city?: string
+  related?: string[]
   id?: string
   primary?: string
   state?: string
@@ -28,6 +30,7 @@ export interface MapLayer {
   width: number
   height: number
   shapes: MapShape[]
+  frame?: [number, number, number, number]
   outline?: string
   borders?: string
 }
@@ -51,6 +54,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ choose: [shape: MapShape]; remember: [id: string, view: Viewpoint] }>()
 const canvas = ref<SVGSVGElement>()
+const controls = ref<HTMLElement>()
+const controlBounds = shallowRef<{ left: number; top: number; bottom: number }>()
 defineExpose({ focus: () => canvas.value?.focus({ preventScroll: true }) })
 const transform = shallowRef(zoomIdentity)
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -104,23 +109,34 @@ const fit = computed(
 const scale = computed(() => fit.value * transform.value.k)
 const fontSize = computed(() => (width.value < 500 && transform.value.k < 2 ? 11 : 13))
 
+const isMarker = (shape: MapShape) => !props.world && !shape.path
 const features = computed(() =>
   props.layer.shapes.map((shape) => {
     const item = props.items.get(shape.prefix ?? shape.primary ?? shape.codes[0] ?? '')
-    const name = shape.name || item?.name || 'Unassigned area'
-    const code = shape.short || shape.primary || item?.label || ''
+    const name = shape.city || shape.name || item?.name || 'Unassigned area'
+    const code = shape.city
+      ? shape.codes.length + ' codes'
+      : shape.short || shape.primary || item?.label || ''
     const title = !item
       ? props.world
         ? ''
-        : name + ' · No verified code'
+        : name + (shape.related ? ' · Related codes in list' : ' · No verified code')
       : name +
         ' · ' +
-        (props.layer.outline
+        (isMarker(shape) && !shape.city
           ? shape.codes.slice(0, 3).join(', ') + (shape.codes.length > 3 ? ' …' : '')
           : code)
     const place =
       name.replace(/^(Kreisfreie Stadt|Landkreis|Stadtkreis|Kreis) /, '').split(' (')[0] ?? name
-    const label = props.labels === 'none' ? '' : props.labels === 'names' ? place : code
+    // Bilingual numeric plates repeat the same digits. Keep both scripts in the details.
+    const shortCode = code.replace(/^(\d+) \([۰-۹]+\)$/, '$1')
+    const cityCode = shape.city && isSelected(shape) && props.selectedCode
+    const label =
+      props.labels === 'none'
+        ? ''
+        : props.labels === 'names'
+          ? place
+          : cityCode || shape.city || (props.labels === 'auto' ? shortCode : code)
     return { shape, item, label, title, place }
   }),
 )
@@ -133,7 +149,6 @@ function clearHint() {
 }
 const visibleLabels = computed(() => {
   if (!scale.value || props.labels === 'none') return []
-  const markers = !!props.layer.outline
   const compact = height.value < 320 && props.layer.borders && transform.value.k < 2
   const size = fontSize.value
   const placed: {
@@ -147,9 +162,15 @@ const visibleLabels = computed(() => {
   }[] = []
   const screen = (shape: MapShape) =>
     transform.value.apply([shape.x * fit.value, shape.y * fit.value])
-  const points = markers ? features.value.map((f) => screen(f.shape)) : []
+  const points = features.value.filter((f) => isMarker(f.shape)).map((f) => screen(f.shape))
   const priority = (shape: MapShape) =>
-    shape === pointed.value || shape === cursor.value ? 2 : isSelected(shape) ? 1 : 0
+    shape === pointed.value || shape === cursor.value
+      ? 3
+      : isSelected(shape)
+        ? 2
+        : shape.city || (isMarker(shape) && !props.layer.outline)
+          ? 1
+          : 0
   const candidates = features.value
     .slice()
     .sort((a, b) => priority(b.shape) - priority(a.shape) || b.shape.r - a.shape.r)
@@ -170,14 +191,15 @@ const visibleLabels = computed(() => {
     const half = halfWidth(label)
     const [cx, cy] = screen(shape)
     if (cx < 0 || cx > width.value || cy < 0 || cy > height.value) continue
+    const marker = isMarker(shape)
     const callout =
-      !markers &&
+      !marker &&
       radius <
         (compact && props.labels !== 'names'
           ? size * 0.32
           : Math.max(size * 0.48, half * (props.labels === 'names' ? 0.85 : 0.78)))
     if (callout && !priority(shape) && (transform.value.k < 3 || radius < 2.5)) continue
-    const offsets = markers
+    const offsets = marker
       ? [
           [0, -21],
           [0, 21],
@@ -196,8 +218,8 @@ const visibleLabels = computed(() => {
       const x = cx + dx,
         y = cy + dy
       if (x - half < 3 || x + half > width.value - 3 || y < 10 || y > height.value - 10) continue
-      if (x + half > width.value - 62 && (width.value > 850 ? y < 145 : y > height.value - 155))
-        continue
+      const box = controlBounds.value
+      if (box && x + half > box.left - 4 && y + size > box.top && y - size < box.bottom) continue
       if (points.some(([mx, my]) => Math.abs(x - mx) < half + 5 && Math.abs(y - my) < size / 2 + 5))
         continue
       if (
@@ -251,7 +273,12 @@ function reset(animate = true) {
   let k = 1
   let x = mapWidth / 2
   let y = mapHeight / 2
-  if (target) {
+  if (props.layer.frame) {
+    const [left, top, dx, dy] = props.layer.frame
+    x = (left + dx / 2) * fit.value
+    y = (top + dy / 2) * fit.value
+    k = (0.94 * Math.min(w / dx, h / dy)) / fit.value
+  } else if (target) {
     // Islands on opposite sides of the date line can span nearly the entire projection.
     if (bounds?.width && bounds.height && bounds.width < props.layer.width / 2) {
       k = (0.8 / fit.value) * Math.min(w / bounds.width, h / bounds.height)
@@ -276,7 +303,7 @@ function focusArea() {
     return
   }
   beforeSelection ??= capture()
-  const marker = Boolean(props.layer.outline)
+  const marker = isMarker(shape)
   const k = marker
     ? 4
     : Math.min(
@@ -317,6 +344,13 @@ const observer = new ResizeObserver(([entry]) => {
   const [x, y] = transform.value.invert([width.value / 2, height.value / 2])
   width.value = entry.contentRect.width
   height.value = entry.contentRect.height
+  const tools = controls.value
+  if (tools)
+    controlBounds.value = {
+      left: tools.offsetLeft,
+      top: tools.offsetTop,
+      bottom: tools.offsetTop + tools.offsetHeight,
+    }
   if (!previousFit || !fit.value) {
     setPanLimits()
     if (props.initialView) moveTo(props.initialView, false)
@@ -508,11 +542,19 @@ function isSelected(shape: MapShape) {
             @click.stop="(item || !world) && tap($event, shape)"
           >
             <circle
-              v-if="layer.outline && scale"
+              v-if="isMarker(shape) && scale"
               class="marker"
+              :class="{ 'city-marker': !layer.outline }"
               :cx="shape.x"
               :cy="shape.y"
               :r="(isSelected(shape) ? 8 : 5) / scale"
+            />
+            <circle
+              v-if="isMarker(shape) && !layer.outline && scale"
+              class="marker-hit"
+              :cx="shape.x"
+              :cy="shape.y"
+              :r="15 / scale"
             />
             <path v-if="shape.path" :d="shape.path" />
             <circle
@@ -549,10 +591,12 @@ function isSelected(shape: MapShape) {
             >
               <line
                 v-if="dx !== 0 || dy !== 0"
-                :x1="shape.x + (layer.outline ? (Math.sign(dx) * 5) / scale : 0)"
-                :y1="shape.y + (layer.outline ? (Math.sign(dy) * 5) / scale : 0)"
+                :x1="shape.x + (isMarker(shape) ? (Math.sign(dx) * 5) / scale : 0)"
+                :y1="shape.y + (isMarker(shape) ? (Math.sign(dy) * 5) / scale : 0)"
                 :x2="shape.x + (dx - Math.sign(dx) * half) / scale"
-                :y2="shape.y + (dy - (layer.outline ? (Math.sign(dy) * fontSize) / 2 : 0)) / scale"
+                :y2="
+                  shape.y + (dy - (isMarker(shape) ? (Math.sign(dy) * fontSize) / 2 : 0)) / scale
+                "
               />
               <text
                 :x="shape.x + dx / scale"
@@ -570,7 +614,7 @@ function isSelected(shape: MapShape) {
       <strong aria-live="polite">{{ cursorTitle }}</strong>
       Arrows to explore · Page Up/Down to cycle · +/− to zoom · Enter to select
     </div>
-    <div class="tools">
+    <div class="tools" ref="controls" :class="{ horizontal: height < 138 }">
       <IconButton label="Zoom in" :disabled="transform.k >= 120" @click="zoomBy(1.7)">
         <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>
       </IconButton>
@@ -688,6 +732,15 @@ circle {
   stroke: var(--surface);
   stroke-width: 1.5;
 }
+.regional .available:not(.active) .city-marker {
+  fill: var(--surface);
+  stroke: #fff8df;
+  stroke-width: 2;
+}
+.geography .available circle.marker-hit {
+  fill: transparent;
+  stroke: none;
+}
 .regional .active path,
 .active path,
 .active circle {
@@ -788,17 +841,25 @@ button svg {
   .keyboard-guide {
     bottom: 1.55rem;
   }
-  .geography:has(.marker) {
+  .geography.regional {
     width: calc(100% - 3.65rem);
     overflow: visible;
   }
 }
-@media (max-height: 400px) and (max-width: 639px) {
+@media (min-width: 560px) and (max-width: 850px) and (max-height: 500px) {
+  .geography:not(.regional) {
+    width: calc(100% - 3.65rem);
+    overflow: visible;
+  }
+}
+@media (max-height: 400px) and (max-width: 850px) {
   .tools {
-    display: flex;
     bottom: 0.15rem;
   }
-  .tools button + button {
+  .tools.horizontal {
+    display: flex;
+  }
+  .tools.horizontal button + button {
     border-top: none;
     border-left: 1px solid var(--line);
   }

@@ -5,17 +5,22 @@ import { pickMirroredAssetUrl } from '@/utils/assetUrl'
 import { resultsFor, remember, hitId, type Hit } from './lookup'
 import LookupStatus from './LookupStatus.vue'
 import CodeChip from '@/components/shared/CodeChip.vue'
-const props = defineProps<{ query: string }>()
-defineEmits<{ open: [hit: Hit] }>()
+const props = defineProps<{ query: string; continent: string }>()
+defineEmits<{ open: [hit: Hit]; widen: [] }>()
 const limits = ref<Record<string, number>>({})
-const groups = computed(() => resultsFor(props.query).filter((g) => g.rows.length))
-const count = computed(() => groups.value.reduce((sum, group) => sum + group.rows.length, 0))
-watch(
-  () => props.query,
-  () => {
-    limits.value = {}
-  },
+const groups = computed(() =>
+  resultsFor(props.query)
+    .map((group) =>
+      props.continent
+        ? { ...group, rows: group.rows.filter((hit) => hit.country.continent === props.continent) }
+        : group,
+    )
+    .filter((g) => g.rows.length),
 )
+const count = computed(() => groups.value.reduce((sum, group) => sum + group.rows.length, 0))
+watch([() => props.query, () => props.continent], () => {
+  limits.value = {}
+})
 function limit(title: string) {
   return (
     limits.value[title] ??
@@ -24,14 +29,28 @@ function limit(title: string) {
 }
 </script>
 <template>
-  <LookupStatus :query="query" :count="count" hint="Try a country, region or plate code." />
-  <div v-if="count" :key="query" class="matches">
+  <LookupStatus
+    :query="query"
+    :count="count"
+    :hint="
+      continent
+        ? 'No matching country or area in ' + continent + '.'
+        : 'Try a country, region or plate code.'
+    "
+    :widen="continent ? 'Search worldwide' : undefined"
+    @widen="$emit('widen')"
+  />
+  <div v-if="count" :key="continent + query" class="matches">
     <section v-for="group in groups" :key="group.title">
       <div class="group-title">
         <h3>
           {{ group.title }} <span>{{ group.rows.length }}</span>
         </h3>
-        <button v-if="group.title === 'Recent'" class="clear-recent" @click="remember()">
+        <button
+          v-if="group.title === 'Recent' && !continent"
+          class="clear-recent"
+          @click="remember()"
+        >
           Clear recent
         </button>
       </div>

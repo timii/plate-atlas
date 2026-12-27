@@ -1,5 +1,5 @@
 // Run from the repository root with the public extracts listed in README.md.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { unzipSync } from 'fflate'
 import shapefile from 'shapefile'
@@ -116,7 +116,7 @@ async function germany() {
   output('d', layer)
 }
 
-async function regions(key, features, identify, groups, scale) {
+async function regions(key, features, identify, groups, scale, shapeIds = {}) {
   const byId = new Map()
   for (const [code, ids] of Object.entries(groups)) {
     for (const id of ids) {
@@ -132,7 +132,10 @@ async function regions(key, features, identify, groups, scale) {
     const code = byId.get(id)
     byId.delete(id)
     const name = code ? names.get(code) : f.properties.shapeName || f.properties.N03_004
-    polygons.push({ ...f, properties: { id: code || id, name, codes: code ? [code] : [] } })
+    polygons.push({
+      ...f,
+      properties: { id: shapeIds[code] ?? (code || id), name, codes: code ? [code] : [] },
+    })
   }
   if (byId.size) throw new Error('Unmatched municipality ' + [...byId.keys()][0])
   output(key, project(polygons, scale).layer)
@@ -163,20 +166,155 @@ function locations() {
   }
 }
 
-await germany()
-await regions('hr', JSON.parse(source('hr.geojson')).features, (p) => p.shapeID, config('hr'), 0.71)
-await regions('j', JSON.parse(source('jp.geojson')).features, (p) => p.N03_007, config('j'), 0.8)
-await regions(
-  'bht',
-  records('ne.zip', 'ne_10m_admin_1_states_provinces'),
-  (p) => (p.adm0_a3 === 'BTN' ? p.iso_3166_2.slice(3).replaceAll('\0', '') : null),
-  {
-    1: ['15', '11', '13', '23', '24', 'GA'],
-    2: ['12', '14'],
-    3: ['31', '21', '22', '34', '32', '33'],
-    4: ['45', '43'],
-    5: ['42', '44', '41', 'TY'],
-  },
-  0.89,
-)
-locations()
+function writeRegions(key, layers) {
+  const dir = 'src/data/subregions'
+  mkdirSync(dir, { recursive: true })
+  const lines = Object.entries(layers).map(
+    ([id, layer]) => JSON.stringify(id) + ':' + JSON.stringify(layer),
+  )
+  writeFileSync(join(dir, key + '.json'), '{\n' + lines.join(',\n') + '\n}\n')
+}
+
+function poland() {
+  const assignments = config('powiats')
+  const features = JSON.parse(source('powiaty.json')).features
+  // The first two TERYT digits identify the voivodeship.
+  const prefixes = ['D', 'C', 'L', 'F', 'E', 'K', 'W', 'O', 'R', 'B', 'G', 'S', 'T', 'N', 'P', 'Z']
+  const layers = {}
+  for (const [index, prefix] of prefixes.entries()) {
+    const counties = features
+      .filter((f) => Number(f.properties.JPT_KOD_JE.slice(0, 2)) === (index + 1) * 2)
+      .map((f) => {
+        const id = f.properties.JPT_KOD_JE
+        const codes = assignments[id]
+        const name = codes.length ? undefined : f.properties.JPT_NAZWA_.replace(/^powiat /, '')
+        // Warsaw's registration schedule assigns multiple series to the city as a whole.
+        const city = id === '1465' ? 'Warsaw' : undefined
+        return { ...f, properties: { id, codes, name, city } }
+      })
+    layers[prefix] = project(counties, 0.62).layer
+  }
+  writeRegions('pl', layers)
+}
+
+async function localTowns() {
+  const places = config('child-places')
+  const layers = {}
+  for await (const f of records('ne.zip', 'ne_10m_admin_1_states_provinces')) {
+    const prefix = { 'MY-12': 'S', 'MY-13': 'Q', 'ZA-WC': 'WP' }[
+      f.properties.iso_3166_2?.replaceAll('\0', '')
+    ]
+    if (!prefix) continue
+    const { layer, point } = project(
+      [{ ...f, properties: { id: prefix, codes: [] } }],
+      prefix === 'WP' ? 0.84 : 1,
+    )
+    const shapes = Object.entries(places[prefix]).map(([name, [geoname, lon, lat, codes]]) => {
+      const [x, y] = point([lon, lat])
+      return { id: String(geoname), name, codes, x, y, r: 0 }
+    })
+    layers[prefix] = { ...layer, outline: layer.shapes[0].path, shapes }
+  }
+  if (!layers.S || !layers.Q || !layers.WP) throw new Error('Missing regional outline')
+  writeRegions('mal', { S: layers.S, Q: layers.Q })
+  writeRegions('za', { WP: layers.WP })
+}
+
+async function capitals() {
+  const file = 'mmr_admin1.geojson'
+  const extract = unzipSync(source('mmr.zip'), { filter: (f) => f.name === file })
+  await regions(
+    'mya',
+    JSON.parse(new TextDecoder().decode(extract[file])).features,
+    (p) => p.adm1_pcode,
+    {
+      KCN: ['MMR.001'],
+      KYH: ['MMR.002'],
+      KYN: ['MMR.003'],
+      CHN: ['MMR.004'],
+      SGG: ['MMR.005'],
+      TNI: ['MMR.006'],
+      BGO: ['MMR.007', 'MMR.008'],
+      MGY: ['MMR.009'],
+      MDY: ['MMR.010'],
+      MON: ['MMR.011'],
+      RKE: ['MMR.012'],
+      YGN: ['MMR.013'],
+      SHN: ['MMR.014', 'MMR.015', 'MMR.016'],
+      AYY: ['MMR.017'],
+      NPW: ['MMR.018'],
+    },
+    0.94,
+    // Preserve the shape links from the earlier 14-region map.
+    Object.fromEntries(
+      'RKE CHN KCN SGG SHN KYH KYN MON TNI AYY YGN BGO MGY MDY'
+        .split(' ')
+        .map((code, index) => [code, String(index)]),
+    ),
+  )
+
+  // Reuse the rectangular projection of the existing Natural Earth layers.
+  const places = {
+    BLZ: ['bh', 'Belmopan', 3582672, -88.76401, 17.25376, ['BMP']],
+    TKM: ['tm', 'Ashgabat', 162183, 58.38333, 37.95, ['AG']],
+    IRN: [
+      'ir',
+      'Tehran',
+      112931,
+      51.42151,
+      35.69439,
+      atlas('ir')
+        .filter((e) => e.name.startsWith('Tehran City'))
+        .map((e) => e.code),
+    ],
+  }
+  const countries = new Map(Object.keys(places).map((iso) => [iso, []]))
+  for await (const f of records('ne.zip', 'ne_10m_admin_1_states_provinces')) {
+    countries.get(f.properties.adm0_a3)?.push(f)
+  }
+  for (const [iso, features] of countries) {
+    const [key, name, geoname, lon, lat, codes] = places[iso]
+    const layer = JSON.parse(readFileSync('src/data/maps/' + key + '.json'))
+    const [west, south, east, north] = topology({
+      areas: { type: 'FeatureCollection', features },
+    }).bbox
+    const x = Math.round((layer.width * (lon - west)) / (east - west))
+    const y = Math.round((layer.height * (north - lat)) / (north - south))
+    const id = String(geoname)
+    const city = codes.length > 1 ? name : undefined
+    layer.shapes = layer.shapes.filter((shape) => shape.id !== id)
+    layer.shapes.push({ id, name, city, codes, x, y, r: 0 })
+    output(key, layer)
+  }
+}
+
+if (process.argv[3] === '--capitals') {
+  await capitals()
+} else if (process.argv[3] === '--subregions') {
+  poland()
+  await localTowns()
+} else {
+  await germany()
+  await regions(
+    'hr',
+    JSON.parse(source('hr.geojson')).features,
+    (p) => p.shapeID,
+    config('hr'),
+    0.71,
+  )
+  await regions('j', JSON.parse(source('jp.geojson')).features, (p) => p.N03_007, config('j'), 0.8)
+  await regions(
+    'bht',
+    records('ne.zip', 'ne_10m_admin_1_states_provinces'),
+    (p) => (p.adm0_a3 === 'BTN' ? p.iso_3166_2.slice(3).replaceAll('\0', '') : null),
+    {
+      1: ['15', '11', '13', '23', '24', 'GA'],
+      2: ['12', '14'],
+      3: ['31', '21', '22', '34', '32', '33'],
+      4: ['45', '43'],
+      5: ['42', '44', '41', 'TY'],
+    },
+    0.89,
+  )
+  locations()
+}

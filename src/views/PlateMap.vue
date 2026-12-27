@@ -12,8 +12,8 @@ import MapCanvas, {
 } from '@/components/map/MapCanvas.vue'
 import MapSheet from '@/components/map/MapSheet.vue'
 import Search from '@/assets/icons/Search.vue'
-import ChevronDown from '@/assets/icons/ChevronDown.vue'
-import ChevronUp from '@/assets/icons/ChevronUp.vue'
+import ContinentFilter from '@/components/map/ContinentFilter.vue'
+import Snackbar from '@/components/shared/Snackbar.vue'
 import IconButton from '@/components/shared/IconButton.vue'
 import SearchBar from '@/components/shared/SearchBar.vue'
 import CodeChip from '@/components/shared/CodeChip.vue'
@@ -22,16 +22,17 @@ import EmptyState from '@/components/shared/EmptyState.vue'
 import MapSelection from '@/components/map/MapSelection.vue'
 import LookupStatus from '@/components/map/LookupStatus.vue'
 import WorldLookup from '@/components/map/WorldLookup.vue'
-import { countries, normalize, remember, hitId, type Hit } from '@/components/map/lookup'
+import { countries, remember, hitId, type Hit } from '@/components/map/lookup'
 import type { Viewpoint } from '@/components/map/MapCanvas.vue'
 import { CONTINENT_TONE_MAP, getContinentTone, getToneStyle } from '@/constants/continentTone'
 
+import { regionsFor, continentLayer, contextLayer, type LocalLayers } from '@/components/map/layers'
 import world from '@/data/maps/world.json'
 import { isOfTypeCodes, isOfTypeExampleImages, type ICountryDetails } from '@/models/country.model'
 import { pickMirroredAssetUrl } from '@/utils/assetUrl'
 import { loadCountryDetails } from '@/utils/countryDetailsLoader'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
-import { countryCodeLabel } from '@/utils/countryCode'
+import { countryCodeLabel, normalize } from '@/utils/countryCode'
 
 const route = useRoute()
 const router = useRouter()
@@ -48,7 +49,37 @@ const countryItems = new Map<string, MapItem>(
 const key = computed(() => normalizeCountryCode(String(route.params.code ?? '')))
 const country = computed(() => countries.find((c) => normalizeCountryCode(c.code) === key.value))
 const details = shallowRef<ICountryDetails>()
-const regional = shallowRef<MapLayer>()
+const baseLayer = shallowRef<MapLayer>()
+const subregions = import.meta.glob<LocalLayers>('/src/data/subregions/*.json', {
+  import: 'default',
+})
+const localLayers = shallowRef<LocalLayers>({})
+const continent = computed(() => {
+  const value = route.query.continent
+  return (!country.value || country.value.continent === value) &&
+    typeof value === 'string' &&
+    Object.hasOwn(CONTINENT_TONE_MAP, value)
+    ? value
+    : ''
+})
+const sourceQuery = computed(() => (continent.value ? { continent: continent.value } : {}))
+const visibleCountries = computed(() =>
+  countries.filter((c) => !continent.value || c.continent === continent.value),
+)
+const worldMap = computed(() =>
+  continentLayer(
+    world,
+    country.value ? '' : continent.value,
+    new Set(visibleCountries.value.map((c) => normalizeCountryCode(c.code))),
+  ),
+)
+function filterContinent(name: string) {
+  if (settings.value) {
+    settings.value.open = false
+    settings.value.querySelector('summary')?.focus()
+  }
+  router.push({ name: 'map', query: continent.value === name ? {} : { continent: name } })
+}
 const failed = ref(false)
 const search = ref('')
 const selected = shallowRef<MapShape>()
@@ -56,19 +87,34 @@ const countryShape = computed(() => world.shapes.find((shape) => shape.codes.inc
 const selectedCode = ref('')
 const panel = ref<HTMLElement>()
 const lookup = ref<InstanceType<typeof SearchBar>>()
-const compactHeight = window.matchMedia('(max-height:500px) and (max-width:639px)')
+const compactHeight = window.matchMedia('(max-height:500px) and (max-width:559px)')
 const heading = ref<HTMLElement>()
 const infoOpen = ref(false)
+const infoButton = ref<HTMLButtonElement>()
+const snackbar = ref<InstanceType<typeof Snackbar>>()
 const searching = ref(false)
 const keyboardInset = ref(0)
+const viewportTop = ref(0)
 function resizeLookup() {
   const view = window.visualViewport
+  viewportTop.value = view?.scale === 1 ? Math.max(0, view.offsetTop) : 0
   keyboardInset.value =
     view && view.scale === 1 ? Math.max(0, window.innerHeight - view.height - view.offsetTop) : 0
 }
 window.visualViewport?.addEventListener('resize', resizeLookup)
-onBeforeUnmount(() => window.visualViewport?.removeEventListener('resize', resizeLookup))
-let origin: HTMLButtonElement | undefined
+window.visualViewport?.addEventListener('scroll', resizeLookup)
+onBeforeUnmount(() => {
+  window.visualViewport?.removeEventListener('resize', resizeLookup)
+  window.visualViewport?.removeEventListener('scroll', resizeLookup)
+})
+interface LookupPosition {
+  path: string
+  code: string
+  query: string
+  top: number
+  resultsTop: number
+  level: number
+}
 const level = ref(compactHeight.matches ? 0 : 1)
 const labelModes = [
   { id: 1, value: 'auto', label: 'Auto' },
@@ -89,17 +135,21 @@ const expanded = ref(false)
 const selectionPanel = ref<InstanceType<typeof MapSelection>>()
 const sidebarHidden = ref(false)
 const settings = ref<HTMLDetailsElement>()
-const viewId = computed(() => (details.value ? key.value : ''))
+const viewId = computed(() =>
+  details.value ? key.value + (region.value ? '/' + region.value.id : '') : continent.value,
+)
 const worldwide = ref('')
 const savedSearch = new Map<string, string>()
 const canvasRef = ref<InstanceType<typeof MapCanvas>>()
 function dismissSettings(event: Event) {
   if (settings.value && !settings.value.contains(event.target as Node)) settings.value.open = false
 }
+window.addEventListener('focusin', dismissSettings)
+onBeforeUnmount(() => window.removeEventListener('focusin', dismissSettings))
 window.addEventListener('pointerdown', dismissSettings)
 onBeforeUnmount(() => window.removeEventListener('pointerdown', dismissSettings))
 const stackedLayout = window.matchMedia(
-  '(max-width:639px), (max-width:850px) and (min-height:501px)',
+  '(max-width:559px), (max-width:850px) and (min-height:501px)',
 )
 const expandedButton = ref<InstanceType<typeof IconButton>>()
 function toggleFullscreen() {
@@ -112,6 +162,8 @@ function escape(event: KeyboardEvent) {
   if (settings.value?.open) {
     settings.value.open = false
     settings.value.querySelector('summary')?.focus()
+  } else if (infoOpen.value) {
+    toggleInfo()
   } else if (expanded.value) {
     expanded.value = false
     expandedButton.value?.focus()
@@ -126,7 +178,36 @@ const examples = computed(() =>
   details.value && isOfTypeExampleImages(details.value) ? details.value : [],
 )
 const areas = computed(() => new Map(areaData.value?.entries.map((area) => [area.code, area])))
-const longCodes = computed(() => areaData.value?.entries.some((area) => area.code.length > 4))
+const groups = computed(() =>
+  regionsFor(key.value, baseLayer.value, areas.value, localLayers.value),
+)
+const region = computed(() => {
+  const area = route.query.area
+  if (typeof area === 'string')
+    return groups.value.find((g) => g.codes.has(area) || g.parent.codes.includes(area))
+  return groups.value.find((g) => g.id === route.query.region)
+})
+const regional = computed(() =>
+  region.value && baseLayer.value
+    ? (region.value.layer ?? contextLayer(region.value.parent, baseLayer.value))
+    : baseLayer.value,
+)
+const hasMarkers = computed(() => regional.value?.shapes.some((shape) => !shape.path))
+const contextOnly = computed(() => !!region.value && !region.value.layer)
+const parentSelection = computed(() => region.value?.parent.codes.includes(selectedCode.value))
+const scopeSize = computed(() => region.value?.codes.size ?? areas.value.size)
+const childShapes = computed(
+  () => new Set(groups.value.flatMap((g) => g.layer?.shapes.flatMap((s) => s.codes) ?? [])),
+)
+const parents = computed(
+  () => new Map(groups.value.flatMap((g) => g.parent.codes.map((code) => [code, g] as const))),
+)
+function displayCode(code: string) {
+  return mapped.value.get(code)?.[0]?.short ?? code
+}
+const longCodes = computed(() =>
+  areaData.value?.entries.some((area) => displayCode(area.code).length > 4),
+)
 const items = computed(() => {
   if (!regional.value) return countryItems
   const tone = getContinentTone(country.value?.continent)
@@ -164,16 +245,23 @@ const shared = computed(() => (mapped.value.get(selectedCode.value)?.length ?? 0
 const activeName = computed(
   () =>
     (shared.value && selection.value[0]?.name) ||
+    (!selectedCode.value && selected.value?.city) ||
     selected.value?.name ||
     selection.value[0]?.name ||
     (selected.value ? 'Unassigned area' : ''),
 )
 const sheetTitle = computed(
   () =>
+    (infoOpen.value && country.value?.country) ||
     (level.value === 2 && (areaData.value || !country.value) && 'Back to map') ||
     (level.value === 0 &&
       activeName.value &&
-      [selectedCode.value || selected.value?.primary || selection.value[0]?.code, activeName.value]
+      [
+        selectedCode.value ||
+          selected.value?.primary ||
+          (!selected.value?.city && selection.value[0]?.code),
+        activeName.value,
+      ]
         .filter(Boolean)
         .join(' · ')) ||
     (country.value ? (areaData.value ? 'Area codes' : 'Plate details') : 'Find a plate'),
@@ -192,6 +280,7 @@ function exact(code: string) {
 const areaResults = computed(() => {
   const results =
     areaData.value?.entries.filter((area) => {
+      if (region.value && !region.value.codes.has(area.code)) return false
       const names =
         mapped.value.get(area.code)?.map((s) => [s.name, s.short, s.state].join(' ')) ?? []
       const text = normalize([area.code, area.name, area.alias, ...names].join(' '))
@@ -202,10 +291,25 @@ const areaResults = computed(() => {
 })
 async function toggleInfo() {
   infoOpen.value = !infoOpen.value
+  if (infoOpen.value && stackedLayout.matches && panel.value && panel.value.clientHeight < 180)
+    level.value = 2
   await nextTick()
   panel.value?.scrollTo(0, 0)
+  if (!infoOpen.value) infoButton.value?.focus({ preventScroll: true })
+}
+async function widenSearch() {
+  const term = search.value
+  await router.push({
+    name: 'map',
+    params: { code: key.value },
+    query: country.value ? sourceQuery.value : {},
+  })
+  search.value = term
+  await nextTick()
+  lookup.value?.focus()
 }
 async function openSearch() {
+  infoOpen.value = false
   level.value = 2
   await nextTick()
   lookup.value?.focus()
@@ -216,7 +320,7 @@ function searchFocus() {
   if (stackedLayout.matches) level.value = 2
 }
 watch([search, worldwide], async () => {
-  if (!search.value && !worldwide.value) return
+  if (!searching.value || (!search.value && !worldwide.value)) return
   await nextTick()
   const field = panel.value?.querySelector('.lookup-search')
   if (field && stackedLayout.matches) field.scrollIntoView({ block: 'start' })
@@ -232,13 +336,13 @@ watch(
     onCleanup(() => {
       stale = true
     })
-    regional.value = undefined
+    baseLayer.value = undefined
+    localLayers.value = {}
     details.value = undefined
     search.value = savedSearch.get(code) ?? ''
     failed.value = false
     searching.value = false
     infoOpen.value = false
-    origin = undefined
     level.value = compactHeight.matches ? 0 : 1
     labels.value = 'auto'
     borders.value = true
@@ -248,9 +352,10 @@ watch(
 
     // Keep the text lookup available if a boundary file fails to load.
     const layer = regions[`/src/data/maps/${code}.json`]
-    const [detailResult, mapResult] = await Promise.allSettled([
+    const [detailResult, mapResult, localResult] = await Promise.allSettled([
       loadCountryDetails(code),
       layer?.(),
+      subregions['/src/data/subregions/' + code + '.json']?.(),
     ])
     if (stale) return
     if (detailResult.status === 'rejected') {
@@ -259,18 +364,37 @@ watch(
     }
     details.value = detailResult.value
     if (mapResult.status === 'fulfilled' && mapResult.value) {
-      regional.value = mapResult.value
-      if (regional.value.outline) labels.value = 'names'
+      baseLayer.value = mapResult.value
+      if (localResult.status === 'fulfilled' && localResult.value)
+        localLayers.value = localResult.value
     }
   },
   { immediate: true },
 )
 
 // Both the country result and the world breadcrumb disappear on navigation.
-watch(key, () => heading.value?.focus({ preventScroll: true }), { flush: 'post' })
+watch([key, continent, () => region.value?.id], ([code, , id], [previous, , last]) => {
+  if (code === previous && id !== last) search.value = ''
+  if (settings.value) settings.value.open = false
+  sidebarHidden.value = false
+  infoOpen.value = false
+  searching.value = false
+  level.value = compactHeight.matches ? 0 : 1
+  nextTick(() => {
+    panel.value?.scrollTo(0, 0)
+    if (!selectedCode.value && !selected.value) heading.value?.focus({ preventScroll: true })
+  })
+})
+watch(regional, (layer) => {
+  labels.value = layer?.outline ? 'names' : 'auto'
+})
 
 function openCountry(code: string) {
-  return router.push({ name: 'map', params: { code: normalizeCountryCode(code) } })
+  return router.push({
+    name: 'map',
+    params: { code: normalizeCountryCode(code) },
+    query: sourceQuery.value,
+  })
 }
 
 function openHit(hit: Hit) {
@@ -278,18 +402,24 @@ function openHit(hit: Hit) {
   router.push({
     name: 'map',
     params: { code: hit.key },
-    query: hit.area ? { area: hit.area } : {},
+    query: { ...sourceQuery.value, area: hit.area || undefined },
   })
 }
 
-function navigateSelection(query: { area: string } | { shape: string }) {
-  const destination = { name: 'map', params: { code: key.value }, query }
+function navigateSelection(query: { area: string } | { shape: string; region?: string }) {
+  const destination = {
+    name: 'map',
+    params: { code: key.value },
+    query: { ...sourceQuery.value, ...query },
+  }
   if (router.resolve(destination).fullPath === route.fullPath) {
     showSelection()
     return
   }
-  // Keep a single selection in history as people compare neighboring areas.
-  if (route.query.area || route.query.shape) router.replace(destination)
+  // Keep the province in history, but replace selections when comparing neighbors.
+  const enteringChild =
+    parentSelection.value && ('shape' in query || region.value?.codes.has(query.area))
+  if (!enteringChild && (route.query.area || route.query.shape)) router.replace(destination)
   else router.push(destination)
 }
 function choose(shape: MapShape) {
@@ -297,14 +427,37 @@ function choose(shape: MapShape) {
     openCountry(shape.codes[0]!)
     return
   }
-  origin = undefined
+  if (window.history.state?.mapLookup) {
+    window.history.replaceState({ ...window.history.state, mapLookup: null }, '')
+  }
   search.value = ''
+  const group = groups.value.find((g) => g.parent === shape)
+  if (group) {
+    router.push({
+      name: 'map',
+      params: { code: key.value },
+      query: { ...sourceQuery.value, region: group.id },
+    })
+    return
+  }
   const id = shape.id ?? shape.prefix ?? String(regional.value.shapes.indexOf(shape))
-  navigateSelection({ shape: id })
+  navigateSelection({ shape: id, region: region.value?.id })
 }
 
 function chooseCode(code: string, event?: MouseEvent) {
-  if (event) origin = event.currentTarget as HTMLButtonElement
+  // A local result can replace the entire country list with a different region.
+  if (event && !selected.value && !selectedCode.value) {
+    const mapLookup: LookupPosition = {
+      path: route.fullPath,
+      code,
+      query: search.value,
+      top: panel.value?.scrollTop ?? 0,
+      resultsTop: panel.value?.querySelector('.areas')?.scrollTop ?? 0,
+      level: level.value,
+    }
+    // A user can revisit this same list multiple times with Back and Forward.
+    window.history.replaceState({ ...window.history.state, mapLookup }, '')
+  }
   if (search.value.trim()) remember(key.value + '/' + code)
   navigateSelection({ area: code })
 }
@@ -316,14 +469,30 @@ watch([details, regional, () => route.query], async () => {
   const hadSelection = !!(selected.value || selectedCode.value)
   selectedCode.value = areas.value.has(area) ? area : ''
   selected.value = selectedCode.value
-    ? mapped.value.get(selectedCode.value)?.[0]
+    ? parentSelection.value
+      ? region.value?.parent
+      : mapped.value.get(selectedCode.value)?.[0]
     : regional.value?.shapes.find((shape, i) => (shape.id ?? shape.prefix ?? String(i)) === id)
   if (!selectedCode.value && !selected.value) {
     if (hadSelection) {
-      await nextTick()
-      if (origin?.isConnected) origin.focus()
-      else canvasRef.value?.focus()
-      origin = undefined
+      const previous: LookupPosition | undefined = window.history.state?.mapLookup
+      if (previous?.path === route.fullPath) {
+        search.value = previous.query
+        level.value = previous.level
+        await nextTick()
+        panel.value?.scrollTo(0, previous.top)
+        panel.value?.querySelector('.areas')?.scrollTo(0, previous.resultsTop)
+        const result = panel.value?.querySelector<HTMLButtonElement>(
+          `[data-area="${CSS.escape(previous.code)}"]`,
+        )
+        result?.focus({ preventScroll: true })
+        // The split panel can shrink when the keyboard closes and country details return.
+        if (!stackedLayout.matches) result?.scrollIntoView({ block: 'nearest' })
+      } else {
+        await nextTick()
+        if (contextOnly.value) heading.value?.focus({ preventScroll: true })
+        else canvasRef.value?.focus()
+      }
     }
     return
   }
@@ -339,36 +508,78 @@ async function showSelection() {
   selectionPanel.value?.focus()
 }
 
+const parentRoute = computed(() =>
+  router.resolve({
+    name: 'map',
+    params: { code: key.value },
+    query: { ...sourceQuery.value, region: region.value?.id },
+  }),
+)
+
 function clearArea() {
-  const parent = router.resolve({ name: 'map', params: { code: key.value } })
-  if (window.history.state?.back === parent.fullPath) router.back()
-  else router.replace(parent.fullPath)
+  const { fullPath } = parentRoute.value
+  if (window.history.state?.back === fullPath) router.back()
+  else router.replace(fullPath)
 }
 </script>
 
 <template>
   <section
     class="map-page"
-    :class="{ expanded, hiddenSidebar: sidebarHidden, searching }"
-    :style="{ ...getToneStyle(country?.continent), '--keyboard-inset': keyboardInset + 'px' }"
+    :class="{
+      expanded,
+      hiddenSidebar: sidebarHidden,
+      searching,
+      keyboard: keyboardInset + viewportTop > 0,
+    }"
+    :style="{
+      ...getToneStyle(country?.continent),
+      '--keyboard-inset': keyboardInset + 'px',
+      '--viewport-top': viewportTop + 'px',
+    }"
   >
     <header class="map-header">
       <div class="trail">
-        <RouterLink v-if="country" class="back" aria-label="World map" to="/map"
-          >World map</RouterLink
+        <RouterLink
+          v-if="country || continent"
+          class="back"
+          :class="{ ancestor: region }"
+          :aria-label="country && continent ? 'Back to ' + continent : 'World map'"
+          :to="{ name: 'map', query: country ? sourceQuery : {} }"
+          >{{ country && continent ? continent : 'World map' }}</RouterLink
+        >
+        <RouterLink
+          v-if="region && country"
+          class="back"
+          :aria-label="'Back to ' + country.country"
+          :to="{ name: 'map', params: { code: key }, query: sourceQuery }"
+          >{{ country.country }}</RouterLink
         >
         <img
-          v-if="country?.flagThumbLocal"
+          v-if="country?.flagThumbLocal && !region"
           class="flag"
           :src="pickMirroredAssetUrl(country.flagThumbLocal)"
           alt=""
         />
-        <h1 ref="heading" tabindex="-1">{{ country?.country ?? 'World map' }}</h1>
-        <span v-if="activeName" class="current">{{ activeName }}</span>
-        <span v-if="!country" class="total">{{ countries.length }} countries and territories</span>
+        <h1 ref="heading" tabindex="-1">
+          <a
+            v-if="region && activeName && !parentSelection"
+            :href="parentRoute.href"
+            @click.left.exact.prevent="clearArea"
+          >
+            {{ region.name }}
+          </a>
+          <template v-else>{{
+            region?.name ?? country?.country ?? (continent || 'World map')
+          }}</template>
+        </h1>
+        <span v-if="activeName && !parentSelection" class="current">{{ activeName }}</span>
+        <span v-if="!country" class="total"
+          >{{ visibleCountries.length }} countries and territories</span
+        >
       </div>
       <div class="display">
-        <details ref="settings" class="settings" @toggle="labelsOpen = false">
+        <details v-if="!contextOnly" ref="settings" class="settings" @toggle="labelsOpen = false">
           <summary aria-label="Map options" title="Map options">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" />
@@ -386,27 +597,26 @@ function clearArea() {
             <label v-if="regional?.borders"
               ><input v-model="borders" type="checkbox" /> State borders</label
             >
-            <div v-if="!regional" class="legend continents">
-              <span v-for="(tone, name) in CONTINENT_TONE_MAP" :key="name">
-                <i :style="{ background: tone }"></i>{{ name }}
-              </span>
-            </div>
-            <div v-else class="legend">
+            <ContinentFilter v-if="!country" :selected="continent" @select="filterContinent" />
+            <div v-else-if="regional" class="legend">
               <span v-if="regional.outline"
-                >{{ mapped.size }} of {{ areas.size }} codes ·
+                >{{ mapped.size }} of {{ scopeSize }} codes ·
                 {{ key === 'ci' ? 'Historical towns' : 'Town markers' }} only</span
               >
+              <span v-else-if="hasMarkers">Region borders and city markers</span>
               <span v-else-if="key === 'cn'"
                 >Province prefixes · Issuing areas listed separately</span
               >
               <span v-else
                 ><i :style="{ background: 'var(--tone)' }"></i>{{ mapped.size }} of
-                {{ areas.size }} codes mapped</span
+                {{ scopeSize }} codes mapped</span
               >
               <span v-if="unmatched.length"
                 ><i class="hatch"></i> Unverified ({{ unmatched.length }})</span
               >
-              <span v-if="key === 'pl'">Voivodeship codes</span>
+              <span v-if="key === 'pl'">{{
+                region ? 'Cities and counties' : 'Voivodeship codes'
+              }}</span>
             </div>
           </div>
         </details>
@@ -442,7 +652,17 @@ function clearArea() {
     </header>
     <div class="explorer" :data-level="level">
       <div class="map-panel">
+        <div v-if="contextOnly && region && regional?.frame" class="region-outline">
+          <svg
+            :viewBox="regional.frame.join(' ')"
+            role="img"
+            :aria-label="region.name + ' outline only'"
+          >
+            <path :d="regional.outline" />
+          </svg>
+        </div>
         <MapCanvas
+          v-else
           ref="canvasRef"
           :key="viewId"
           :view-id="viewId"
@@ -450,10 +670,12 @@ function clearArea() {
           @remember="(id, view) => cameras.set(id, view)"
           :labels="labels"
           :borders="borders"
-          :layer="regional ?? world"
+          :layer="regional ?? worldMap"
           :world="!regional"
           :items="items"
-          :selected="regional ? selected : details ? countryShape : undefined"
+          :selected="
+            regional ? (parentSelection ? undefined : selected) : details ? countryShape : undefined
+          "
           :selected-code="regional ? selectedCode : undefined"
           @choose="choose"
         />
@@ -467,15 +689,22 @@ function clearArea() {
           {{ country ? 'Find an area' : 'Find a plate' }}
         </button>
         <div class="map-credit" v-if="regional">
-          <span v-if="key === 'cn'">Province prefixes</span>
+          <span v-if="contextOnly"
+            >Region outline only · {{ scopeSize }} local {{ scopeSize === 1 ? 'code' : 'codes' }} in
+            list</span
+          >
+          <span v-else-if="key === 'cn'">Select a province to see local codes</span>
+          <span v-else-if="key === 'pl' && !region"
+            >Select a voivodeship to see cities and counties</span
+          >
           <span v-else
-            >{{ mapped.size }} of {{ areas.size }} codes
-            {{ regional.outline ? 'located' : 'mapped' }}</span
+            >{{ mapped.size }} of {{ scopeSize }} codes
+            {{ hasMarkers ? 'located' : 'mapped' }}</span
           >
           <span v-if="unmatched.length"
             ><i class="hatch"></i> Unverified ({{ unmatched.length }})</span
           >
-          <span v-if="regional.outline"
+          <span v-if="hasMarkers && !contextOnly"
             >{{ key === 'ci' ? 'Historical towns' : 'Town markers' }} · © GeoNames</span
           >
           <a
@@ -493,22 +722,19 @@ function clearArea() {
           <button
             v-if="country && areaData"
             type="button"
+            ref="infoButton"
             class="country-toggle"
+            :aria-label="infoOpen ? 'Back to area codes' : 'Country info'"
             aria-controls="country-info"
             :aria-expanded="infoOpen"
             @click="toggleInfo"
           >
             <img
-              v-if="country.flagThumbLocal"
+              v-if="!infoOpen && country.flagThumbLocal"
               :src="pickMirroredAssetUrl(country.flagThumbLocal)"
               alt=""
             />
-            <span
-              >{{ countryCodeLabel(country.code) }} ·
-              <span class="country-word">Country </span>info</span
-            >
-            <ChevronUp v-if="infoOpen" aria-hidden="true" />
-            <ChevronDown v-else aria-hidden="true" />
+            <span>{{ infoOpen ? '← Back' : 'Country info' }}</span>
           </button>
         </template>
         <aside v-if="!country" ref="panel" aria-label="Country lookup">
@@ -519,13 +745,19 @@ function clearArea() {
             v-model:text="worldwide"
             @focusin="searchFocus"
             aria-label="Search countries and area codes"
-            placeholder="Country, region or plate code"
+            placeholder="Country, area or code"
           />
-          <WorldLookup :query="worldwide" @open="openHit" />
+          <WorldLookup
+            :continent="continent"
+            :query="worldwide"
+            @open="openHit"
+            @widen="widenSearch"
+          />
         </aside>
 
         <aside v-else ref="panel" :key="key" aria-label="Plate information">
           <MapSelection
+            @notify="snackbar?.show($event)"
             v-if="selected || selection.length"
             :key="selectedCode || route.query.shape?.toString()"
             ref="selectionPanel"
@@ -535,7 +767,7 @@ function clearArea() {
             :name="activeName"
             :entries="selection"
             :shared="mapped.get(selectedCode) ?? []"
-            :marker="!!regional?.outline"
+            :marker="!!selected && !selected.path && !parentSelection"
             @clear="clearArea"
             @select="chooseCode"
           />
@@ -556,12 +788,14 @@ function clearArea() {
               <span v-if="country.previousCodes">Previous codes · {{ country.previousCodes }}</span>
             </p>
             <div class="links">
-              <RouterLink :to="{ name: 'detail', params: { code: key } }">Plate details</RouterLink>
+              <RouterLink :to="{ name: 'detail', params: { code: key }, query: sourceQuery }"
+                >Plate details</RouterLink
+              >
               <RouterLink :to="{ name: 'overview', hash: '#country-' + key.replaceAll(' ', '-') }"
                 >Show in list</RouterLink
               >
             </div>
-            <details v-if="areaData || country.notes" class="notes">
+            <details v-if="areaData || country.notes" class="notes" :open="infoOpen">
               <summary>{{ areaData ? 'Plate format and notes' : 'Country notes' }}</summary>
               <p v-if="areaData">{{ areaData.format }}</p>
               <p v-if="country.notes">{{ country.notes }}</p>
@@ -586,27 +820,46 @@ function clearArea() {
           <p v-else-if="!details" role="status">Loading plate information…</p>
           <template v-else-if="areaData">
             <p v-if="!regional">
-              No matching area borders are available. Search all {{ areas.size }} codes below.
+              No matching area borders are available. Search all {{ scopeSize }} codes below.
             </p>
-            <h2 class="lookup-heading">Area codes</h2>
+            <div v-if="region" class="region-summary">
+              <button
+                v-for="code in region.parent.codes"
+                :key="code"
+                :data-area="code"
+                :aria-label="'Show regional code ' + code"
+                @click="chooseCode(code, $event)"
+              >
+                <CodeChip :text="code" accented />
+              </button>
+              <CodeChip v-if="region.parent.prefix" :text="region.id" accented />
+              <span>{{ scopeSize }} local {{ scopeSize === 1 ? 'code' : 'codes' }}</span>
+            </div>
+            <h2 v-else class="lookup-heading">Area codes</h2>
             <SearchBar
               ref="lookup"
               class="lookup-search"
               v-model:text="search"
               @focusin="searchFocus"
-              placeholder="Search by area or code"
-              aria-label="Search area codes"
+              :placeholder="region ? 'Search in ' + region.name : 'Search by area or code'"
+              :aria-label="region ? 'Search in ' + region.name : 'Search area codes'"
             />
             <LookupStatus
               :query="search"
               :count="areaResults.length"
-              hint="Try another area name or plate code."
+              :hint="
+                region
+                  ? 'No matching code in ' + region.name + '.'
+                  : 'Try another area name or plate code.'
+              "
+              :widen="region ? 'Search all of ' + country.country : undefined"
+              @widen="widenSearch"
             />
             <div
               v-if="areaResults.length"
               class="results areas"
               :class="{ 'long-codes': longCodes }"
-              :key="query"
+              :key="viewId + query"
             >
               <template v-for="(area, i) in areaResults" :key="area.code">
                 <h3 v-if="query && i === 0 && exact(area.code)">Exact code</h3>
@@ -614,16 +867,22 @@ function clearArea() {
                   Other matches
                 </h3>
                 <button
+                  :data-area="area.code"
                   :aria-pressed="selection.includes(area)"
                   @click="chooseCode(area.code, $event)"
                 >
-                  <CodeChip :text="area.code" accented :multiline="longCodes" />
+                  <CodeChip :text="displayCode(area.code)" accented :multiline="longCodes" />
                   <span
                     >{{ area.name }}<small v-if="area.alias">{{ area.alias }}</small
                     ><small v-if="area.kind === 'historical'">Historical</small>
-                    <small v-if="regional && !mapped.has(area.code)">{{
-                      area.kind === 'special' ? 'Special · List only' : 'List only'
-                    }}</small></span
+                    <small v-if="parents.has(area.code)"
+                      >{{ parents.get(area.code)?.codes.size }} local
+                      {{ parents.get(area.code)?.codes.size === 1 ? 'code' : 'codes' }}</small
+                    >
+                    <small
+                      v-else-if="regional && !mapped.has(area.code) && !childShapes.has(area.code)"
+                      >{{ area.kind === 'special' ? 'Special · List only' : 'List only' }}</small
+                    ></span
                   >
                 </button>
               </template>
@@ -645,6 +904,7 @@ function clearArea() {
           </div>
         </aside>
       </MapSheet>
+      <Snackbar ref="snackbar" class="map-notice" />
     </div>
   </section>
 </template>
@@ -660,8 +920,10 @@ function clearArea() {
   gap: var(--atlas-spacing-sm);
 }
 .explorer {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(19rem, 27vw, 23rem);
+  --lookup-width: clamp(19rem, 27vw, 23rem);
+  grid-template-columns: minmax(0, 1fr) var(--lookup-width);
   min-height: 0;
   border: 1px solid var(--line);
   border-radius: var(--atlas-radius-panel);
@@ -843,6 +1105,9 @@ figure img {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.trail h1:focus {
+  outline: none;
+}
 .trail h1 {
   font-size: 1.35rem;
   font-weight: 510;
@@ -852,7 +1117,7 @@ figure img {
   color: var(--muted);
   white-space: nowrap;
 }
-.trail .back:hover {
+.trail a:hover {
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 0.22em;
@@ -916,6 +1181,7 @@ figure img {
   font-weight: 500;
 }
 @media (max-width: 850px) {
+  aside:has(#country-info.country-info.open) > :not(#country-info),
   #country-info.country-info:not(.open) {
     display: none;
   }
@@ -933,9 +1199,24 @@ figure img {
     width: 1.2rem;
     max-height: 1rem;
   }
-  .country-toggle svg {
-    margin: 0;
-    color: inherit;
+  .country-toggle {
+    padding-inline: 0.5rem;
+    font-weight: 500;
+    border-radius: var(--atlas-radius-control);
+    outline-offset: -2px;
+  }
+  .country-toggle:focus-visible {
+    outline: 2px solid var(--text);
+  }
+  .country-toggle:active {
+    background: var(--atlas-control-hover);
+    color: var(--text);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .country-toggle:hover {
+      background: var(--atlas-control-hover);
+      color: var(--text);
+    }
   }
 
   .map-page {
@@ -973,6 +1254,17 @@ figure img {
     justify-content: center;
     align-items: center;
     display: flex;
+  }
+  .trail .back.ancestor {
+    display: none;
+  }
+  .trail h1 a {
+    display: flex;
+    align-items: center;
+    min-height: var(--atlas-touch-target);
+    text-decoration: underline;
+    text-decoration-color: var(--muted);
+    text-underline-offset: 0.22em;
   }
   .trail .back::after {
     content: '←';
@@ -1057,9 +1349,6 @@ figure img {
 }
 
 @media (max-width: 375px) {
-  .country-word {
-    display: none;
-  }
   .trail h1 {
     font-size: 1rem;
   }
@@ -1069,17 +1358,20 @@ figure img {
     height: calc(100dvh - var(--atlas-header-height-mobile) - var(--atlas-mobile-nav-height));
   }
 }
-@media (max-width: 639px), (max-width: 850px) and (min-height: 501px) {
-  .explorer:is([data-level='2'], [data-level='0']) .country-toggle {
+@media (max-width: 559px), (max-width: 850px) and (min-height: 501px) {
+  .explorer[data-level='0'] .country-toggle {
     display: none;
   }
   .explorer[data-level='0'] {
-    --sheet-height: var(--atlas-touch-target);
+    --sheet-height: calc(var(--atlas-touch-target) + 0.65rem + 1px);
   }
   .explorer[data-level='2'] {
     --sheet-height: 100%;
   }
-  .explorer[data-level='2'] aside:has(.lookup-search) > #country-info.country-info,
+  .explorer:not([data-level='2']) .map-notice {
+    bottom: calc(var(--sheet-height) + 2.4rem);
+    right: 4rem;
+  }
   .searching .explorer[data-level='2'] aside > .selection {
     display: none;
   }
@@ -1097,10 +1389,15 @@ figure img {
     box-shadow: 0 6px 12px var(--atlas-surface);
   }
 }
-@media (min-width: 640px) and (max-width: 850px) and (max-height: 500px) {
+@media (min-width: 560px) and (max-width: 850px) and (max-height: 350px) {
+  .map-header {
+    padding-block: 0.125rem;
+  }
+}
+@media (min-width: 560px) and (max-width: 850px) and (max-height: 500px) {
   .explorer {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(16rem, 38vw, 21rem);
+    --lookup-width: clamp(16rem, 38vw, 21rem);
   }
   .explorer :deep(.sheet) {
     display: flex;
@@ -1112,7 +1409,25 @@ figure img {
     padding-left: var(--atlas-page-gutter);
   }
 }
-@media (max-height: 500px) and (max-width: 639px) {
+@media (min-width: 560px) and (max-height: 500px) {
+  /* A landscape keyboard can leave less space than the header and search field. */
+  .searching.keyboard aside {
+    position: fixed;
+    inset: var(--viewport-top) 0 var(--keyboard-inset) auto;
+    z-index: 51;
+    width: var(--lookup-width);
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+  }
+  .searching.keyboard aside > :is(#country-info, .selection, .region-summary, .lookup-heading) {
+    display: none;
+  }
+  .searching.keyboard .results,
+  .searching.keyboard :deep(.matches) {
+    min-height: 0;
+  }
+}
+@media (max-height: 500px) and (max-width: 559px) {
   .explorer {
     --sheet-middle: 56%;
   }
@@ -1170,9 +1485,45 @@ figure img {
   gap: 0.5rem var(--atlas-spacing-sm);
   font-size: 0.8125rem;
 }
-.options .continents {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.region-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--atlas-text-sm);
+  color: var(--muted);
+}
+.region-summary button {
+  min-height: var(--atlas-touch-target);
+  cursor: pointer;
+  border-radius: var(--atlas-radius-control);
+}
+.region-summary button:hover {
+  background: var(--atlas-control-hover);
+}
+@media (max-height: 620px) and (min-width: 500px) {
+  .options:has(.continents) {
+    --dropdown-max-height: max(3rem, calc(100dvh - 16rem));
+    grid-template-columns: minmax(7rem, 1fr) 2fr;
+    align-items: start;
+    width: min(30rem, calc(100vw - 2 * var(--atlas-page-gutter)));
+    padding: 0.4rem;
+  }
+}
+.region-outline {
+  position: relative;
+  background: var(--surface);
+}
+.region-outline svg {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+}
+.region-outline path {
+  fill: color-mix(in oklab, var(--tone) 32%, var(--surface));
+  stroke: var(--tone);
+  vector-effect: non-scaling-stroke;
+  fill-rule: evenodd;
 }
 .map-credit {
   display: flex;
@@ -1227,7 +1578,7 @@ figure img {
     width: 1.25rem;
   }
 }
-@media (max-width: 639px), (max-width: 850px) and (min-height: 501px) {
+@media (max-width: 559px), (max-width: 850px) and (min-height: 501px) {
   .float-search {
     display: flex;
     position: absolute;

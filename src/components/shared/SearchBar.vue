@@ -27,6 +27,7 @@ defineExpose({ focus: () => input.value?.focus() })
 
 function clearText() {
   text.value = ''
+  input.value?.focus()
 }
 
 function onInputKeydown(event: KeyboardEvent) {

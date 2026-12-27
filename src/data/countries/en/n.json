@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial.",
+  "format": "The first two letters usually identify the issuing office. Electric vehicle series are used nationwide.",
   "entries": [
     {
       "code": "AA",
@@ -331,59 +331,103 @@
     },
     {
       "code": "EA",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
+    },
+    {
+      "code": "EB",
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "EC",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "ED",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "EE",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "EF",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "EH",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "EJ",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
+    },
+    {
+      "code": "EK",
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
+    },
+    {
+      "code": "EL",
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "EN",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "EP",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "ER",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "ES",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "ET",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "EU",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "EV",
-      "name": "Oslo"
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
+    },
+    {
+      "code": "EX",
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
+    },
+    {
+      "code": "EY",
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
+    },
+    {
+      "code": "EZ",
+      "name": "Electric vehicles (nationwide)",
+      "kind": "special"
     },
     {
       "code": "EW",
@@ -1323,10 +1367,6 @@
     },
     {
       "code": "ZS",
-      "name": "Kirkenes"
-    },
-    {
-      "code": "EY",
       "name": "Kirkenes"
     },
     {

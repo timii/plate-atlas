@@ -47,7 +47,7 @@ function start(event: PointerEvent) {
     time: event.timeStamp,
     velocity: 0,
     height,
-    stops: [target.offsetHeight, middle, container.parentElement!.clientHeight],
+    stops: [target.parentElement!.offsetHeight, middle, container.parentElement!.clientHeight],
   }
 }
 
@@ -90,7 +90,9 @@ function end(event: PointerEvent) {
         ref="handle"
         class="handle"
         :aria-label="
-          title + ' · ' + ['collapsed', 'half open', 'expanded'][level] + '. Change panel size'
+          title +
+          ' · ' +
+          ['Expand panel halfway', 'Expand panel fully', 'Return to half height'][level]
         "
         @pointerdown="start"
         @pointermove="move"
@@ -102,7 +104,10 @@ function end(event: PointerEvent) {
       >
         <span>{{ title }}</span>
         <ChevronDown v-if="level === 2" aria-hidden="true" />
-        <ChevronUp v-else aria-hidden="true" />
+        <ChevronUp v-else-if="level === 0" aria-hidden="true" />
+        <svg v-else class="limit" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 16l6-6 6 6M5 5h14" />
+        </svg>
       </button>
       <slot name="action" />
       <IconButton
@@ -111,7 +116,9 @@ function end(event: PointerEvent) {
         label="Collapse panel"
         @click="collapse"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8l6 6 6-6M5 19h14" /></svg>
+        <svg class="limit" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 8l6 6 6-6M5 19h14" />
+        </svg>
       </IconButton>
     </div>
     <slot />
@@ -138,7 +145,18 @@ function end(event: PointerEvent) {
     min-width: 0;
   }
 }
-@media (max-width: 639px), (max-width: 850px) and (min-height: 501px) {
+@media (max-width: 559px), (max-width: 850px) and (min-height: 501px) {
+  .sheet-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto var(--atlas-touch-target) auto;
+    position: relative;
+    padding: 0.65rem 0.25rem 0 0;
+  }
+  .sheet-bar :slotted(button) {
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+  }
   .sheet {
     position: absolute;
     inset: auto 0 0;
@@ -153,56 +171,62 @@ function end(event: PointerEvent) {
     overflow: hidden;
   }
   .handle {
-    position: relative;
-    display: flex;
-    flex-shrink: 0;
+    display: grid;
+    grid-row: 1;
+    grid-column: 1/4;
+    grid-template-columns: subgrid;
     align-items: center;
-    justify-content: space-between;
     height: var(--atlas-touch-target);
-    padding-inline: var(--atlas-page-gutter);
-    cursor: ns-resize;
+    padding-left: var(--atlas-page-gutter);
+    cursor: pointer;
     touch-action: none;
     user-select: none;
-    gap: 0.5rem;
   }
   .handle span {
+    text-align: left;
     font-weight: 500;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  .sheet-bar::before {
+  /* The entire strip above the buttons belongs to the drag handle. */
+  .handle::before {
     content: '';
     position: absolute;
-    top: 0.35rem;
-    left: calc(50% - 1.15rem);
-    width: 2.3rem;
-    height: 0.22rem;
-    border-radius: 0.2rem;
-    background: var(--muted);
+    inset: 0 0 auto;
+    height: 0.75rem;
+    background: linear-gradient(var(--muted), var(--muted)) center / 2.3rem 0.2rem no-repeat;
     opacity: 0.65;
-  }
-  /* Keep the title, slotted country action and collapse icon below the grip. */
-  .sheet-bar > :deep(button) {
-    padding-top: 0.5rem;
-  }
-  .sheet-bar:has(.collapse-panel) {
-    padding-right: 0.25rem;
+    z-index: 1;
   }
   .sheet-bar .collapse-panel {
+    grid-column: 4;
+    grid-row: 1;
     display: inline-flex;
     flex: none;
-    margin-left: 0.25rem;
+    cursor: pointer;
   }
   .handle svg {
+    grid-column: 3;
+    justify-self: center;
     flex: none;
     margin: 0;
     color: var(--muted);
   }
-  .collapse-panel svg {
+  .limit {
+    width: 1.15rem;
+    height: 1.15rem;
+    stroke-linecap: round;
+    stroke-linejoin: round;
     fill: none;
     stroke: var(--muted);
     stroke-width: 2;
+  }
+  @media (hover: hover) {
+    .handle:hover svg {
+      color: var(--text);
+      stroke: currentColor;
+    }
   }
   .handle:focus-visible,
   .collapse-panel:focus-visible {

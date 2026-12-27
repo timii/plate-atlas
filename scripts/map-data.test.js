@@ -27,10 +27,12 @@ test('regional boundaries reference existing plate codes', () => {
     )
 
     for (const shape of shapes) {
-      if (outline) {
+      if (!shape.path) {
+        assert.ok(outline || ['bh.json', 'tm.json', 'ir.json'].includes(file), file)
         assert.equal(shape.path, undefined, file)
         assert.ok(shape.name && shape.codes.length, file)
       } else {
+        assert.ok(!outline, file)
         assert.match(shape.path, /^M[\d MZ]+Z$/, file)
         if (!shape.codes.length && !shape.prefix) assert.ok(shape.name, file)
       }
@@ -117,4 +119,131 @@ test('jurisdictions and additional matches use the expected place identifiers', 
   assert.deepEqual(codes('vn', 'VNM-497'), ['39', '60'])
   assert.deepEqual(codes('vn', 'VNM-451'), ['97'])
   assert.deepEqual(codes('vn', 'VNM-461'), ['89'])
+})
+
+test('Polish cities and counties are separate, with no guessed Warsaw or historical borders', () => {
+  const regions = read('subregions/pl.json')
+  const parents = read('maps/pl.json').shapes.map((shape) => shape.codes[0])
+  assert.deepEqual(Object.keys(regions).sort(), parents.sort())
+  const assigned = new Map()
+  for (const [prefix, layer] of Object.entries(regions)) {
+    for (const shape of layer.shapes) {
+      assert.match(shape.path, /^M[\d MZ]+Z$/)
+      if (!shape.codes.length) assert.ok(shape.name)
+      for (const code of shape.codes) {
+        assert.ok(code.startsWith(prefix), code)
+        assert.ok(!assigned.has(code), code)
+        assigned.set(code, shape.id)
+      }
+    }
+  }
+  assert.equal(assigned.get('KR'), '1261')
+  assert.equal(assigned.get('KRA'), '1206')
+  const warsaw = regions.W.shapes.find((shape) => shape.id === '1465')
+  assert.equal(warsaw.city, 'Warsaw')
+  assert.deepEqual(warsaw.codes, 'WA WB WD WE WF WH WI WJ WK WN WT WU WW WX WY'.split(' '))
+  assert.equal(assigned.size, 393)
+  const local = read('countries/en/pl.json').entries.filter((e) => e.code.length > 1)
+  for (const code of warsaw.codes)
+    assert.ok(
+      local.some((e) => e.code === code && e.name.includes('Warsaw')),
+      code,
+    )
+  assert.deepEqual(
+    local
+      .map((e) => e.code)
+      .filter((code) => !assigned.has(code))
+      .sort(),
+    ['SJJ', 'SLR', 'STY'],
+  )
+})
+
+test('Brazzaville has a verified code while Jakarta and Lima only suggest related codes', () => {
+  const shape = (key, id) => read('maps/' + key + '.json').shapes.find((s) => s.id === id)
+  assert.deepEqual(shape('rcb', 'COG-4855').codes, ['4'])
+  for (const [key, id, codes] of [
+    ['ri', 'IDN-1227', ['B']],
+    ['pe', 'PER-587', ['A', 'B', 'C', 'D', 'F']],
+  ]) {
+    const area = shape(key, id)
+    assert.deepEqual(area.codes, [])
+    assert.deepEqual(area.related, codes)
+    for (const code of codes)
+      assert.ok(read('countries/en/' + key + '.json').entries.some((e) => e.code === code))
+  }
+})
+
+test('Locality layers contain town markers only, and Chinese codes have a single parent', () => {
+  for (const key of ['mal', 'za']) {
+    const entries = read('countries/en/' + key + '.json').entries
+    for (const [prefix, layer] of Object.entries(read('subregions/' + key + '.json'))) {
+      assert.ok(read('maps/' + key + '.json').shapes.some((s) => s.codes.includes(prefix)))
+      assert.match(layer.outline, /^M[\d MZ]+Z$/)
+      for (const s of layer.shapes) {
+        assert.ok(s.name && s.codes.length && !s.path)
+        assert.ok(s.x >= 0 && s.x <= layer.width && s.y >= 0 && s.y <= layer.height)
+        for (const code of s.codes) {
+          const area = entries.find((e) => e.code === code)
+          assert.ok(area && area.name.startsWith(s.name), code)
+          assert.ok(key === 'mal' ? code.startsWith(prefix) : area.name.includes('(Western Cape'))
+        }
+      }
+    }
+  }
+  const provinces = read('maps/cn.json').shapes
+  for (const entry of read('countries/en/cn.json').entries) {
+    assert.equal(provinces.filter((p) => entry.code.startsWith(p.prefix)).length, 1)
+  }
+})
+
+test('city markers keep capital codes separate from the surrounding regions', () => {
+  for (const [country, name, codes] of [
+    ['bh', 'Belmopan', ['BMP']],
+    ['tm', 'Ashgabat', ['AG']],
+    [
+      'ir',
+      'Tehran',
+      read('countries/en/ir.json')
+        .entries.filter((e) => e.name.startsWith('Tehran City'))
+        .map((e) => e.code),
+    ],
+  ]) {
+    const { shapes } = read('maps/' + country + '.json')
+    const marker = shapes.find((s) => s.name === name)
+    assert.ok(marker && !marker.path, name)
+    assert.deepEqual(marker.codes, codes)
+    assert.ok(shapes.some((s) => s.path))
+    assert.ok(!shapes.some((s) => s.path && s.codes.some((code) => codes.includes(code))))
+    if (country === 'ir') {
+      assert.equal(marker.city, name)
+      assert.equal(marker.codes.length, 14)
+    }
+  }
+})
+
+test('Naypyidaw has its own territory separate from Mandalay', () => {
+  const { shapes } = read('maps/mya.json')
+  assert.equal(shapes.length, 15)
+  assert.deepEqual(shapes.find((s) => s.id === '13')?.codes, ['MDY'])
+  const territory = shapes.find((s) => s.codes.includes('NPW'))
+  assert.ok(territory?.path)
+  assert.deepEqual(territory.codes, ['NPW'])
+  assert.ok(shapes.some((s) => s.codes.includes('MDY') && s.path !== territory.path))
+})
+
+test('Norwegian nationwide electric vehicle codes do not point to Oslo or another town', () => {
+  const { shapes } = read('maps/n.json')
+  const { entries } = read('countries/en/n.json')
+  const oslo = shapes.find((s) => s.name === 'Oslo')
+  assert.deepEqual(
+    oslo.codes,
+    entries.filter((e) => e.name === 'Oslo').map((e) => e.code),
+  )
+  assert.equal(oslo.codes.length, 20)
+  const electric = entries.filter((e) => e.kind === 'special')
+  assert.equal(electric.length, 20)
+  for (const entry of electric) {
+    assert.match(entry.name, /nationwide/)
+    assert.ok(!shapes.some((s) => s.codes.includes(entry.code)))
+  }
 })

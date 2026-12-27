@@ -1375,11 +1375,11 @@
     },
     {
       "code": "WA",
-      "name": "Warszawa-Bialoleka (Gmina Warszawa-Białołęka)"
+      "name": "Warsaw (Warszawa) · Białołęka"
     },
     {
       "code": "WB",
-      "name": "Warszawa-Bemowo"
+      "name": "Warsaw (Warszawa) · Bemowo"
     },
     {
       "code": "WBR",
@@ -1391,15 +1391,15 @@
     },
     {
       "code": "WD",
-      "name": "Warszawa-Bielany"
+      "name": "Warsaw (Warszawa) · Bielany"
     },
     {
       "code": "WE",
-      "name": "Warszawa-Mokotów (Warszawa Mokotów railway station)"
+      "name": "Warsaw (Warszawa) · Mokotów"
     },
     {
       "code": "WF",
-      "name": "Warszawa-Praga Poludnie"
+      "name": "Warsaw (Warszawa) · Praga-Południe"
     },
     {
       "code": "WG",
@@ -1419,19 +1419,19 @@
     },
     {
       "code": "WH",
-      "name": "Warszawa-Praga Pólnoc"
+      "name": "Warsaw (Warszawa) · Praga-Północ"
     },
     {
       "code": "WI",
-      "name": "Warszawa-Sródmiescie (Śródmieście)"
+      "name": "Warsaw (Warszawa) · Śródmieście"
     },
     {
       "code": "WJ",
-      "name": "Warszawa-Targówek (Warszawa Targówek railway station)"
+      "name": "Warsaw (Warszawa) · Targówek"
     },
     {
       "code": "WK",
-      "name": "Warszawa-Ursus (Ursus)"
+      "name": "Warsaw (Warszawa) · Ursus"
     },
     {
       "code": "WKZ",
@@ -1463,7 +1463,7 @@
     },
     {
       "code": "WN",
-      "name": "Warszawa-Ursynów (Anschlussstelle Warszawa Ursynów)"
+      "name": "Warsaw (Warszawa) · Ursynów"
     },
     {
       "code": "WND",
@@ -1551,11 +1551,11 @@
     },
     {
       "code": "WT",
-      "name": "Warszawa-Wawer (Warszawa Wawer railway station)"
+      "name": "Warsaw (Warszawa) · Wawer"
     },
     {
       "code": "WU",
-      "name": "Warszawa-Ochota (Warszawa Ochota)"
+      "name": "Warsaw (Warszawa) · Ochota"
     },
     {
       "code": "WWE",
@@ -1566,16 +1566,20 @@
       "name": "Wolomin (Wołomin)"
     },
     {
+      "code": "WW",
+      "name": "Warsaw (Warszawa)"
+    },
+    {
       "code": "WWY",
       "name": "Wyszków"
     },
     {
       "code": "WX",
-      "name": "Warszawa-Zoliborz"
+      "name": "Warsaw (Warszawa) · Żoliborz"
     },
     {
       "code": "WY",
-      "name": "Warszawa-Wola (Wola)"
+      "name": "Warsaw (Warszawa) · Wola"
     },
     {
       "code": "WZ",
