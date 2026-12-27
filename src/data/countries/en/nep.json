@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is shown in the province/office code area (prefix part before or above the main serial number, depending on plate type), separate from the serial digits.",
+  "format": "The province and office appear together, before or above the serial number. This directory includes the four office numbers in the Sudurpashchim provincial rules.",
   "entries": [
     {
       "code": "KOSHI",
@@ -28,6 +28,34 @@
     {
       "code": "SUDURPASHCHIM",
       "name": "Sudurpashchim Province (सुदूरपश्चिम प्रदेश)"
+    },
+    {
+      "code": "SUDURPASHCHIM 01",
+      "name": "Kailali transport office",
+      "alias": "Sudurpashchim Province"
+    },
+    {
+      "code": "SUDURPASHCHIM 02",
+      "name": "Kanchanpur transport office",
+      "alias": "Sudurpashchim Province"
+    },
+    {
+      "code": "SUDURPASHCHIM 03",
+      "name": "Doti transport office",
+      "alias": "Sudurpashchim Province"
+    },
+    {
+      "code": "SUDURPASHCHIM 04",
+      "name": "Dadeldhura transport office",
+      "alias": "Sudurpashchim Province"
     }
-  ]
+  ],
+  "groups": {
+    "SUDURPASHCHIM": [
+      "SUDURPASHCHIM 01",
+      "SUDURPASHCHIM 02",
+      "SUDURPASHCHIM 03",
+      "SUDURPASHCHIM 04"
+    ]
+  }
 }

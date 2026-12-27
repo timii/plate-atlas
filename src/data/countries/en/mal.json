@@ -165,5 +165,37 @@
       "code": "W",
       "name": "Kuala Lumpur (Wilayah Persekutuan Kuala Lumpur)"
     }
-  ]
+  ],
+  "groups": {
+    "S": [
+      "SA",
+      "SY",
+      "SJ",
+      "SB",
+      "SD",
+      "SP",
+      "SK",
+      "SS",
+      "SM",
+      "ST",
+      "SW",
+      "SU"
+    ],
+    "K": [
+      "KV"
+    ],
+    "Q": [
+      "QA",
+      "QK",
+      "QB",
+      "QC",
+      "QL",
+      "QM",
+      "QP",
+      "QR",
+      "QS",
+      "QT",
+      "QD"
+    ]
+  }
 }

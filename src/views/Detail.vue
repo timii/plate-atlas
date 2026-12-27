@@ -172,14 +172,20 @@ async function loadDetailsFor(code: string) {
     // reuse the preloaded request when navigation started from the overview
     const countryDetails = await loadCountryDetails(code)
 
-    if (isOfTypeExampleImages(countryDetails)) {
-      detailsStore.exampleImages = countryDetails
-      countryHasCodes.value = false
-      detailStatus.value = 'ready'
+    if (countryCode.value !== code) return
+    const examples = isOfTypeExampleImages(countryDetails)
+      ? countryDetails
+      : countryDetails.examples
+    if (examples?.length) {
+      detailsStore.exampleImages = examples
       // cache country images from page code so first mobile loads do not depend on service worker control
-      cacheCountryDetailImages(countryDetails).catch((error) => {
+      cacheCountryDetailImages(examples).catch((error) => {
         console.error('failed to cache detail images', error)
       })
+    }
+
+    if (isOfTypeExampleImages(countryDetails)) {
+      detailStatus.value = 'ready'
       return
     }
 
@@ -328,11 +334,12 @@ watch(
           :format-description="formatDescription"
         />
         <DetailExampleImagesContent
-          v-else-if="detailStatus === 'ready'"
+          v-if="detailStatus === 'ready' && detailsStore.exampleImages.length"
           :country-name="countryName"
+          :has-codes="countryHasCodes"
         />
         <EmptyState
-          v-else
+          v-if="detailStatus !== 'ready'"
           :title="detailEmptyStateTitle"
           :message="detailEmptyStateMessage"
           aria-live="polite"

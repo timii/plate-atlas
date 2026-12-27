@@ -19,6 +19,7 @@ type PreviewImage = {
 
 const props = defineProps<{
   countryName: string
+  hasCodes: boolean
 }>()
 const previewTitleId = 'detail-example-preview-title'
 
@@ -293,11 +294,8 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="detail-examples">
-    <InfoCard title="Plate format">
-      <p>
-        License plates in {{ countryNameInSentence }} do not include region-specific codes; the
-        examples below show common plate formats.
-      </p>
+    <InfoCard v-if="!hasCodes" title="Plate format">
+      <p>These examples show common plate formats in {{ countryNameInSentence }}.</p>
     </InfoCard>
 
     <template v-if="exampleImages && exampleImages.length > 0">

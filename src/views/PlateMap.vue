@@ -175,12 +175,15 @@ const areaData = computed(() =>
   details.value && isOfTypeCodes(details.value) ? details.value : undefined,
 )
 const examples = computed(() =>
-  details.value && isOfTypeExampleImages(details.value) ? details.value : [],
+  details.value && isOfTypeExampleImages(details.value)
+    ? details.value
+    : (areaData.value?.examples ?? []),
 )
 const areas = computed(() => new Map(areaData.value?.entries.map((area) => [area.code, area])))
 const groups = computed(() =>
-  regionsFor(key.value, baseLayer.value, areas.value, localLayers.value),
+  regionsFor(areaData.value?.groups, baseLayer.value, areas.value, localLayers.value),
 )
+const localCounts = computed(() => new Map(groups.value.map((g) => [g.parent, g.codes.size])))
 const region = computed(() => {
   const area = route.query.area
   if (typeof area === 'string')
@@ -237,14 +240,15 @@ const unmatched = computed(
 )
 const selection = computed(() => {
   const prefix = selected.value?.prefix
-  if (prefix) return areaData.value?.entries.filter((area) => area.code.startsWith(prefix)) ?? []
+  if (prefix)
+    return areaData.value?.groups?.[prefix]?.flatMap((code) => areas.value.get(code) ?? []) ?? []
   const codes = selectedCode.value ? [selectedCode.value] : (selected.value?.codes ?? [])
   return codes.flatMap((code) => areas.value.get(code) ?? [])
 })
 const shared = computed(() => (mapped.value.get(selectedCode.value)?.length ?? 0) > 1)
 const activeName = computed(
   () =>
-    (shared.value && selection.value[0]?.name) ||
+    ((shared.value || (selectedCode.value && !selected.value?.path)) && selection.value[0]?.name) ||
     (!selectedCode.value && selected.value?.city) ||
     selected.value?.name ||
     selection.value[0]?.name ||
@@ -604,8 +608,9 @@ function clearArea() {
                 {{ key === 'ci' ? 'Historical towns' : 'Town markers' }} only</span
               >
               <span v-else-if="hasMarkers">Region borders and city markers</span>
-              <span v-else-if="key === 'cn'"
-                >Province prefixes · Issuing areas listed separately</span
+              <span v-else-if="!region && groups.length"
+                >{{ groups.length }} {{ groups.length === 1 ? 'region' : 'regions' }} with local
+                codes</span
               >
               <span v-else
                 ><i :style="{ background: 'var(--tone)' }"></i>{{ mapped.size }} of
@@ -673,6 +678,7 @@ function clearArea() {
           :layer="regional ?? worldMap"
           :world="!regional"
           :items="items"
+          :local-counts="localCounts"
           :selected="
             regional ? (parentSelection ? undefined : selected) : details ? countryShape : undefined
           "
@@ -693,10 +699,11 @@ function clearArea() {
             >Region outline only · {{ scopeSize }} local {{ scopeSize === 1 ? 'code' : 'codes' }} in
             list</span
           >
-          <span v-else-if="key === 'cn'">Select a province to see local codes</span>
+          <span v-else-if="key === 'cn' && !region">Select a province to see local codes</span>
           <span v-else-if="key === 'pl' && !region"
             >Select a voivodeship to see cities and counties</span
           >
+          <span v-else-if="!region && groups.length">Select a region to explore local codes</span>
           <span v-else
             >{{ mapped.size }} of {{ scopeSize }} codes
             {{ hasMarkers ? 'located' : 'mapped' }}</span
@@ -807,7 +814,7 @@ function clearArea() {
                 Jurisdictions from MLIT · 2021 municipal boundaries via SmartNews.
               </p>
               <p v-if="key === 'hr'">
-                2017 registration schedule · Partial coverage of municipalities and islands.
+                2017 registration schedule · Gunja and Vrbanja remain unassigned.
               </p>
             </details>
           </div>
@@ -827,10 +834,11 @@ function clearArea() {
                 v-for="code in region.parent.codes"
                 :key="code"
                 :data-area="code"
+                :class="{ 'long-parent': code.length > 4 }"
                 :aria-label="'Show regional code ' + code"
                 @click="chooseCode(code, $event)"
               >
-                <CodeChip :text="code" accented />
+                <CodeChip :text="code" accented :multiline="code.length > 4" />
               </button>
               <CodeChip v-if="region.parent.prefix" :text="region.id" accented />
               <span>{{ scopeSize }} local {{ scopeSize === 1 ? 'code' : 'codes' }}</span>
@@ -888,7 +896,7 @@ function clearArea() {
               </template>
             </div>
           </template>
-          <div v-else class="results examples">
+          <div v-if="examples.length && !query" class="examples" :class="{ results: !areaData }">
             <section v-for="group in examples" :key="group.category">
               <h2>{{ group.category }}</h2>
               <figure v-for="plate in group.images" :key="plate.url">
@@ -1047,6 +1055,10 @@ small {
   color: var(--muted);
   font-size: var(--atlas-text-xs);
 }
+.areas:has(+ .examples) {
+  flex: none;
+  overflow: visible;
+}
 .examples {
   margin: 0;
 }
@@ -1064,7 +1076,7 @@ figure img {
 .map-page {
   width: 100%;
   margin: auto;
-  height: calc(100dvh - var(--atlas-header-height) - 1rem);
+  height: 100%;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
 }
@@ -1222,10 +1234,6 @@ figure img {
   .map-page {
     width: auto;
     margin-inline: calc(-1 * var(--atlas-page-gutter));
-    height: calc(100dvh - var(--atlas-header-height) - 1px);
-  }
-  :global(.app-main:has(.map-page)) {
-    min-height: 0;
   }
   .map-page.expanded {
     margin: 0;
@@ -1351,11 +1359,6 @@ figure img {
 @media (max-width: 375px) {
   .trail h1 {
     font-size: 1rem;
-  }
-}
-@media (max-width: 760px) {
-  .map-page:not(.expanded) {
-    height: calc(100dvh - var(--atlas-header-height-mobile) - var(--atlas-mobile-nav-height));
   }
 }
 @media (max-width: 559px), (max-width: 850px) and (min-height: 501px) {
@@ -1487,12 +1490,17 @@ figure img {
 }
 .region-summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   font-size: var(--atlas-text-sm);
   color: var(--muted);
 }
+.region-summary .long-parent {
+  --code-chip-width: 7rem;
+}
 .region-summary button {
+  max-width: 100%;
   min-height: var(--atlas-touch-target);
   cursor: pointer;
   border-radius: var(--atlas-radius-control);

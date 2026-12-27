@@ -11,26 +11,20 @@ export interface Region {
 }
 
 export function regionsFor(
-  key: string,
+  groups: Record<string, string[]> | undefined,
   country: MapLayer | undefined,
   areas: Map<string, ICountryDetailCode>,
   layers: LocalLayers,
 ) {
   const result: Region[] = []
-  if (!country || !['pl', 'cn', 'mal', 'za'].includes(key)) return result
+  if (!country || !groups) return result
   for (const parent of country.shapes) {
-    const id = parent.prefix ?? parent.codes[0]
-    if (!id) continue
+    // An outline ID can group nearby offices without assigning a code to the entire polygon.
+    const id = parent.prefix ?? parent.codes[0] ?? parent.id
+    if (!id || !parent.path || !Object.hasOwn(groups, id)) continue
     const name = parent.name ?? areas.get(id)?.name.split(' (')[0]
     if (!name) continue
-    // Only these registration series have a documented parent in the atlas.
-    const codes = new Set<string>()
-    for (const [code, entry] of areas) {
-      if (parent.codes.includes(code)) continue
-      if (key === 'za' ? id === 'WP' && entry.name.includes('(Western Cape') : code.startsWith(id))
-        codes.add(code)
-    }
-    if (codes.size) result.push({ id, name, parent, codes, layer: layers[id] })
+    result.push({ id, name, parent, codes: new Set(groups[id]), layer: layers[id] })
   }
   return result
 }

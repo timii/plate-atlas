@@ -51,11 +51,7 @@ function urlsFromExampleImages(exampleImages: ICountryDetailExampleImages[]): st
 export async function collectCountryDetailImageUrls(country: ICountry): Promise<string[]> {
   const details = await loadCountryDetails(country.code)
 
-  if (!isOfTypeExampleImages(details)) {
-    return []
-  }
-
-  return urlsFromExampleImages(details)
+  return urlsFromExampleImages(isOfTypeExampleImages(details) ? details : (details.examples ?? []))
 }
 
 export async function cacheCountryDetailImages(

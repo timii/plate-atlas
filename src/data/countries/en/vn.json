@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading two-digit province or municipality prefix at the beginning of the plate.",
+  "format": "The first two digits identify the province or municipality. The map shows the jurisdictions introduced in July 2025. Older plates keep their original numbers. Code 80 is national.",
   "entries": [
     {
       "code": "11",
@@ -23,11 +23,13 @@
     },
     {
       "code": "17",
-      "name": "Thai Binh (Thái Bình)"
+      "name": "Hung Yen (Hưng Yên)",
+      "alias": "Before July 2025: Thai Binh (Thái Bình)"
     },
     {
       "code": "18",
-      "name": "Nam Dinh (Nam Định)"
+      "name": "Ninh Binh (Ninh Bình)",
+      "alias": "Before July 2025: Nam Dinh (Nam Định)"
     },
     {
       "code": "19",
@@ -39,7 +41,8 @@
     },
     {
       "code": "21",
-      "name": "Yen Bai (Yên Bái)"
+      "name": "Lao Cai (Lào Cai)",
+      "alias": "Before July 2025: Yen Bai (Yên Bái)"
     },
     {
       "code": "22",
@@ -47,7 +50,8 @@
     },
     {
       "code": "23",
-      "name": "Ha Giang (Hà Giang)"
+      "name": "Tuyen Quang (Tuyên Quang)",
+      "alias": "Before July 2025: Ha Giang (Hà Giang)"
     },
     {
       "code": "24",
@@ -67,7 +71,8 @@
     },
     {
       "code": "28",
-      "name": "Hoa Binh (Hòa Bình)"
+      "name": "Phu Tho (Phú Thọ)",
+      "alias": "Before July 2025: Hoa Binh (Hòa Bình)"
     },
     {
       "code": "29",
@@ -91,7 +96,8 @@
     },
     {
       "code": "34",
-      "name": "Hai Duong (Hải Dương)"
+      "name": "Hai Phong (Hải Phòng)",
+      "alias": "Before July 2025: Hai Duong (Hải Dương)"
     },
     {
       "code": "35",
@@ -131,7 +137,8 @@
     },
     {
       "code": "48",
-      "name": "Dak Nong (Đắk Nông)"
+      "name": "Lam Dong (Lâm Đồng)",
+      "alias": "Before July 2025: Dak Nong (Đắk Nông)"
     },
     {
       "code": "49",
@@ -183,15 +190,18 @@
     },
     {
       "code": "61",
-      "name": "Binh Duong (Bình Dương)"
+      "name": "Ho Chi Minh City (Thành phố Hồ Chí Minh)",
+      "alias": "Before July 2025: Binh Duong (Bình Dương)"
     },
     {
       "code": "62",
-      "name": "Long An (Long An)"
+      "name": "Tay Ninh (Tây Ninh)",
+      "alias": "Before July 2025: Long An (Long An)"
     },
     {
       "code": "63",
-      "name": "Tien Giang (Tiền Giang)"
+      "name": "Dong Thap (Đồng Tháp)",
+      "alias": "Before July 2025: Tien Giang (Tiền Giang)"
     },
     {
       "code": "64",
@@ -211,7 +221,8 @@
     },
     {
       "code": "68",
-      "name": "Kien Giang (Kiên Giang)"
+      "name": "An Giang (An Giang)",
+      "alias": "Before July 2025: Kien Giang (Kiên Giang)"
     },
     {
       "code": "69",
@@ -223,15 +234,18 @@
     },
     {
       "code": "71",
-      "name": "Ben Tre (Bến Tre)"
+      "name": "Vinh Long (Vĩnh Long)",
+      "alias": "Before July 2025: Ben Tre (Bến Tre)"
     },
     {
       "code": "72",
-      "name": "Ba Ria-Vung Tau (Bà Rịa-Vũng Tàu)"
+      "name": "Ho Chi Minh City (Thành phố Hồ Chí Minh)",
+      "alias": "Before July 2025: Ba Ria-Vung Tau (Bà Rịa-Vũng Tàu)"
     },
     {
       "code": "73",
-      "name": "Quang Binh (Quảng Bình)"
+      "name": "Quang Tri (Quảng Trị)",
+      "alias": "Before July 2025: Quang Binh (Quảng Bình)"
     },
     {
       "code": "74",
@@ -247,11 +261,13 @@
     },
     {
       "code": "77",
-      "name": "Binh Dinh (Bình Định)"
+      "name": "Gia Lai (Gia Lai)",
+      "alias": "Before July 2025: Binh Dinh (Bình Định)"
     },
     {
       "code": "78",
-      "name": "Phu Yen (Phú Yên)"
+      "name": "Dak Lak (Đắk Lắk)",
+      "alias": "Before July 2025: Phu Yen (Phú Yên)"
     },
     {
       "code": "79",
@@ -259,7 +275,8 @@
     },
     {
       "code": "80",
-      "name": "National Authorities (Trung ương)"
+      "name": "National Authorities (Trung ương)",
+      "kind": "special"
     },
     {
       "code": "81",
@@ -267,27 +284,33 @@
     },
     {
       "code": "82",
-      "name": "Kon Tum (Kon Tum)"
+      "name": "Quang Ngai (Quảng Ngãi)",
+      "alias": "Before July 2025: Kon Tum (Kon Tum)"
     },
     {
       "code": "83",
-      "name": "Soc Trang (Sóc Trăng)"
+      "name": "Can Tho (Cần Thơ)",
+      "alias": "Before July 2025: Soc Trang (Sóc Trăng)"
     },
     {
       "code": "84",
-      "name": "Tra Vinh (Trà Vinh)"
+      "name": "Vinh Long (Vĩnh Long)",
+      "alias": "Before July 2025: Tra Vinh (Trà Vinh)"
     },
     {
       "code": "85",
-      "name": "Ninh Thuan (Ninh Thuận)"
+      "name": "Khanh Hoa (Khánh Hòa)",
+      "alias": "Before July 2025: Ninh Thuan (Ninh Thuận)"
     },
     {
       "code": "86",
-      "name": "Binh Thuan (Bình Thuận)"
+      "name": "Lam Dong (Lâm Đồng)",
+      "alias": "Before July 2025: Binh Thuan (Bình Thuận)"
     },
     {
       "code": "88",
-      "name": "Vinh Phuc (Vĩnh Phúc)"
+      "name": "Phu Tho (Phú Thọ)",
+      "alias": "Before July 2025: Vinh Phuc (Vĩnh Phúc)"
     },
     {
       "code": "89",
@@ -295,31 +318,38 @@
     },
     {
       "code": "90",
-      "name": "Ha Nam (Hà Nam)"
+      "name": "Ninh Binh (Ninh Bình)",
+      "alias": "Before July 2025: Ha Nam (Hà Nam)"
     },
     {
       "code": "92",
-      "name": "Quang Nam (Quảng Nam)"
+      "name": "Da Nang (Đà Nẵng)",
+      "alias": "Before July 2025: Quang Nam (Quảng Nam)"
     },
     {
       "code": "93",
-      "name": "Binh Phuoc (Bình Phước)"
+      "name": "Dong Nai (Đồng Nai)",
+      "alias": "Before July 2025: Binh Phuoc (Bình Phước)"
     },
     {
       "code": "94",
-      "name": "Bac Lieu (Bạc Liêu)"
+      "name": "Ca Mau (Cà Mau)",
+      "alias": "Before July 2025: Bac Lieu (Bạc Liêu)"
     },
     {
       "code": "95",
-      "name": "Hau Giang (Hậu Giang)"
+      "name": "Can Tho (Cần Thơ)",
+      "alias": "Before July 2025: Hau Giang (Hậu Giang)"
     },
     {
       "code": "97",
-      "name": "Bac Kan (Bắc Kạn)"
+      "name": "Thai Nguyen (Thái Nguyên)",
+      "alias": "Before July 2025: Bac Kan (Bắc Kạn)"
     },
     {
       "code": "98",
-      "name": "Bac Giang (Bắc Giang)"
+      "name": "Bac Ninh (Bắc Ninh)",
+      "alias": "Before July 2025: Bac Giang (Bắc Giang)"
     },
     {
       "code": "99",

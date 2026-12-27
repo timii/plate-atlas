@@ -44,6 +44,7 @@ export interface MapItem {
 const props = defineProps<{
   layer: MapLayer
   items: Map<string, MapItem>
+  localCounts: Map<MapShape, number>
   selected?: MapShape
   selectedCode?: string
   world: boolean
@@ -117,15 +118,18 @@ const features = computed(() =>
     const code = shape.city
       ? shape.codes.length + ' codes'
       : shape.short || shape.primary || item?.label || ''
-    const title = !item
-      ? props.world
-        ? ''
-        : name + (shape.related ? ' · Related codes in list' : ' · No verified code')
-      : name +
-        ' · ' +
-        (isMarker(shape) && !shape.city
-          ? shape.codes.slice(0, 3).join(', ') + (shape.codes.length > 3 ? ' …' : '')
-          : code)
+    const count = props.localCounts.get(shape)
+    const title = count
+      ? name + ' · ' + count + (count === 1 ? ' local code' : ' local codes')
+      : !item
+        ? props.world
+          ? ''
+          : name + (shape.related ? ' · Related codes in list' : ' · No verified code')
+        : name +
+          ' · ' +
+          (isMarker(shape) && !shape.city
+            ? shape.codes.slice(0, 3).join(', ') + (shape.codes.length > 3 ? ' …' : '')
+            : code)
     const place =
       name.replace(/^(Kreisfreie Stadt|Landkreis|Stadtkreis|Kreis) /, '').split(' (')[0] ?? name
     // Bilingual numeric plates repeat the same digits. Keep both scripts in the details.
@@ -313,11 +317,13 @@ function focusArea() {
           (Math.min(width.value, height.value) * 0.095) / Math.max(1, shape.r * fit.value),
         ),
       )
-  // A code can apply to both an independent city and its surrounding district.
+  // Shared series can select several offices or several district polygons.
   if (props.selectedCode) {
-    const paths = canvas.value.querySelectorAll<SVGPathElement>('.active path')
-    if (paths.length > 1) {
-      const boxes = Array.from(paths, (path) => path.getBBox())
+    const active = canvas.value.querySelectorAll<SVGGraphicsElement>(
+      '.active path, .active .marker',
+    )
+    if (active.length > 1) {
+      const boxes = Array.from(active, (target) => target.getBBox())
       const left = Math.min(...boxes.map((b) => b.x))
       const right = Math.max(...boxes.map((b) => b.x + b.width))
       const top = Math.min(...boxes.map((b) => b.y))
@@ -536,6 +542,9 @@ function isSelected(shape: MapShape) {
             :class="{ active: isSelected(shape), available: item, unmatched: !item && !world }"
             :style="{ '--fill': item?.tone }"
             :data-code="item && (shape.prefix ?? shape.codes[0])"
+            :data-region="
+              localCounts.has(shape) ? (shape.prefix ?? shape.codes[0] ?? shape.id) : undefined
+            "
             @mousemove="showHint($event, title)"
             @mouseenter="pointed = shape"
             @mouseleave="clearHint"

@@ -41,6 +41,8 @@ export interface ICountryDetailCode {
 export interface ICountryDetailCodesWithFormat {
   format: string // description of where the regional identifier appears on the plate
   entries: ICountryDetailCode[] // list of area/region codes for the country
+  groups?: Record<string, string[]> // parent code, prefix or outline ID to local identifiers
+  examples?: ICountryDetailExampleImages[]
 }
 
 export type ICountryDetails = ICountryDetailCodesWithFormat | ICountryDetailExampleImages[]

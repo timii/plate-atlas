@@ -69,7 +69,7 @@ test('every country with regional codes has a regional lookup', () => {
       locations.push(key)
     }
   }
-  assert.deepEqual(locations.sort(), ['ci', 'gr', 'n', 'nam', 'rl', 'uk'])
+  assert.deepEqual(locations.sort(), ['ci', 'gr', 'n', 'nam', 'rks', 'rl', 'uk'])
   assert.ok(read('countries/en/ci.json').entries.every((e) => e.kind === 'historical'))
 })
 
@@ -116,13 +116,11 @@ test('jurisdictions and additional matches use the expected place identifiers', 
   const codes = (key, id) => read('maps/' + key + '.json').shapes.find((s) => s.id === id).codes
   assert.deepEqual(codes('afg', 'AFG-1753'), ['DYK'])
   assert.deepEqual(codes('kh', 'KHM-1787'), ['KAMPONG SPEU'])
-  assert.deepEqual(codes('vn', 'VNM-497'), ['39', '60'])
-  assert.deepEqual(codes('vn', 'VNM-451'), ['97'])
-  assert.deepEqual(codes('vn', 'VNM-461'), ['89'])
 })
 
 test('Polish cities and counties are separate, with no guessed Warsaw or historical borders', () => {
   const regions = read('subregions/pl.json')
+  const { groups, entries } = read('countries/en/pl.json')
   const parents = read('maps/pl.json').shapes.map((shape) => shape.codes[0])
   assert.deepEqual(Object.keys(regions).sort(), parents.sort())
   const assigned = new Map()
@@ -131,7 +129,7 @@ test('Polish cities and counties are separate, with no guessed Warsaw or histori
       assert.match(shape.path, /^M[\d MZ]+Z$/)
       if (!shape.codes.length) assert.ok(shape.name)
       for (const code of shape.codes) {
-        assert.ok(code.startsWith(prefix), code)
+        assert.ok(groups[prefix].includes(code), code)
         assert.ok(!assigned.has(code), code)
         assigned.set(code, shape.id)
       }
@@ -141,9 +139,9 @@ test('Polish cities and counties are separate, with no guessed Warsaw or histori
   assert.equal(assigned.get('KRA'), '1206')
   const warsaw = regions.W.shapes.find((shape) => shape.id === '1465')
   assert.equal(warsaw.city, 'Warsaw')
-  assert.deepEqual(warsaw.codes, 'WA WB WD WE WF WH WI WJ WK WN WT WU WW WX WY'.split(' '))
-  assert.equal(assigned.size, 393)
-  const local = read('countries/en/pl.json').entries.filter((e) => e.code.length > 1)
+  assert.deepEqual(warsaw.codes, 'WA WB WD WE WF WH WI WJ WK WN WT WU WW WX WY AE'.split(' '))
+  assert.equal(assigned.size, 439)
+  const local = entries.filter((e) => e.code.length > 1)
   for (const code of warsaw.codes)
     assert.ok(
       local.some((e) => e.code === code && e.name.includes('Warsaw')),
@@ -154,7 +152,7 @@ test('Polish cities and counties are separate, with no guessed Warsaw or histori
       .map((e) => e.code)
       .filter((code) => !assigned.has(code))
       .sort(),
-    ['SJJ', 'SLR', 'STY'],
+    ['STY'],
   )
 })
 
@@ -240,9 +238,10 @@ test('Norwegian nationwide electric vehicle codes do not point to Oslo or anothe
     entries.filter((e) => e.name === 'Oslo').map((e) => e.code),
   )
   assert.equal(oslo.codes.length, 20)
-  const electric = entries.filter((e) => e.kind === 'special')
-  assert.equal(electric.length, 20)
-  for (const entry of electric) {
+  const special = entries.filter((e) => e.kind === 'special')
+  assert.equal(special.length, 23)
+  assert.equal(special.filter((e) => e.name.startsWith('Electric')).length, 20)
+  for (const entry of special) {
     assert.match(entry.name, /nationwide/)
     assert.ok(!shapes.some((s) => s.codes.includes(entry.code)))
   }

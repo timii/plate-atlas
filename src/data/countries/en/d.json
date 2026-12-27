@@ -183,6 +183,11 @@
       "name": "Mittelsachsen District"
     },
     {
+      "code": "BEL",
+      "name": "Potsdam-Mittelmark District",
+      "alias": "Bad Belzig"
+    },
+    {
       "code": "BER",
       "name": "Barnim District"
     },
@@ -286,6 +291,11 @@
       "code": "BP",
       "name": "German Federal Police",
       "kind": "special"
+    },
+    {
+      "code": "BR",
+      "name": "Karlsruhe District",
+      "alias": "Bruchsal"
     },
     {
       "code": "BRA",
@@ -522,6 +532,16 @@
     {
       "code": "DON",
       "name": "Donau-Ries District"
+    },
+    {
+      "code": "DS",
+      "name": "Schwarzwald-Baar District",
+      "alias": "Donaueschingen"
+    },
+    {
+      "code": "DT",
+      "name": "Lippe District",
+      "alias": "Detmold"
     },
     {
       "code": "DU",
@@ -1216,6 +1236,11 @@
       "name": "Jena City"
     },
     {
+      "code": "JB",
+      "name": "Teltow-Fläming District",
+      "alias": "Jüterbog"
+    },
+    {
       "code": "JE",
       "name": "Wittenberg District"
     },
@@ -1406,6 +1431,11 @@
       "name": "Dahme-Spreewald District"
     },
     {
+      "code": "LE",
+      "name": "Lippe District",
+      "alias": "Lemgo"
+    },
+    {
       "code": "LEO",
       "name": "Böblingen District"
     },
@@ -1444,6 +1474,11 @@
     {
       "code": "LIP",
       "name": "Lippe District"
+    },
+    {
+      "code": "LK",
+      "name": "Minden-Lübbecke District",
+      "alias": "Lübbecke"
     },
     {
       "code": "LL",
@@ -1498,6 +1533,11 @@
     {
       "code": "LU",
       "name": "Ludwigshafen am Rhein City"
+    },
+    {
+      "code": "LUK",
+      "name": "Teltow-Fläming District",
+      "alias": "Luckenwalde"
     },
     {
       "code": "LÜN",
@@ -1687,12 +1727,27 @@
       "name": "Leipzig District"
     },
     {
+      "code": "MU",
+      "name": "Munich District",
+      "alias": "Münchner Umland"
+    },
+    {
       "code": "MÜ",
       "name": "Mühldorf am Inn District"
     },
     {
       "code": "MÜB",
       "name": "Bayreuth District"
+    },
+    {
+      "code": "MUC",
+      "name": "Munich City",
+      "alias": "München"
+    },
+    {
+      "code": "MÜL",
+      "name": "Breisgau-Hochschwarzwald District",
+      "alias": "Müllheim"
     },
     {
       "code": "MÜR",
@@ -1775,6 +1830,11 @@
     {
       "code": "NES",
       "name": "Rhön-Grabfeld District"
+    },
+    {
+      "code": "NEU",
+      "name": "Breisgau-Hochschwarzwald District",
+      "alias": "Titisee-Neustadt"
     },
     {
       "code": "NEW",
@@ -1976,6 +2036,11 @@
     {
       "code": "OVL",
       "name": "Vogtland District"
+    },
+    {
+      "code": "OVP",
+      "name": "Vorpommern-Greifswald District (Excluding Greifswald City)",
+      "alias": "Ostvorpommern"
     },
     {
       "code": "OZ",
@@ -2408,6 +2473,11 @@
       "name": "Schwerin City"
     },
     {
+      "code": "SNH",
+      "name": "Rhein-Neckar District",
+      "alias": "Sinsheim"
+    },
+    {
       "code": "SO",
       "name": "Soest District"
     },
@@ -2598,6 +2668,11 @@
       "code": "UEM",
       "name": "Vorpommern-Greifswald District (Excluding Greifswald City)",
       "alias": "Ueckermünde"
+    },
+    {
+      "code": "UER",
+      "name": "Vorpommern-Greifswald District (Excluding Greifswald City)",
+      "alias": "Uecker-Randow"
     },
     {
       "code": "UFF",
@@ -2928,6 +3003,11 @@
     {
       "code": "ZR",
       "name": "Greiz District"
+    },
+    {
+      "code": "ZS",
+      "name": "Teltow-Fläming District",
+      "alias": "Zossen"
     },
     {
       "code": "ZW",

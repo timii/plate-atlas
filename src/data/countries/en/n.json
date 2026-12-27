@@ -1,5 +1,5 @@
 {
-  "format": "The first two letters usually identify the issuing office. Electric vehicle series are used nationwide.",
+  "format": "The first two letters usually identify a registration office. Some series are shared by multiple offices. Electric, gas, hydrogen and diplomatic series are nationwide.",
   "entries": [
     {
       "code": "AA",
@@ -15,7 +15,7 @@
     },
     {
       "code": "AD",
-      "name": "Sarpsborg"
+      "name": "Hafslund (Sarpsborg, formerly Fredrikstad)"
     },
     {
       "code": "AE",
@@ -31,27 +31,27 @@
     },
     {
       "code": "AR",
-      "name": "Fredrikstad"
+      "name": "Hafslund (Sarpsborg, formerly Fredrikstad)"
     },
     {
       "code": "AS",
-      "name": "Fredrikstad"
+      "name": "Hafslund (Sarpsborg, formerly Fredrikstad)"
     },
     {
       "code": "AT",
-      "name": "Fredrikstad"
+      "name": "Hafslund (Sarpsborg, formerly Fredrikstad)"
     },
     {
       "code": "AU",
-      "name": "Fredrikstad"
+      "name": "Hafslund (Sarpsborg, formerly Fredrikstad)"
     },
     {
       "code": "AV",
-      "name": "Fredrikstad"
+      "name": "Hafslund (Sarpsborg, formerly Fredrikstad)"
     },
     {
       "code": "AW",
-      "name": "Fredrikstad/Sarpsborg"
+      "name": "Hafslund (Sarpsborg, formerly Fredrikstad)"
     },
     {
       "code": "AX",
@@ -71,7 +71,7 @@
     },
     {
       "code": "BB",
-      "name": "Moss"
+      "name": "Ørsta"
     },
     {
       "code": "AJ",
@@ -96,6 +96,51 @@
     {
       "code": "BW",
       "name": "Mysen"
+    },
+    {
+      "code": "CD",
+      "name": "Diplomatic vehicles (nationwide)",
+      "kind": "special"
+    },
+    {
+      "code": "CW",
+      "name": "Lakselv"
+    },
+    {
+      "code": "DW",
+      "name": "Hafslund (Sarpsborg, formerly Fredrikstad)"
+    },
+    {
+      "code": "FA",
+      "name": "Mosjøen"
+    },
+    {
+      "code": "FB",
+      "name": "Lillehammer"
+    },
+    {
+      "code": "FC",
+      "name": "Tromsø"
+    },
+    {
+      "code": "FD",
+      "name": "Bodø"
+    },
+    {
+      "code": "FF",
+      "name": "Hammerfest"
+    },
+    {
+      "code": "FH",
+      "name": "Svalbard"
+    },
+    {
+      "code": "FK",
+      "name": "Storslett"
+    },
+    {
+      "code": "FL",
+      "name": "Hafslund (Sarpsborg, formerly Fredrikstad)"
     },
     {
       "code": "FN",
@@ -231,7 +276,7 @@
     },
     {
       "code": "CU",
-      "name": "Lillestrøm"
+      "name": "Jessheim / Lillestrøm"
     },
     {
       "code": "CV",
@@ -415,6 +460,11 @@
       "kind": "special"
     },
     {
+      "code": "EW",
+      "name": "Drammen trade plates",
+      "kind": "historical"
+    },
+    {
       "code": "EX",
       "name": "Electric vehicles (nationwide)",
       "kind": "special"
@@ -430,8 +480,190 @@
       "kind": "special"
     },
     {
-      "code": "EW",
-      "name": "Drammen"
+      "code": "FP",
+      "name": "Trondheim"
+    },
+    {
+      "code": "FS",
+      "name": "Hamar"
+    },
+    {
+      "code": "FT",
+      "name": "Hamar"
+    },
+    {
+      "code": "FU",
+      "name": "Hamar"
+    },
+    {
+      "code": "FV",
+      "name": "Hamar"
+    },
+    {
+      "code": "FW",
+      "name": "Hamar"
+    },
+    {
+      "code": "FX",
+      "name": "Hamar"
+    },
+    {
+      "code": "FY",
+      "name": "Hamar"
+    },
+    {
+      "code": "FZ",
+      "name": "Elverum / Hamar"
+    },
+    {
+      "code": "GA",
+      "name": "Gas-powered vehicles (nationwide)",
+      "kind": "special"
+    },
+    {
+      "code": "HA",
+      "name": "Elverum"
+    },
+    {
+      "code": "HB",
+      "name": "Elverum"
+    },
+    {
+      "code": "HC",
+      "name": "Elverum"
+    },
+    {
+      "code": "HD",
+      "name": "Elverum"
+    },
+    {
+      "code": "HE",
+      "name": "Elverum"
+    },
+    {
+      "code": "HF",
+      "name": "Tynset"
+    },
+    {
+      "code": "HH",
+      "name": "Tynset"
+    },
+    {
+      "code": "HJ",
+      "name": "Kongsvinger"
+    },
+    {
+      "code": "HK",
+      "name": "Kongsvinger"
+    },
+    {
+      "code": "HL",
+      "name": "Kongsvinger"
+    },
+    {
+      "code": "HN",
+      "name": "Kongsvinger"
+    },
+    {
+      "code": "HP",
+      "name": "Kongsvinger"
+    },
+    {
+      "code": "HR",
+      "name": "Kongsvinger"
+    },
+    {
+      "code": "HS",
+      "name": "Lillehammer"
+    },
+    {
+      "code": "HT",
+      "name": "Lillehammer"
+    },
+    {
+      "code": "HU",
+      "name": "Lillehammer"
+    },
+    {
+      "code": "HV",
+      "name": "Lillehammer"
+    },
+    {
+      "code": "HW",
+      "name": "Bergen"
+    },
+    {
+      "code": "HX",
+      "name": "Lillehammer"
+    },
+    {
+      "code": "HY",
+      "name": "Hydrogen vehicles (nationwide)",
+      "kind": "special"
+    },
+    {
+      "code": "HZ",
+      "name": "Otta"
+    },
+    {
+      "code": "JA",
+      "name": "Otta"
+    },
+    {
+      "code": "JB",
+      "name": "Otta"
+    },
+    {
+      "code": "JC",
+      "name": "Gjøvik"
+    },
+    {
+      "code": "JD",
+      "name": "Gjøvik"
+    },
+    {
+      "code": "JE",
+      "name": "Gjøvik"
+    },
+    {
+      "code": "JF",
+      "name": "Gjøvik"
+    },
+    {
+      "code": "JH",
+      "name": "Gjøvik"
+    },
+    {
+      "code": "JJ",
+      "name": "Gjøvik"
+    },
+    {
+      "code": "JK",
+      "name": "Gjøvik"
+    },
+    {
+      "code": "JL",
+      "name": "Gjøvik"
+    },
+    {
+      "code": "JN",
+      "name": "Gjøvik"
+    },
+    {
+      "code": "JP",
+      "name": "Gjøvik"
+    },
+    {
+      "code": "JR",
+      "name": "Fagernes"
+    },
+    {
+      "code": "JS",
+      "name": "Fagernes"
+    },
+    {
+      "code": "JT",
+      "name": "Fagernes"
     },
     {
       "code": "KE",
@@ -510,6 +742,26 @@
       "name": "Hønefoss"
     },
     {
+      "code": "KT",
+      "name": "Kongsberg"
+    },
+    {
+      "code": "KU",
+      "name": "Kongsberg"
+    },
+    {
+      "code": "KV",
+      "name": "Kongsberg"
+    },
+    {
+      "code": "KX",
+      "name": "Kongsberg"
+    },
+    {
+      "code": "KY",
+      "name": "Kongsberg"
+    },
+    {
       "code": "KZ",
       "name": "Horten"
     },
@@ -527,15 +779,15 @@
     },
     {
       "code": "LD",
-      "name": "Horten"
+      "name": "Horten / Tønsberg"
     },
     {
       "code": "LE",
-      "name": "Horten"
+      "name": "Vadsø"
     },
     {
       "code": "LF",
-      "name": "Horten"
+      "name": "Setesdal (Evje)"
     },
     {
       "code": "LH",
@@ -591,7 +843,7 @@
     },
     {
       "code": "NA",
-      "name": "Larvik"
+      "name": "Larvik / Sandefjord"
     },
     {
       "code": "NB",
@@ -658,6 +910,10 @@
       "name": "Notodden"
     },
     {
+      "code": "NW",
+      "name": "Trondheim"
+    },
+    {
       "code": "NX",
       "name": "Notodden"
     },
@@ -707,7 +963,11 @@
     },
     {
       "code": "PL",
-      "name": "Setesdal"
+      "name": "Setesdal (Evje)"
+    },
+    {
+      "code": "PW",
+      "name": "Kristiansand"
     },
     {
       "code": "RA",
@@ -902,6 +1162,10 @@
       "name": "Bergen"
     },
     {
+      "code": "SW",
+      "name": "Storslett"
+    },
+    {
       "code": "SX",
       "name": "Bergen"
     },
@@ -935,35 +1199,35 @@
     },
     {
       "code": "TF",
-      "name": "Bergen"
+      "name": "Voss"
     },
     {
       "code": "TH",
-      "name": "Bergen"
+      "name": "Voss"
     },
     {
       "code": "TJ",
-      "name": "Bergen"
+      "name": "Voss"
     },
     {
       "code": "TK",
-      "name": "Bergen"
+      "name": "Voss"
     },
     {
       "code": "TL",
-      "name": "Bergen"
+      "name": "Stord (Leirvik)"
     },
     {
       "code": "TN",
-      "name": "Bergen"
+      "name": "Stord (Leirvik)"
     },
     {
       "code": "TP",
-      "name": "Bergen"
+      "name": "Stord (Leirvik)"
     },
     {
       "code": "TR",
-      "name": "Bergen"
+      "name": "Stord (Leirvik)"
     },
     {
       "code": "TS",
@@ -980,6 +1244,10 @@
     {
       "code": "TV",
       "name": "Førde"
+    },
+    {
+      "code": "TW",
+      "name": "Harstad"
     },
     {
       "code": "TX",
@@ -1003,11 +1271,11 @@
     },
     {
       "code": "UC",
-      "name": "Sogndalsfjøra"
+      "name": "Sogndal (Sogndalsfjøra)"
     },
     {
       "code": "UD",
-      "name": "Sogndalsfjøra"
+      "name": "Sogndal (Sogndalsfjøra)"
     },
     {
       "code": "UE",
@@ -1060,6 +1328,10 @@
     {
       "code": "UV",
       "name": "Molde"
+    },
+    {
+      "code": "UW",
+      "name": "Alta"
     },
     {
       "code": "UX",
@@ -1127,7 +1399,11 @@
     },
     {
       "code": "VS",
-      "name": "Trondheim"
+      "name": "Støren / Trondheim"
+    },
+    {
+      "code": "VT",
+      "name": "Støren"
     },
     {
       "code": "VU",
@@ -1136,6 +1412,10 @@
     {
       "code": "VV",
       "name": "Trondheim"
+    },
+    {
+      "code": "VW",
+      "name": "Levanger"
     },
     {
       "code": "XA",
@@ -1170,20 +1450,28 @@
       "name": "Steinkjer"
     },
     {
+      "code": "XK",
+      "name": "Levanger"
+    },
+    {
+      "code": "XL",
+      "name": "Levanger"
+    },
+    {
       "code": "XW",
       "name": "Steinkjer"
     },
     {
       "code": "XN",
-      "name": "Stjørdalshalsen"
+      "name": "Stjørdal (Stjørdalshalsen)"
     },
     {
       "code": "XP",
-      "name": "Stjørdalshalsen"
+      "name": "Stjørdal (Stjørdalshalsen)"
     },
     {
       "code": "YW",
-      "name": "Stjørdalshalsen"
+      "name": "Stjørdal (Stjørdalshalsen)"
     },
     {
       "code": "XR",
@@ -1203,15 +1491,15 @@
     },
     {
       "code": "VX",
-      "name": "Orkanger"
+      "name": "Orkdal (Orkanger)"
     },
     {
       "code": "VY",
-      "name": "Orkanger"
+      "name": "Orkdal (Orkanger)"
     },
     {
       "code": "VZ",
-      "name": "Orkanger"
+      "name": "Orkdal (Orkanger)"
     },
     {
       "code": "XV",
@@ -1319,7 +1607,7 @@
     },
     {
       "code": "ZN",
-      "name": "Tromsø (including Svalbard)"
+      "name": "Svalbard"
     },
     {
       "code": "ZC",

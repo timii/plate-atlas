@@ -87,7 +87,8 @@
     },
     {
       "code": "RI",
-      "name": "Rijeka (Grad Rijeka)"
+      "name": "Rijeka (Grad Rijeka)",
+      "alias": "Cres, Krk, Mali Lošinj, Ilovik, Susak, Unije, Vele Srakane"
     },
     {
       "code": "SB",
@@ -107,7 +108,8 @@
     },
     {
       "code": "ŠI",
-      "name": "Šibenik (Grad Šibenik)"
+      "name": "Šibenik (Grad Šibenik)",
+      "alias": "Murter-Kornati, Kornat, Žut, Sit"
     },
     {
       "code": "VK",

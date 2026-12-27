@@ -129,17 +129,17 @@ function favoriteCode() {
       {{ entries[0]?.kind === 'special' ? 'Special registration' : 'List only' }} · No verified
       issuing boundary.
     </p>
-    <p v-else-if="marker">
-      {{ country === 'ci' ? 'Historical registration town' : 'Registration town' }} · Marker only
-    </p>
     <p v-else-if="shared.length > 1">
-      {{ shared.length }} areas ·
+      {{ shared.length }} {{ marker ? 'town markers' : 'areas' }} ·
       {{
         shared
           .map((s) => s.name)
           .filter(Boolean)
           .join(' · ')
       }}
+    </p>
+    <p v-else-if="marker">
+      {{ country === 'ci' ? 'Historical registration town' : 'Registration town' }} · Marker only
     </p>
     <p v-else-if="shape.primary && active !== shape.primary">
       Alternative code{{ entries[0]?.alias ? ' · ' + entries[0].alias : '' }} · Primary

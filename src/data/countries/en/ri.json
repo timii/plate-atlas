@@ -245,5 +245,54 @@
       "code": "Z",
       "name": "West Java (eastern Preanger region)"
     }
-  ]
+  ],
+  "groups": {
+    "IDN-1235": [
+      "DH",
+      "EB",
+      "ED"
+    ],
+    "IDN-1233": [
+      "AE",
+      "AG",
+      "L",
+      "M",
+      "N",
+      "P",
+      "S",
+      "W"
+    ],
+    "IDN-555": [
+      "DR",
+      "EA"
+    ],
+    "IDN-1236": [
+      "DD",
+      "DP",
+      "DW"
+    ],
+    "IDN-1224": [
+      "AA",
+      "AD",
+      "G",
+      "H",
+      "K",
+      "R"
+    ],
+    "IDN-1223": [
+      "D",
+      "E",
+      "F",
+      "T",
+      "Z"
+    ],
+    "IDN-513": [
+      "DB",
+      "DL"
+    ],
+    "IDN-381": [
+      "BB",
+      "BK"
+    ]
+  }
 }

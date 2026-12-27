@@ -131,7 +131,9 @@ async function regions(key, features, identify, groups, scale, shapeIds = {}) {
     if (!id) continue
     const code = byId.get(id)
     byId.delete(id)
-    const name = code ? names.get(code) : f.properties.shapeName || f.properties.N03_004
+    const name = code
+      ? names.get(code)
+      : f.properties.shapeName || f.properties.N03_004 || f.properties.name?.replaceAll('\0', '')
     polygons.push({
       ...f,
       properties: { id: shapeIds[code] ?? (code || id), name, codes: code ? [code] : [] },
@@ -143,7 +145,7 @@ async function regions(key, features, identify, groups, scale, shapeIds = {}) {
 
 function locations() {
   const world = JSON.parse(source('world.geojson')).features
-  const iso = { uk: 'GBR', n: 'NOR', nam: 'NAM', gr: 'GRC', rl: 'LBN', ci: 'CIV' }
+  const iso = { uk: 'GBR', n: 'NOR', nam: 'NAM', gr: 'GRC', rl: 'LBN', ci: 'CIV', rks: 'KOS' }
   for (const [key, places] of Object.entries(config('places'))) {
     const country = world.find((f) => f.properties.ADM0_A3 === iso[key])
     // Keep the Norwegian mainland in view. Svalbard codes stay in the list.
@@ -201,13 +203,13 @@ async function localTowns() {
   const places = config('child-places')
   const layers = {}
   for await (const f of records('ne.zip', 'ne_10m_admin_1_states_provinces')) {
-    const prefix = { 'MY-12': 'S', 'MY-13': 'Q', 'ZA-WC': 'WP' }[
+    const prefix = { 'MY-12': 'S', 'MY-13': 'Q', 'ZA-WC': 'WP', 'IN-MH': 'MH' }[
       f.properties.iso_3166_2?.replaceAll('\0', '')
     ]
     if (!prefix) continue
     const { layer, point } = project(
       [{ ...f, properties: { id: prefix, codes: [] } }],
-      prefix === 'WP' ? 0.84 : 1,
+      prefix === 'WP' ? 0.84 : prefix === 'MH' ? 0.94 : 1,
     )
     const shapes = Object.entries(places[prefix]).map(([name, [geoname, lon, lat, codes]]) => {
       const [x, y] = point([lon, lat])
@@ -215,9 +217,11 @@ async function localTowns() {
     })
     layers[prefix] = { ...layer, outline: layer.shapes[0].path, shapes }
   }
-  if (!layers.S || !layers.Q || !layers.WP) throw new Error('Missing regional outline')
+  if (!layers.S || !layers.Q || !layers.WP || !layers.MH)
+    throw new Error('Missing regional outline')
   writeRegions('mal', { S: layers.S, Q: layers.Q })
   writeRegions('za', { WP: layers.WP })
+  writeRegions('ind', { MH: layers.MH })
 }
 
 async function capitals() {
@@ -290,18 +294,44 @@ async function capitals() {
 
 if (process.argv[3] === '--capitals') {
   await capitals()
+} else if (process.argv[3] === '--china') {
+  const { china } = await import('./china.js')
+  await china(records, project, writeRegions, config, atlas)
+} else if (process.argv[3] === '--vietnam') {
+  const { vietnam } = await import('./vietnam.js')
+  await vietnam(records, project, output, atlas)
+} else if (process.argv[3] === '--austria') {
+  const { austria } = await import('./austria.js')
+  austria(source, project, output)
+} else if (process.argv[3] === '--balkans') {
+  await croatia()
+  await regions(
+    'srb',
+    JSON.parse(source('SRB.geojson')).features,
+    (p) => p.shapeName,
+    config('srb'),
+    0.72,
+  )
+  await regions(
+    'slo',
+    JSON.parse(source('UPRAVNE_ENOTE.geojson')).features,
+    (p) => p.NAZIV,
+    config('slo'),
+    0.69,
+  )
+  await regions(
+    'nmk',
+    records('ne.zip', 'ne_10m_admin_1_states_provinces'),
+    (p) => (p.adm0_a3 === 'MKD' ? p.adm1_code.replaceAll('\0', '') : null),
+    config('nmk'),
+    0.75,
+  )
 } else if (process.argv[3] === '--subregions') {
   poland()
   await localTowns()
 } else {
   await germany()
-  await regions(
-    'hr',
-    JSON.parse(source('hr.geojson')).features,
-    (p) => p.shapeID,
-    config('hr'),
-    0.71,
-  )
+  await croatia()
   await regions('j', JSON.parse(source('jp.geojson')).features, (p) => p.N03_007, config('j'), 0.8)
   await regions(
     'bht',
@@ -317,4 +347,14 @@ if (process.argv[3] === '--capitals') {
     0.89,
   )
   locations()
+}
+
+function croatia() {
+  return regions(
+    'hr',
+    JSON.parse(source('hr.geojson')).features,
+    (p) => p.shapeID,
+    config('hr'),
+    0.71,
+  )
 }

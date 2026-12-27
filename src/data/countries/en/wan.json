@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the issuing state shown as state text on the plate design; on many plate series the leading letters also identify the local issuing office (Format: ABC-123DE).",
+  "format": "The state or territory is printed on the plate. The initial letters can identify a local office. The directory includes six area council series in the Federal Capital Territory.",
   "entries": [
     {
       "code": "ABIA",
@@ -148,6 +148,40 @@
     {
       "code": "ZAMFARA",
       "name": "Zamfara"
+    },
+    {
+      "code": "ABC",
+      "name": "Abuja Municipal Area Council (Federal Capital Territory)"
+    },
+    {
+      "code": "ABJ",
+      "name": "Abaji Area Council (Federal Capital Territory)"
+    },
+    {
+      "code": "BWR",
+      "name": "Bwari Area Council (Federal Capital Territory)"
+    },
+    {
+      "code": "GWA",
+      "name": "Gwagwalada Area Council (Federal Capital Territory)"
+    },
+    {
+      "code": "KUJ",
+      "name": "Kuje Area Council (Federal Capital Territory)"
+    },
+    {
+      "code": "KWL",
+      "name": "Kwali Area Council (Federal Capital Territory)"
     }
-  ]
+  ],
+  "groups": {
+    "FEDERAL CAPITAL TERRITORY": [
+      "ABC",
+      "ABJ",
+      "BWR",
+      "GWA",
+      "KUJ",
+      "KWL"
+    ]
+  }
 }

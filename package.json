@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node --test",
+    "test:map-browser": "node scripts/maps/browser.js",
     "start": "vite",
     "prebuild": "node scripts/generate-sitemap.js",
     "build": "run-p type-check \"build-only {@}\" --",
