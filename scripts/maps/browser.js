@@ -136,6 +136,15 @@ try {
     )
     assert.match(await page.locator('.selection h2').innerText(), /Ghadames/)
   }
+  // The searchable list still includes geographic references if the map fails to load.
+  const franceMap = /\/src\/data\/maps\/f\.json(?:\?.*)?$/
+  await page.route(franceMap, (route) => route.abort())
+  await page.goto('/map/f')
+  const entries = read('countries/en/f').entries.length
+  await page.getByText('Map unavailable. Search all ' + entries + ' entries below.').waitFor()
+  assert.equal(await page.locator('.areas button').count(), entries)
+  await page.unroute(franceMap)
+
   await page.goto('/map/f?area=989')
   assert.match(await page.locator('.selection').innerText(), /Geographic reference/)
   await page.goto('/map/f')

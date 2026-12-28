@@ -898,9 +898,7 @@ function clearArea() {
           />
           <p v-else-if="!details" role="status">Loading plate information…</p>
           <template v-else-if="areaData">
-            <p v-if="!regional">
-              No matching area borders are available. Search all {{ scopeSize }} codes below.
-            </p>
+            <p v-if="!regional">Map unavailable. Search all {{ areas.size }} entries below.</p>
             <div v-if="region" class="region-summary">
               <button
                 v-for="code in region.parent.codes"
