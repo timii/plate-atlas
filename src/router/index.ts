@@ -1,6 +1,7 @@
 import Detail from '@/views/Detail.vue'
 import Overview from '@/views/Overview.vue'
 import { syncRouteSeo } from '@/utils/seo'
+import { normalizeCountryCode } from '@/utils/favoriteStorage'
 import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
@@ -65,7 +66,12 @@ const libyaDistricts: Record<string, string> = {
 }
 router.beforeEach((to) => {
   const shape = to.query.shape
-  if (to.name !== 'map' || to.params.code !== 'lar' || typeof shape !== 'string' || to.query.area)
+  if (
+    to.name !== 'map' ||
+    normalizeCountryCode(String(to.params.code ?? '')) !== 'lar' ||
+    typeof shape !== 'string' ||
+    to.query.area
+  )
     return
   if (Object.hasOwn(libyaDistricts, shape)) {
     return {

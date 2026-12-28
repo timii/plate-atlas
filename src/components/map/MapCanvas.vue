@@ -94,12 +94,14 @@ const width = ref(0)
 const height = ref(0)
 const hover = ref('')
 const position = ref({ left: '0', top: '0' })
-function showHint(event: MouseEvent, title: string) {
+function showHint(event: PointerEvent, shape: MapShape, title: string) {
   const box = canvas.value?.getBoundingClientRect()
-  if (!box || !title || event.buttons) return
-  hover.value = title
-  const x = event.clientX - box.left
-  const y = event.clientY - box.top
+  if (!box || !title || event.buttons || event.pointerType === 'touch') return
+  const x = pointerPosition(event.clientX) - box.left
+  const y = pointerPosition(event.clientY) - box.top
+  const marker = isMarker(shape) ? nearestTarget(x, y) : undefined
+  pointed.value = marker?.shape ?? shape
+  hover.value = marker?.title ?? title
   position.value = {
     left: Math.min(x + 14, Math.max(4, box.width - 222)) + 'px',
     top: Math.max(4, y > 80 ? y - 68 : y + 14) + 'px',
@@ -394,6 +396,44 @@ watch(() => [props.selected, props.selectedCode], focusArea, { flush: 'post' })
 
 const cursor = shallowRef<MapShape>()
 const targets = computed(() => features.value.filter((f) => f.item || !props.world))
+const markers = computed(() => targets.value.filter(({ shape }) => isMarker(shape)))
+// WebKit reports whole CSS pixels for touch. Use the center of the reported pixel.
+function pointerPosition(value: number) {
+  return Number.isInteger(value) ? value + 0.5 : value
+}
+
+function nearestTarget(x: number, y: number, candidates = markers.value) {
+  let closest = 16
+  let nearest: (typeof markers.value)[number] | undefined
+  for (const candidate of candidates) {
+    const { shape } = candidate
+    if (shape.r * scale.value > 6) continue
+    const [cx, cy] = transform.value.apply([shape.x * fit.value, shape.y * fit.value])
+    const distance = Math.hypot(cx - x, cy - y)
+    if (distance < closest) {
+      nearest = candidate
+      closest = distance
+    }
+  }
+  return nearest
+}
+
+// Click events round coordinates to whole pixels, which can select a neighboring town.
+let releasedMarker: MapShape | undefined
+
+function startPointer() {
+  cursor.value = undefined
+  releasedMarker = undefined
+}
+
+function rememberMarker(event: PointerEvent) {
+  const box = canvas.value?.getBoundingClientRect()
+  if (box)
+    releasedMarker = nearestTarget(
+      pointerPosition(event.clientX) - box.left,
+      pointerPosition(event.clientY) - box.top,
+    )?.shape
+}
 const cursorTitle = computed(() => targets.value.find((f) => f.shape === cursor.value)?.title)
 watch(
   () => props.layer,
@@ -473,17 +513,7 @@ function tap(event: MouseEvent, shape?: MapShape) {
   }
   // Extend small targets into empty water without covering another country's land.
   if (!shape && (props.world || props.layer.outline)) {
-    let closest = 16
-    for (const entry of targets.value) {
-      const s = entry.shape
-      if (s.r * scale.value > 6) continue
-      const [cx, cy] = transform.value.apply([s.x * fit.value, s.y * fit.value])
-      const distance = Math.hypot(cx - x, cy - y)
-      if (distance < closest) {
-        shape = s
-        closest = distance
-      }
-    }
+    shape = nearestTarget(x, y, targets.value)?.shape
   }
   const picked = shape
   if (picked) pendingTap = window.setTimeout(() => choose(picked), 300)
@@ -514,7 +544,7 @@ function isSelected(shape: MapShape) {
       aria-describedby="map-guide"
       @focus="startExploring"
       @blur="cursor = undefined"
-      @pointerdown="cursor = undefined"
+      @pointerdown="startPointer"
       @keydown="navigate"
       @click="tap($event)"
       :aria-label="world ? 'World map of registration codes' : 'Regional registration codes'"
@@ -549,10 +579,12 @@ function isSelected(shape: MapShape) {
             :data-region="
               localCounts.has(shape) ? (shape.prefix ?? shape.codes[0] ?? shape.id) : undefined
             "
-            @mousemove="showHint($event, title)"
-            @mouseenter="pointed = shape"
+            @pointermove="showHint($event, shape, title)"
+            @pointerup="isMarker(shape) && rememberMarker($event)"
             @mouseleave="clearHint"
-            @click.stop="(item || !world) && tap($event, shape)"
+            @click.stop="
+              (item || !world) && tap($event, isMarker(shape) ? (releasedMarker ?? shape) : shape)
+            "
           >
             <circle
               v-if="isMarker(shape) && scale"

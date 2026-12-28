@@ -108,18 +108,34 @@ try {
       }
     }
   }
+  // Use real pointer coordinates so overlapping transparent hit circles participate.
+  await page.setViewportSize({ width: 375, height: 667 })
+  for (const code of ['BVO', 'SE', 'SI']) {
+    await page.goto('/map/bh')
+    const marker = page.locator(`[data-code="${code}"] .marker`)
+    const box = await marker.boundingBox()
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    assert.equal(await page.locator('.selection .plate').innerText(), code)
+  }
+  await page.goto('/map/bh')
+  await page.locator('.labels').getByText('SE', { exact: true }).click()
+  assert.equal(await page.locator('.selection .plate').innerText(), 'SE')
+  await page.setViewportSize({ width: 390, height: 844 })
+
   await page.goto('/map/ind')
   await page.getByRole('textbox', { name: 'Search area codes' }).fill('Surajmal Vihar')
   await page.locator('.areas [data-area="DL-13"]').click()
   assert.match(await page.locator('.selection h2').innerText(), /Rohini-II/)
-  await page.goto('/map/lar?shape=0&continent=Africa')
-  await page.waitForURL(
-    (url) =>
-      url.searchParams.get('area') === '17' &&
-      url.searchParams.get('continent') === 'Africa' &&
-      !url.searchParams.has('shape'),
-  )
-  assert.match(await page.locator('.selection h2').innerText(), /Ghadames/)
+  for (const key of ['lar', 'LAR']) {
+    await page.goto('/map/' + key + '?shape=0&continent=Africa')
+    await page.waitForURL(
+      (url) =>
+        url.searchParams.get('area') === '17' &&
+        url.searchParams.get('continent') === 'Africa' &&
+        !url.searchParams.has('shape'),
+    )
+    assert.match(await page.locator('.selection h2').innerText(), /Ghadames/)
+  }
   await page.goto('/map/f?area=989')
   assert.match(await page.locator('.selection').innerText(), /Geographic reference/)
   await page.goto('/map/f')
