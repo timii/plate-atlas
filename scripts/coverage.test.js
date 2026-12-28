@@ -186,6 +186,9 @@ test('local towns stay within their group and do not claim registration boundari
       .map((s) => s.name)
   assert.deepEqual(towns('ind', 'KL', 'KL-05'), ['Kottayam'])
   assert.deepEqual(towns('ind', 'KL', 'KL-15'), [])
+  assert.deepEqual(towns('ind', 'KL', 'KL-77'), [])
+  assert.deepEqual(towns('wan', 'RIVERS', 'NCH'), [])
+  assert.equal(new Set(read('subregions/wan').RIVERS.shapes.flatMap((s) => s.codes)).size, 22)
   assert.deepEqual(towns('ind', 'MH', 'MH-48'), ['Virar'])
   assert.deepEqual(towns('wan', 'LAGOS', 'KJA'), ['Ikeja'])
   assert.deepEqual(towns('wan', 'LAGOS', 'EKY'), ['Ikoyi'])
@@ -203,6 +206,11 @@ test('only documented Myanmar townships are selectable inside the regional outli
     return Object.fromEntries(layer.shapes.map((s) => [s.id, s.codes]))
   }
   assert.deepEqual(assignments(YGN), {
+    'MMR.013.002.001': ['YGN-22'],
+    'MMR.013.004.007': ['YGN-36'],
+    'MMR.013.004.010': ['YGN-41'],
+    'MMR.013.004.008': ['YGN-44'],
+    'MMR.013.002.007': ['YGN-9'],
     'MMR.013.002.011': ['YGN-13'],
     'MMR.013.004.011': ['YGN-38'],
   })

@@ -62,12 +62,37 @@
       "name": "Yangon Region (ရန်ကုန်တိုင်းဒေသကြီး)"
     },
     {
+      "code": "YGN-9",
+      "name": "Tamwe Township (Yangon)",
+      "alias": "တာမွေ"
+    },
+    {
       "code": "YGN-13",
       "name": "North Dagon Township (Yangon)"
     },
     {
+      "code": "YGN-22",
+      "name": "Thingangyun Township (Yangon)",
+      "alias": "သင်္ဃန်းကျွန်း"
+    },
+    {
+      "code": "YGN-36",
+      "name": "Sanchaung Township (Yangon)",
+      "alias": "စမ်းချောင်း"
+    },
+    {
       "code": "YGN-38",
       "name": "Dagon Township (Yangon)"
+    },
+    {
+      "code": "YGN-41",
+      "name": "Mayangone Township (Yangon)",
+      "alias": "မရမ်းကုန်း"
+    },
+    {
+      "code": "YGN-44",
+      "name": "Hlaing Township (Yangon)",
+      "alias": "လှိုင်"
     },
     {
       "code": "MDY-17",
@@ -76,8 +101,13 @@
   ],
   "groups": {
     "YGN": [
+      "YGN-9",
       "YGN-13",
-      "YGN-38"
+      "YGN-22",
+      "YGN-36",
+      "YGN-38",
+      "YGN-41",
+      "YGN-44"
     ],
     "MDY": ["MDY-17"]
   }

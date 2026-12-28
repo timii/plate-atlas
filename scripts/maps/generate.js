@@ -218,6 +218,7 @@ async function localTowns() {
     'IN-MH': ['ind', 'MH', 0.94],
     'IN-DL': ['ind', 'DL', 0.88],
     'IN-KL': ['ind', 'KL', 0.98],
+    'NG-RI': ['wan', 'RIVERS', 1],
     'NG-LA': ['wan', 'LAGOS', 0.99],
     'NG-FC': ['wan', 'FEDERAL CAPITAL TERRITORY', 0.99],
     'ID-NT': ['ri', 'IDN-1235', 0.99],
@@ -255,6 +256,11 @@ function townships() {
   const extract = unzipSync(source('mmr.zip'), { filter: (f) => f.name === file })
   const districts = JSON.parse(new TextDecoder().decode(extract[file])).features
   const assignments = new Map([
+    ['MMR.013.002.001', 'YGN-22'],
+    ['MMR.013.004.007', 'YGN-36'],
+    ['MMR.013.004.010', 'YGN-41'],
+    ['MMR.013.004.008', 'YGN-44'],
+    ['MMR.013.002.007', 'YGN-9'],
     ['MMR.013.002.011', 'YGN-13'],
     ['MMR.013.004.011', 'YGN-38'],
     ['MMR.010.001.007', 'MDY-17'],
@@ -281,7 +287,7 @@ function townships() {
         throw new Error('Missing township ' + id)
       }
     }
-    // Outlying islands in the source would make the two Yangon townships nearly invisible.
+    // Outlying islands in the source would make the Yangon townships nearly invisible.
     const points = shapes.flatMap((s) => [...s.path.matchAll(/(\d+) (\d+)/g)])
     const xs = points.map((m) => Number(m[1]))
     const ys = points.map((m) => Number(m[2]))

@@ -1,5 +1,5 @@
 {
-  "format": "The province and office appear together before or above the serial number. This directory covers four Sudurpashchim offices and the Bagmati motorcycle series registered at Gurjudhara.",
+  "format": "The province and office appear together before or above the serial number. This directory covers six offices in Koshi (formerly Province 1), four in Sudurpashchim and the Bagmati motorcycle series registered at Gurjudhara.",
   "entries": [
     {
       "code": "KOSHI",
@@ -53,6 +53,36 @@
       "code": "BAGMATI 02",
       "name": "Gurjudhara motorcycle office (Kathmandu)",
       "alias": "बागमती प्रदेश-०२"
+    },
+    {
+      "code": "KOSHI 01",
+      "name": "Jhapa transport office (Birtamod)",
+      "alias": "Province 1-01 प्रदेश १-०१ झापा"
+    },
+    {
+      "code": "KOSHI 02",
+      "name": "Sunsari transport office (Itahari)",
+      "alias": "Province 1-02 प्रदेश १-०२ सुनसरी"
+    },
+    {
+      "code": "KOSHI 03",
+      "name": "Ilam transport office",
+      "alias": "Province 1-03 प्रदेश १-०३ इलाम"
+    },
+    {
+      "code": "KOSHI 04",
+      "name": "Morang transport office (Biratnagar)",
+      "alias": "Province 1-04 प्रदेश १-०४ मोरङ"
+    },
+    {
+      "code": "KOSHI 05",
+      "name": "Udayapur transport office (Gaighat)",
+      "alias": "Province 1-05 प्रदेश १-०५ उदयपुर"
+    },
+    {
+      "code": "KOSHI 06",
+      "name": "Dhankuta transport office (Debrebas)",
+      "alias": "Province 1-06 प्रदेश १-०६ धनकुटा"
     }
   ],
   "groups": {
@@ -64,6 +94,14 @@
     ],
     "BAGMATI": [
       "BAGMATI 02"
+    ],
+    "KOSHI": [
+      "KOSHI 01",
+      "KOSHI 02",
+      "KOSHI 03",
+      "KOSHI 04",
+      "KOSHI 05",
+      "KOSHI 06"
     ]
   }
 }
