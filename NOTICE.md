@@ -29,6 +29,8 @@ The local maps in `src/data/maps/` use simplified and projected boundaries. They
 
 Myanmar uses [Myanmar Information Management Unit administrative boundaries via OCHA](https://data.humdata.org/dataset/cod-ab-mmr) (ADM1 and ADM3, 2024), [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). Plate Atlas merged the Bago and Shan subdivisions within each region, matched three township outlines, simplified the geometry and projected it for display.
 
+Algeria, Kazakhstan and Mali use the [OCHA Common Operational Datasets](./scripts/maps/boundaries.md) for ADM1, under [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). Plate Atlas matched boundaries to regional series, simplified the geometry and projected it for display. [Mali](https://data.humdata.org/dataset/cod-ab-mli) (2025) uses Institut Géographique du Mali data. [Algeria](https://data.humdata.org/dataset/cod-ab-dza) and [Kazakhstan](https://data.humdata.org/dataset/cod-ab-kaz) (2023) use data from UNHCR and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The adapted databases in `dz.json` and `kz.json` are available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
 Additional layers are adapted from [geoBoundaries gbOpen](https://www.geoboundaries.org/), Runfola et al. (2020), [geoBoundaries, a global database of political administrative boundaries](https://doi.org/10.1371/journal.pone.0231866).
 
 - Bangladesh (ADM2, Bangladesh Bureau of Statistics / OCHA ROAP, 2020) and Nepal (ADM1, Survey Department of Nepal, 2020) use [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).

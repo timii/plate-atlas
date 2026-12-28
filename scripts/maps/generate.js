@@ -378,7 +378,10 @@ async function capitals() {
   }
 }
 
-if (process.argv[3] === '--townships') {
+if (process.argv[3] === '--boundaries') {
+  const { boundaries } = await import('./boundaries.js')
+  await boundaries(source, records, project, atlas, output)
+} else if (process.argv[3] === '--townships') {
   townships()
 } else if (process.argv[3] === '--towns') {
   locations()
