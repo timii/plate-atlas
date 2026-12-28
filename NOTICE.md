@@ -35,7 +35,7 @@ Additional layers are adapted from [geoBoundaries gbOpen](https://www.geoboundar
 
 - Bangladesh (ADM2, Bangladesh Bureau of Statistics / OCHA ROAP, 2020) and Nepal (ADM1, Survey Department of Nepal, 2020) use [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).
 - Guam (ADM2, US Census Bureau, MAF/TIGER, 2021) is public domain. Palestine (ADM2, Open Data Watch, 2017) uses [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- DR Congo and Sri Lanka (ADM1), Morocco, Serbia and Slovakia (ADM2) use 2017 boundaries via Wambacher, [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The adapted map databases in `cgo.json`, `cl.json`, `ma.json`, `srb.json` and `sk.json` are available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- DR Congo and Sri Lanka (ADM1), Morocco, Serbia and Slovakia (ADM2) use 2017 boundaries via Wambacher, [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The adapted map databases in `cgo.json`, `cl.json`, `maps/ma.json`, `subregions/ma.json`, `srb.json` and `sk.json` are available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - Slovenian registration areas are merged and simplified from [Register prostorskih enot](https://podatki.gov.si/dataset/register-prostorskih-enot), Geodetska uprava Republike Slovenije, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [14 December 2026 extract](https://github.com/stefanb/gurs-rpe/blob/43e1138aae88ca6706de5bb6b0e28d02137dcf01/data/UPRAVNE_ENOTE.geojson).
 - Croatia (ADM2, 2021) uses geoBoundaries via osm-boundaries.com, [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The source metadata lists [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). The adapted database in `hr.json` is also available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
@@ -43,7 +43,7 @@ Japan uses the [Ministry of Land, Infrastructure, Transport and Tourism's Nation
 
 Polish city and county boundaries are simplified from the August 2025 [Geoportal extract](https://github.com/waszkiewiczja/GeoJSON-Polska-Wojewodztwa-Powiaty-Gminy) and matched to [Annex 13 of the Polish registration regulation](https://api.sejm.gov.pl/eli/acts/DU/2024/1709/text/O/D20241709.pdf#page=79).
 
-Town markers in Belize, China, Côte d’Ivoire, Greece, India, Indonesia, Iran, Kosovo, Lebanon, Malaysia, Mongolia, Namibia, Nigeria, Norway, South Africa, Turkmenistan and the United Kingdom use [GeoNames](https://www.geonames.org/) coordinates, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), projected onto Natural Earth 1:10m country or regional outlines. They mark localities associated with codes, not exact office locations or jurisdiction borders.
+Locality markers in Belize, China, Côte d’Ivoire, Greece, India, Indonesia, Iran, Kosovo, Lebanon, Libya, Malaysia, Mongolia, Morocco, Namibia, Nigeria, Norway, South Africa, Turkmenistan and the United Kingdom use [GeoNames](https://www.geonames.org/) coordinates, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), projected onto the country or regional outlines. [Map sources](scripts/maps/README.md) detail the additional locality references used for Delhi. They mark localities associated with codes, not exact office locations or jurisdiction borders.
 
 See [map sources and maintenance](./scripts/maps/README.md) for assignment tables, geographic identifiers, modifications and coverage limits.
 

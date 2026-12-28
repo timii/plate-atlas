@@ -220,6 +220,11 @@ async function localTowns() {
     'IN-KL': ['ind', 'KL', 0.98],
     'NG-LA': ['wan', 'LAGOS', 0.99],
     'NG-FC': ['wan', 'FEDERAL CAPITAL TERRITORY', 0.99],
+    'ID-NT': ['ri', 'IDN-1235', 0.99],
+    'ID-NB': ['ri', 'IDN-555', 0.99],
+    'ID-SN': ['ri', 'IDN-1236', 1],
+    'ID-SA': ['ri', 'IDN-513', 1],
+    'ID-SU': ['ri', 'IDN-381', 1],
     'ID-JI': ['ri', 'IDN-1233', 0.99],
     'ID-JT': ['ri', 'IDN-1224', 0.99],
     'ID-JB': ['ri', 'IDN-1223', 0.99],
@@ -389,6 +394,9 @@ if (process.argv[3] === '--boundaries') {
   await localTowns()
 } else if (process.argv[3] === '--capitals') {
   await capitals()
+} else if (process.argv[3] === '--morocco') {
+  const { morocco } = await import('./morocco.js')
+  morocco(source, project, writeRegions, config)
 } else if (process.argv[3] === '--china') {
   const { china } = await import('./china.js')
   await china(records, project, writeRegions, config, atlas)

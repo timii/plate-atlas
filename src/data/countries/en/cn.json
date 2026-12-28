@@ -1033,7 +1033,8 @@
     },
     {
       "code": "青C",
-      "name": "Haibei (海北)"
+      "name": "Haibei (海北)",
+      "alias": "Xihai"
     },
     {
       "code": "青D",
@@ -1042,11 +1043,13 @@
     },
     {
       "code": "青E",
-      "name": "Hainan Tibetan Prefecture (海南州)"
+      "name": "Hainan Tibetan Prefecture (海南州)",
+      "alias": "Qabqa"
     },
     {
       "code": "青F",
-      "name": "Golog (果洛)"
+      "name": "Golog (果洛)",
+      "alias": "Dawu"
     },
     {
       "code": "青G",
@@ -1523,7 +1526,8 @@
     },
     {
       "code": "蒙F",
-      "name": "Hinggan (兴安)"
+      "name": "Hinggan (兴安)",
+      "alias": "Ulanhot"
     },
     {
       "code": "蒙G",
@@ -1531,7 +1535,8 @@
     },
     {
       "code": "蒙H",
-      "name": "Xilingol (锡林郭勒)"
+      "name": "Xilingol (锡林郭勒)",
+      "alias": "Xilinhot"
     },
     {
       "code": "蒙J",
@@ -1547,7 +1552,8 @@
     },
     {
       "code": "蒙M",
-      "name": "Alxa (阿拉善)"
+      "name": "Alxa (阿拉善)",
+      "alias": "Bayanhot"
     },
     {
       "code": "宁A",
@@ -1591,7 +1597,8 @@
     },
     {
       "code": "藏F",
-      "name": "Ngari (阿里)"
+      "name": "Ngari (阿里)",
+      "alias": "Shiquanhe"
     },
     {
       "code": "藏G",

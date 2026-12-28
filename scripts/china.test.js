@@ -11,7 +11,7 @@ const { shapes } = read('../src/data/maps/cn.json')
 test('Chinese city markers match their parent, the atlas and the GeoNames extract', () => {
   const codes = new Set()
   const places = new Set()
-  assert.equal(Object.keys(layers).length, 27)
+  assert.equal(Object.keys(layers).length, 31)
   for (const [prefix, layer] of Object.entries(layers)) {
     assert.ok(shapes.some((s) => s.prefix === prefix))
     assert.match(layer.outline, /^M[\d MZ]+Z$/)
@@ -27,18 +27,43 @@ test('Chinese city markers match their parent, the atlas and the GeoNames extrac
       places.add(marker.id)
       assert.deepEqual(marker.codes, assigned)
       for (const code of marker.codes) {
-        assert.ok(!codes.has(code), code)
+        if (!['琼C', '琼D'].includes(code)) assert.ok(!codes.has(code), code)
         assert.ok(code.startsWith(prefix), code)
         const entry = entries.find((e) => e.code === code)
-        assert.ok(entry?.name.startsWith(marker.name + ' '), code)
-        assert.ok(!entry.name.includes('/'), code)
+        const locations = entry?.name.split(' (')[0].split(' / ')
+        assert.ok(
+          locations?.some((name) => name === marker.name || name.startsWith(marker.name + ' ')),
+          code,
+        )
         codes.add(code)
       }
     }
   }
-  assert.equal(places.size, 319)
-  assert.equal(codes.size, 333)
-  for (const code of ['黑R', '京A', '沪C', '琼C', '闽K', '新B']) assert.ok(!codes.has(code))
+  assert.equal(places.size, 346)
+  assert.equal(codes.size, 389)
+  for (const code of ['黑R', '京A', '京G', '沪C', '沪R', '闽K', '新B']) assert.ok(!codes.has(code))
+})
+
+test('shared Hainan series identify every town, municipal codes share the city marker', () => {
+  for (const code of ['琼C', '琼D']) {
+    const towns = layers.琼.shapes.filter((s) => s.codes.includes(code)).map((s) => s.name)
+    const names = entries
+      .find((entry) => entry.code === code)
+      .name.split(' (')[0]
+      .split(' / ')
+    assert.deepEqual(towns.sort(), names.sort())
+  }
+  for (const [prefix, city, count] of [
+    ['京', 'Beijing', 12],
+    ['沪', 'Shanghai', 12],
+    ['渝', 'Chongqing', 7],
+    ['津', 'Tianjin', 15],
+  ]) {
+    const { shapes } = layers[prefix]
+    assert.equal(shapes.length, 1)
+    assert.equal(shapes[0].name, city)
+    assert.equal(shapes[0].codes.length, count)
+  }
 })
 
 test('Chinese namesakes stay in separate provinces and extra local series share a marker', () => {
