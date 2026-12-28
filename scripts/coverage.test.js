@@ -29,6 +29,11 @@ test('country index, examples and regional layers stay in sync', () => {
     } else {
       assert.ok(details.format && details.entries.length, key)
       const codes = details.entries.map((entry) => entry.code)
+      for (const group of details.examples ?? []) {
+        for (const image of group.images) {
+          if (image.areaCode) assert.ok(codes.includes(image.areaCode), key + '/' + image.areaCode)
+        }
+      }
       assert.ok(
         codes.every((code) => typeof code === 'string' && code.trim()),
         key,
@@ -100,16 +105,20 @@ test('each local code opens exactly one parent and each child shape belongs to t
     `${total} codes, ${located} located, ${groupsSeen} groups, ${blanks} unassigned outlines`,
   )
   // Investigate losses before updating these floors. A new unverified outline may be intentional.
-  assert.ok(total >= 5937 && located >= 5352 && groupsSeen >= 71 && blanks <= 81)
+  assert.ok(total >= 5990 && located >= 5579 && groupsSeen >= 76 && blanks <= 81)
 })
 
 test('a local series can differ from its parent and a grouping need not claim an issuing border', () => {
   for (const [key, parent, code] of [
     ['ind', 'MH', 'MH-12'],
+    ['ind', 'KL', 'KL-15'],
+    ['ind', 'DL', 'DL-13'],
     ['mya', 'YGN', 'YGN-38'],
     ['nep', 'SUDURPASHCHIM', 'SUDURPASHCHIM 01'],
+    ['nep', 'BAGMATI', 'BAGMATI 02'],
     ['sn', 'DK', 'DK 01'],
     ['wan', 'FEDERAL CAPITAL TERRITORY', 'ABC'],
+    ['wan', 'LAGOS', 'KJA'],
     ['mgl', 'УА', 'БН'],
     ['ma', '96644757B69656421663665', '72'],
     ['ri', 'IDN-1233', 'M'],
@@ -122,4 +131,54 @@ test('a local series can differ from its parent and a grouping need not claim an
   assert.equal(shapes.find((s) => s.codes.includes('MH-12')).name, 'Pune')
   assert.deepEqual(shapes.find((s) => s.name === 'Mumbai').codes, ['MH-01', 'MH-02', 'MH-03'])
   assert.ok(shapes.every((s) => !s.path))
+})
+
+test('Greek islands and split prefectures use separate towns and keep special series off the map', () => {
+  const { shapes } = read('maps/gr')
+  const towns = (code) => shapes.filter((s) => s.codes.includes(code)).map((s) => s.name)
+  assert.deepEqual(towns('ΑΧ'), ['Patras'])
+  for (const code of ['ΖΕ', 'ΖΙ', 'ΖΟ']) assert.deepEqual(towns(code), ['Athens'])
+  assert.deepEqual(towns('NX'), ['Thessaloniki'])
+  assert.deepEqual(towns('ΚΧ'), ['Kos'])
+  assert.deepEqual(towns('ΡΚ'), ['Rhodes'])
+  assert.deepEqual(towns('ΜΗ'), ['Myrina'])
+  assert.deepEqual(towns('ΜΤ'), ['Mytilene'])
+  assert.deepEqual(towns('ΜΕ'), ['Messolonghi'])
+  assert.deepEqual(towns('ΑΙ'), ['Agrinio'])
+  const special = read('countries/en/gr').entries.filter((e) => !towns(e.code).length)
+  assert.deepEqual(
+    special.map((e) => e.code),
+    ['EK', 'ΙΑ', 'ΝΧ', 'ΤΑ'],
+  )
+  assert.ok(special.every((e) => e.kind === 'special'))
+})
+
+test('local towns stay within their group and do not claim registration boundaries', () => {
+  const towns = (key, group, code) =>
+    read('subregions/' + key)
+      [group].shapes.filter((s) => !s.path && s.codes.includes(code))
+      .map((s) => s.name)
+  assert.deepEqual(towns('ind', 'KL', 'KL-05'), ['Kottayam'])
+  assert.deepEqual(towns('ind', 'KL', 'KL-15'), [])
+  assert.deepEqual(towns('ind', 'MH', 'MH-48'), ['Virar'])
+  assert.deepEqual(towns('wan', 'LAGOS', 'KJA'), ['Ikeja'])
+  assert.deepEqual(towns('wan', 'LAGOS', 'EKY'), ['Ikoyi'])
+  assert.deepEqual(towns('wan', 'LAGOS', 'KTU'), [])
+  assert.deepEqual(towns('wan', 'FEDERAL CAPITAL TERRITORY', 'ABC'), ['Abuja'])
+  assert.deepEqual(towns('mgl', 'УА', 'НА'), ['Nalaikh'])
+  assert.deepEqual(towns('ri', 'IDN-1233', 'M'), ['Bangkalan', 'Sampang', 'Pamekasan', 'Sumenep'])
+  assert.deepEqual(towns('ri', 'IDN-1233', 'L'), ['Surabaya'])
+})
+
+test('only documented Myanmar townships are selectable inside the regional outline', () => {
+  const { YGN, MDY } = read('subregions/mya')
+  const assignments = (layer) => {
+    assert.ok(layer.outline && layer.frame.length === 4)
+    return Object.fromEntries(layer.shapes.map((s) => [s.id, s.codes]))
+  }
+  assert.deepEqual(assignments(YGN), {
+    'MMR.013.002.011': ['YGN-13'],
+    'MMR.013.004.011': ['YGN-38'],
+  })
+  assert.deepEqual(assignments(MDY), { 'MMR.010.001.007': ['MDY-17'] })
 })

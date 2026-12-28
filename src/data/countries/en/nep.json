@@ -1,5 +1,5 @@
 {
-  "format": "The province and office appear together, before or above the serial number. This directory includes the four office numbers in the Sudurpashchim provincial rules.",
+  "format": "The province and office appear together before or above the serial number. This directory covers four Sudurpashchim offices and the Bagmati motorcycle series registered at Gurjudhara.",
   "entries": [
     {
       "code": "KOSHI",
@@ -48,6 +48,11 @@
       "code": "SUDURPASHCHIM 04",
       "name": "Dadeldhura transport office",
       "alias": "Sudurpashchim Province"
+    },
+    {
+      "code": "BAGMATI 02",
+      "name": "Gurjudhara motorcycle office (Kathmandu)",
+      "alias": "बागमती प्रदेश-०२"
     }
   ],
   "groups": {
@@ -56,6 +61,9 @@
       "SUDURPASHCHIM 02",
       "SUDURPASHCHIM 03",
       "SUDURPASHCHIM 04"
+    ],
+    "BAGMATI": [
+      "BAGMATI 02"
     ]
   }
 }

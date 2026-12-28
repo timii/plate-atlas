@@ -1,7 +1,7 @@
-import { type ICountryDetailCode, type ICountryDetailExampleImages } from '@/models/country.model'
+import type { ICountryDetailCode, ICountryDetailExampleImages } from '@/models/country.model'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { normalize } from '@/utils/countryCode'
+import { normalize, seriesKey } from '@/utils/countryCode'
 
 export type DetailSortMode = 'name' | 'code'
 
@@ -18,16 +18,17 @@ export const useDetailsStore = defineStore('details', () => {
   // filter and sort details in a deterministic order for all consumers
   const mappedDetails = computed(() => {
     const normalizedSearch = normalize(searchTerm.value)
+    const series = seriesKey(searchTerm.value)
+    const exact = (entry: (typeof details.value)[number]) =>
+      series !== '' && seriesKey(entry.short ?? entry.code) === series
 
     // include both code and name in the search target
     const filtered = details.value.filter((detail) => {
       const target = normalize([detail.code, detail.name, detail.alias, detail.short].join(' '))
-      return target.includes(normalizedSearch)
+      return target.includes(normalizedSearch) || exact(detail)
     })
 
     // Keep an exact code from the map ahead of partial matches such as KR and KRA.
-    const exact = (entry: (typeof filtered)[number]) =>
-      normalizedSearch !== '' && normalize(entry.short ?? entry.code) === normalizedSearch
     return [...filtered].sort((a, b) => {
       const byMatch = Number(exact(b)) - Number(exact(a))
       if (byMatch) return byMatch

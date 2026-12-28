@@ -201,27 +201,85 @@ function poland() {
 
 async function localTowns() {
   const places = config('child-places')
+  // The atlas keys identify registration groups. ISO codes select the context outline.
+  const regions = {
+    'MY-12': ['mal', 'S', 1],
+    'MY-13': ['mal', 'Q', 1],
+    'ZA-WC': ['za', 'WP', 0.84],
+    'IN-MH': ['ind', 'MH', 0.94],
+    'IN-KL': ['ind', 'KL', 0.98],
+    'NG-LA': ['wan', 'LAGOS', 0.99],
+    'NG-FC': ['wan', 'FEDERAL CAPITAL TERRITORY', 0.99],
+    'ID-JI': ['ri', 'IDN-1233', 0.99],
+    'ID-JT': ['ri', 'IDN-1224', 0.99],
+    'ID-JB': ['ri', 'IDN-1223', 0.99],
+    'MN-049': ['mgl', 'СЭ', 0.65],
+    'MN-1': ['mgl', 'УА', 0.67],
+  }
   const layers = {}
   for await (const f of records('ne.zip', 'ne_10m_admin_1_states_provinces')) {
-    const prefix = { 'MY-12': 'S', 'MY-13': 'Q', 'ZA-WC': 'WP', 'IN-MH': 'MH' }[
-      f.properties.iso_3166_2?.replaceAll('\0', '')
-    ]
-    if (!prefix) continue
-    const { layer, point } = project(
-      [{ ...f, properties: { id: prefix, codes: [] } }],
-      prefix === 'WP' ? 0.84 : prefix === 'MH' ? 0.94 : 1,
-    )
+    const region = regions[f.properties.iso_3166_2?.replaceAll('\0', '')]
+    if (!region) continue
+    const [key, prefix, scale] = region
+    const { layer, point } = project([{ ...f, properties: { id: prefix, codes: [] } }], scale)
     const shapes = Object.entries(places[prefix]).map(([name, [geoname, lon, lat, codes]]) => {
       const [x, y] = point([lon, lat])
       return { id: String(geoname), name, codes, x, y, r: 0 }
     })
-    layers[prefix] = { ...layer, outline: layer.shapes[0].path, shapes }
+    layers[key] ??= {}
+    layers[key][prefix] = { ...layer, outline: layer.shapes[0].path, shapes }
   }
-  if (!layers.S || !layers.Q || !layers.WP || !layers.MH)
-    throw new Error('Missing regional outline')
-  writeRegions('mal', { S: layers.S, Q: layers.Q })
-  writeRegions('za', { WP: layers.WP })
-  writeRegions('ind', { MH: layers.MH })
+  for (const [key, prefix] of Object.values(regions)) {
+    if (!layers[key]?.[prefix]) throw new Error('Missing regional outline ' + prefix)
+  }
+  for (const [key, local] of Object.entries(layers)) writeRegions(key, local)
+}
+
+function townships() {
+  const file = 'mmr_admin3.geojson'
+  const extract = unzipSync(source('mmr.zip'), { filter: (f) => f.name === file })
+  const districts = JSON.parse(new TextDecoder().decode(extract[file])).features
+  const assignments = new Map([
+    ['MMR.013.002.011', 'YGN-13'],
+    ['MMR.013.004.011', 'YGN-38'],
+    ['MMR.010.001.007', 'MDY-17'],
+  ])
+  const layers = {}
+  for (const [prefix, province] of [
+    ['YGN', 'MMR.013'],
+    ['MDY', 'MMR.010'],
+  ]) {
+    // Keep the rest of the region as context without inferring any township numbers.
+    const features = districts.filter((f) => f.properties.adm1_pcode === province)
+    const { layer } = project(
+      features.map((f) => {
+        const { adm3_pcode: id, adm3_name: name } = f.properties
+        const code = assignments.get(id)
+        const properties = code ? { id, name, codes: [code] } : { id: 'context', codes: [] }
+        return { ...f, properties }
+      }),
+      0.94,
+    )
+    const shapes = layer.shapes.filter((shape) => shape.codes.length)
+    for (const [id, code] of assignments) {
+      if (code.startsWith(prefix) && !shapes.some((shape) => shape.id === id)) {
+        throw new Error('Missing township ' + id)
+      }
+    }
+    // Outlying islands in the source would make the two Yangon townships nearly invisible.
+    const points = shapes.flatMap((s) => [...s.path.matchAll(/(\d+) (\d+)/g)])
+    const xs = points.map((m) => Number(m[1]))
+    const ys = points.map((m) => Number(m[2]))
+    const left = Math.min(...xs)
+    const top = Math.min(...ys)
+    const width = Math.max(...xs) - left
+    const height = Math.max(...ys) - top
+    const pad = Math.round(Math.max(width, height) * 0.3)
+    const frame = [left - pad, top - pad, width + 2 * pad, height + 2 * pad]
+    const outline = layer.shapes.find((shape) => shape.id === 'context').path
+    layers[prefix] = { ...layer, shapes, outline, frame }
+  }
+  writeRegions('mya', layers)
 }
 
 async function capitals() {
@@ -292,7 +350,13 @@ async function capitals() {
   }
 }
 
-if (process.argv[3] === '--capitals') {
+if (process.argv[3] === '--townships') {
+  townships()
+} else if (process.argv[3] === '--towns') {
+  locations()
+} else if (process.argv[3] === '--local-towns') {
+  await localTowns()
+} else if (process.argv[3] === '--capitals') {
   await capitals()
 } else if (process.argv[3] === '--china') {
   const { china } = await import('./china.js')

@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import countriesJson from '@/data/current-license-plates.json'
 import index from 'virtual:plate-index'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
-import { countryCodeLabel, normalize } from '@/utils/countryCode'
+import { countryCodeLabel, normalize, seriesKey } from '@/utils/countryCode'
 
 export const countries = [...countriesJson.countries].sort((a, b) =>
   a.country.localeCompare(b.country),
@@ -74,15 +74,17 @@ export function resultsFor(text: string) {
       { title: 'Recent', rows: rows(recent.value.filter((id) => !saved.value.includes(id))) },
       { title: 'Countries and territories', rows: directory },
     ]
-  const exact = text.trim().toLowerCase()
+  const exact = seriesKey(text)
+  const areaCode = (hit: Hit) => seriesKey(hit.code) === exact || seriesKey(hit.area) === exact
   const transliteration = q.replace(/([aou])e/g, '$1')
   const countryHits = directory.filter((row) => row.search.includes(q))
   const regionHits = regions.filter(
-    (row) => row.search.includes(q) || (row.key === 'd' && row.search.includes(transliteration)),
+    (row) =>
+      row.search.includes(q) ||
+      areaCode(row) ||
+      (row.key === 'd' && row.search.includes(transliteration)),
   )
   const countryCode = (hit: Hit) => hit.key === normalizeCountryCode(q)
-  const areaCode = (hit: Hit) =>
-    hit.code.toLowerCase() === exact || hit.area.toLowerCase() === exact
   return [
     { title: 'Exact country code', rows: countryHits.filter(countryCode) },
     { title: 'Exact area codes', rows: regionHits.filter(areaCode) },

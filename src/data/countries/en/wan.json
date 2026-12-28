@@ -1,5 +1,5 @@
 {
-  "format": "The state or territory is printed on the plate. The initial letters can identify a local office. The directory includes six area council series in the Federal Capital Territory.",
+  "format": "The state or territory is printed on the plate. The first letters can identify a local office or council. Local codes are listed for Lagos and the Federal Capital Territory.",
   "entries": [
     {
       "code": "ABIA",
@@ -172,6 +172,86 @@
     {
       "code": "KWL",
       "name": "Kwali Area Council (Federal Capital Territory)"
+    },
+    {
+      "code": "AAA",
+      "name": "Lagos Island · Lagos"
+    },
+    {
+      "code": "AGL",
+      "name": "Ajeromi-Ifelodun · Lagos"
+    },
+    {
+      "code": "AKD",
+      "name": "Ibeju-Lekki (Akodo) · Lagos"
+    },
+    {
+      "code": "APP",
+      "name": "Apapa · Lagos"
+    },
+    {
+      "code": "BDG",
+      "name": "Badagry · Lagos"
+    },
+    {
+      "code": "EKY",
+      "name": "Eti-Osa · Lagos"
+    },
+    {
+      "code": "EPE",
+      "name": "Epe · Lagos"
+    },
+    {
+      "code": "FKJ",
+      "name": "Ifako-Ijaiye · Lagos"
+    },
+    {
+      "code": "FST",
+      "name": "Amuwo-Odofin (Festac Town) · Lagos"
+    },
+    {
+      "code": "GGE",
+      "name": "Agege · Lagos"
+    },
+    {
+      "code": "JJJ",
+      "name": "Ojo · Lagos"
+    },
+    {
+      "code": "KJA",
+      "name": "Ikeja · Lagos"
+    },
+    {
+      "code": "KRD",
+      "name": "Ikorodu · Lagos"
+    },
+    {
+      "code": "KSF",
+      "name": "Kosofe · Lagos"
+    },
+    {
+      "code": "KTU",
+      "name": "Alimosho · Lagos"
+    },
+    {
+      "code": "LND",
+      "name": "Lagos Mainland (Ebute Metta) · Lagos"
+    },
+    {
+      "code": "LSD",
+      "name": "Oshodi-Isolo · Lagos"
+    },
+    {
+      "code": "LSR",
+      "name": "Surulere · Lagos"
+    },
+    {
+      "code": "MUS",
+      "name": "Mushin · Lagos"
+    },
+    {
+      "code": "SMK",
+      "name": "Somolu (Shomolu) · Lagos"
     }
   ],
   "groups": {
@@ -182,6 +262,28 @@
       "GWA",
       "KUJ",
       "KWL"
+    ],
+    "LAGOS": [
+      "AAA",
+      "AGL",
+      "AKD",
+      "APP",
+      "BDG",
+      "EKY",
+      "EPE",
+      "FKJ",
+      "FST",
+      "GGE",
+      "JJJ",
+      "KJA",
+      "KRD",
+      "KSF",
+      "KTU",
+      "LND",
+      "LSD",
+      "LSR",
+      "MUS",
+      "SMK"
     ]
   }
 }

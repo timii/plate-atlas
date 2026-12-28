@@ -18,13 +18,14 @@ export interface ICountryData {
 }
 
 export interface ICountryDetailExampleImage {
+  areaCode?: string // link a pictured series only when the current code is known
   title?: string
   url: string
   thumbLocal?: string // relative local path for the detail card image
   fullSizeLocal?: string // relative local path for the detail preview image
 }
 
-// used for countries that have no regions/areas in their license plates, instead examples images are used for the country
+// Example groups can stand alone or accompany a regional code table.
 export interface ICountryDetailExampleImages {
   category: string // category name of the example images (something like "current" or "used from YEAR to YEAR")
   images: ICountryDetailExampleImage[] // list of example license plates (as urls of images + optional title) that fit into the category
@@ -53,13 +54,13 @@ export function isOfTypeExampleImages(
   return (
     Array.isArray(data) &&
     data.length > 0 &&
-    data.every((item) => !!item && typeof item === 'object' && 'category' in item && 'images' in item)
+    data.every(
+      (item) => !!item && typeof item === 'object' && 'category' in item && 'images' in item,
+    )
   )
 }
 
-export function isOfTypeCodes(
-  data: ICountryDetails,
-): data is ICountryDetailCodesWithFormat {
+export function isOfTypeCodes(data: ICountryDetails): data is ICountryDetailCodesWithFormat {
   return (
     !!data &&
     typeof data === 'object' &&

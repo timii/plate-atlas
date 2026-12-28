@@ -18,7 +18,7 @@ import { getContinentTone, getToneStyle } from '@/constants/continentTone'
 import { cacheCountryDetailImages } from '@/pwa/offlineDetailImages'
 import { hasCountryDetailsFile, loadCountryDetails } from '@/utils/countryDetailsLoader'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
-import { countryCodeLabel as displayCountryCode, normalize } from '@/utils/countryCode'
+import { countryCodeLabel as displayCountryCode, seriesKey } from '@/utils/countryCode'
 
 const route = useRoute()
 const countriesStore = useCountriesStore()
@@ -28,12 +28,17 @@ const stateMaps = import.meta.glob<{ shapes: { codes: string[]; short?: string }
   '/src/data/maps/{aus,cdn,usa}.json',
   { import: 'default' },
 )
-const exactArea = computed(
-  () =>
-    detailsStore.details.find(
-      (e) => normalize(e.short ?? e.code) === normalize(detailsStore.searchTerm),
-    )?.code,
-)
+const exactArea = computed(() => {
+  const query = seriesKey(detailsStore.searchTerm)
+  if (!query) return
+  const matches = detailsStore.details.filter((e) => seriesKey(e.short ?? e.code) === query)
+  if (matches.length === 1) return matches[0]?.code
+
+  // Preserve a selected Greek series without guessing between lookalikes in a fresh search.
+  return matches.find(
+    (entry) => entry.code === route.query.area && entry.code === detailsStore.searchTerm,
+  )?.code
+})
 
 type DetailStatus = 'loading' | 'ready' | 'not-found' | 'error'
 
@@ -234,12 +239,20 @@ watch(
   { immediate: true },
 )
 
+// Touch browsers can activate the gallery link without focusing it.
+let exampleLink: string | undefined
+
 // Keep a filtered list on Back without applying its search to a fresh visit.
 onBeforeRouteLeave((to, from) => {
   const state = window.history.state
   if (to.name === 'map' && state?.current === from.fullPath) {
     window.history.replaceState(
-      { ...state, detailSearch: detailsStore.searchTerm, detailArea: to.query.area },
+      {
+        ...state,
+        detailSearch: detailsStore.searchTerm,
+        detailArea: to.query.area,
+        exampleLink,
+      },
       '',
     )
   }
@@ -272,15 +285,27 @@ watch(
     await loadDetailsFor(code)
 
     // The router restores scroll while the asynchronous table is still empty.
+    if (countryCode.value !== code || !countryHasCodes.value) return
+    await nextTick()
     const state = window.history.state
-    if (countryHasCodes.value && typeof state?.detailSearch === 'string') {
-      await nextTick()
+    if (typeof state?.detailSearch === 'string') {
       if (state.scroll) window.scrollTo(state.scroll.left, state.scroll.top)
-      if (typeof state.detailArea === 'string') {
+      if (state.exampleLink) {
+        document.getElementById(state.exampleLink)?.focus({ preventScroll: true })
+      } else if (typeof state.detailArea === 'string') {
         document
           .getElementById('area-' + encodeURIComponent(state.detailArea))
           ?.focus({ preventScroll: true })
       }
+    } else if (route.hash === '#plate-examples') {
+      const code = route.query.area
+      const match =
+        typeof code === 'string'
+          ? document.querySelector<HTMLElement>(`[data-example-area="${CSS.escape(code)}"]`)
+          : null
+      const target = match ?? document.getElementById('plate-examples')
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'start' })
     }
   },
   { immediate: true },
@@ -337,6 +362,7 @@ watch(
           v-if="detailStatus === 'ready' && detailsStore.exampleImages.length"
           :country-name="countryName"
           :has-codes="countryHasCodes"
+          @show-on-map="exampleLink = $event"
         />
         <EmptyState
           v-if="detailStatus !== 'ready'"

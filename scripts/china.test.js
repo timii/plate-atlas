@@ -36,8 +36,8 @@ test('Chinese city markers match their parent, the atlas and the GeoNames extrac
       }
     }
   }
-  assert.equal(places.size, 276)
-  assert.equal(codes.size, 290)
+  assert.equal(places.size, 319)
+  assert.equal(codes.size, 333)
   for (const code of ['黑R', '京A', '沪C', '琼C', '闽K', '新B']) assert.ok(!codes.has(code))
 })
 
@@ -48,4 +48,8 @@ test('Chinese namesakes stay in separate provinces and extra local series share 
   assert.deepEqual(city('粤', 'Shenzhen').codes, ['粤B'])
   assert.deepEqual(city('鲁', 'Qingdao').codes, ['鲁B', '鲁U'])
   assert.deepEqual(city('鄂', 'Wuhan').codes, ['鄂A', '鄂W'])
+  assert.equal(city('云', "Pu'er").id, '1794209')
+  assert.equal(city('苏', 'Taizhou').id, '1793505')
+  assert.equal(city('青', 'Huangnan').id, '1797091')
+  assert.equal(entries.find((e) => e.code === '青D').alias, 'Tongren')
 })

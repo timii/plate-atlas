@@ -6,7 +6,7 @@ import Close from '@/assets/icons/Close.vue'
 import IconButton from '@/components/shared/IconButton.vue'
 import { saved, toggleSaved } from './lookup'
 import type { MapShape } from './MapCanvas.vue'
-import type { ICountryDetailCode } from '@/models/country.model'
+import type { ICountryDetailCode, ICountryDetailExampleImage } from '@/models/country.model'
 
 const props = defineProps<{
   country: string
@@ -14,6 +14,7 @@ const props = defineProps<{
   shape?: MapShape
   code: string
   entries: ICountryDetailCode[]
+  examples: ICountryDetailExampleImage[]
   shared: MapShape[]
   marker: boolean
 }>()
@@ -44,6 +45,9 @@ const active = computed(() =>
   cityOverview.value ? '' : props.code || props.shape?.prefix || props.entries[0]?.code || '',
 )
 const label = computed(() => props.shape?.short || active.value)
+const exampleCount = computed(() =>
+  active.value ? props.examples.filter((image) => image.areaCode === active.value).length : 0,
+)
 const id = computed(() => props.country + '/' + active.value)
 const favorite = computed(() => saved.value.includes(id.value))
 const alternatives = computed(
@@ -138,8 +142,12 @@ function favoriteCode() {
           .join(' · ')
       }}
     </p>
+    <p v-else-if="marker && country === 'cn' && entries[0]?.alias">
+      Prefecture seat · {{ entries[0].alias }}
+    </p>
     <p v-else-if="marker">
-      {{ country === 'ci' ? 'Historical registration town' : 'Registration town' }} · Marker only
+      {{ country === 'ci' ? 'Historical registration town' : 'Town marker' }}
+      <template v-if="shape.name && shape.name !== name"> · {{ shape.name }}</template>
     </p>
     <p v-else-if="shape.primary && active !== shape.primary">
       Alternative code{{ entries[0]?.alias ? ' · ' + entries[0].alias : '' }} · Primary
@@ -154,6 +162,17 @@ function favoriteCode() {
       </div>
     </details>
     <RouterLink
+      v-if="exampleCount"
+      class="details-link example-link"
+      :to="{
+        name: 'detail',
+        params: { code: country },
+        query: { area: active, continent: $route.query.continent },
+        hash: '#plate-examples',
+      }"
+      >{{ exampleCount === 1 ? 'View plate example' : `View ${exampleCount} examples` }}</RouterLink
+    >
+    <RouterLink
       class="details-link"
       :to="{
         name: 'detail',
@@ -163,7 +182,8 @@ function favoriteCode() {
           continent: $route.query.continent,
         },
       }"
-      >View plate details <span aria-hidden="true">→</span></RouterLink
+      >{{ exampleCount ? 'Plate details' : 'View plate details' }}
+      <span aria-hidden="true">→</span></RouterLink
     >
   </section>
 </template>
@@ -262,6 +282,12 @@ p {
 }
 .details-link:hover {
   text-decoration: underline;
+}
+.example-link {
+  margin-right: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  text-decoration-color: var(--tone);
 }
 @media (max-width: 850px) {
   .selection {
