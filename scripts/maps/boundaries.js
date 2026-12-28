@@ -80,6 +80,7 @@ async function france(records, project) {
     const y = (n) => Math.round(top + size / 2 + scale * (n - layer.height / 2))
     return {
       codes: [code],
+      inset: true,
       path: shape.path.replace(/(\d+) (\d+)/g, (_, a, b) => x(a) + ' ' + y(b)),
       x: x(shape.x),
       y: y(shape.y),

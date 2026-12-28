@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
+import { codeCoverage, countCoverage } from '../src/components/map/coverage.js'
 
 const data = (file) => new URL('../src/data/' + file, import.meta.url)
 const read = (file) => JSON.parse(readFileSync(data(file + '.json'), 'utf8'))
@@ -98,6 +99,14 @@ test('each local code opens exactly one parent and each child shape belongs to t
         if (!shape.codes.length && !shape.prefix) blanks++
       }
     }
+    const coverage = codeCoverage(details, country, layers)
+    const counts = countCoverage(coverage)
+    assert.equal(counts.boundary + counts.marker, direct.size, key)
+    assert.equal(
+      Object.values(counts).reduce((a, b) => a + b, 0),
+      entries.size,
+      key,
+    )
     total += entries.size
     located += direct.size
   }
@@ -105,7 +114,7 @@ test('each local code opens exactly one parent and each child shape belongs to t
     `${total} codes, ${located} located, ${groupsSeen} groups, ${blanks} unassigned outlines`,
   )
   // Investigate losses before updating these floors. A new unverified outline may be intentional.
-  assert.ok(total >= 5990 && located >= 5579 && groupsSeen >= 76 && blanks <= 81)
+  assert.ok(total >= 6092 && located >= 5858 && groupsSeen >= 78 && blanks <= 72)
 })
 
 test('shared series and town references do not imply district-wide coverage', () => {
@@ -215,4 +224,23 @@ test('only documented Myanmar townships are selectable inside the regional outli
     'MMR.013.004.011': ['YGN-38'],
   })
   assert.deepEqual(assignments(MDY), { 'MMR.010.001.007': ['MDY-17'] })
+})
+
+test('coverage distinguishes missing geography from references and special plates', () => {
+  const report = (key) =>
+    codeCoverage(
+      read('countries/en/' + key),
+      read('maps/' + key),
+      subregions.includes(key) ? read('subregions/' + key) : {},
+    )
+  const india = report('ind')
+  assert.equal(india.get('DL'), 'boundary')
+  assert.equal(india.get('DL-11'), 'marker')
+  assert.equal(india.get('KL-15'), 'special')
+  assert.equal(india.get('KL-77'), 'parent')
+  assert.equal(report('a').get('FB'), 'historical')
+  assert.equal(report('n').get('EL'), 'special')
+  assert.equal(report('n').get('BL'), 'marker')
+  assert.equal(report('lar').get('11'), 'unresolved')
+  assert.equal(countCoverage(report('nep'), read('countries/en/nep').groups.KOSHI).parent, 6)
 })

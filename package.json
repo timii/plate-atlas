@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test",
     "test:map-browser": "node scripts/maps/browser.js",
+    "coverage:map": "node scripts/maps/coverage.js",
     "start": "vite",
     "prebuild": "node scripts/generate-sitemap.js",
     "build": "run-p type-check \"build-only {@}\" --",

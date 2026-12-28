@@ -11,6 +11,7 @@ export interface Viewpoint {
 }
 
 export interface MapShape {
+  inset?: boolean
   city?: string
   related?: string[]
   id?: string
@@ -198,6 +199,7 @@ const visibleLabels = computed(() => {
     const marker = isMarker(shape)
     const callout =
       !marker &&
+      (!shape.inset || props.labels === 'names') &&
       radius <
         (compact && props.labels !== 'names'
           ? size * 0.32

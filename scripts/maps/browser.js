@@ -76,6 +76,10 @@ try {
   for (const [country, code, name, markers] of [
     ['cn', '甘P', 'Hezuo', 1],
     ['mya', 'MDY-17', 'Patheingyi', 0],
+    ['mya', 'YGN-22', 'Thingangyun', 0],
+    ['wan', 'PHC', 'Port Harcourt', 1],
+    ['ind', 'KL-86', 'Payyannur', 1],
+    ['nep', 'KOSHI 01', 'Jhapa', 0],
     ['ind', 'KL-05', 'Kottayam', 1],
     ['ind', 'DL-13', 'Surajmal Vihar', 1],
     ['n', 'BL', 'Asker', 2],
@@ -102,6 +106,28 @@ try {
       }
     }
   }
+  await page.goto('/map/f')
+  for (const code of ['971', '972', '973', '974', '976']) {
+    await page
+      .locator('.labels')
+      .getByText(code, { exact: true })
+      .first()
+      .waitFor({ state: 'attached' })
+  }
+  for (const [path, category, count] of [
+    ['ind', 'Place markers', 139],
+    ['nep?region=KOSHI', 'Region only', 6],
+    ['a', 'Historical', 8],
+    ['n', 'Special series', 23],
+    ['lar', 'Unresolved', 4],
+  ]) {
+    await page.goto('/map/' + path)
+    await page.locator('.areas button').first().waitFor({ state: 'attached' })
+    await page.locator('.settings summary').click()
+    const label = page.locator('.coverage').getByText(category, { exact: true })
+    assert.equal(await label.evaluate((el) => Number(el.nextElementSibling.textContent)), count)
+  }
+
   await page.goto('/map/gr')
   const search = page.getByRole('textbox', { name: 'Search area codes' })
   await search.fill('AX')

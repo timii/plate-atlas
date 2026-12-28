@@ -23,6 +23,7 @@ import MapSelection from '@/components/map/MapSelection.vue'
 import LookupStatus from '@/components/map/LookupStatus.vue'
 import WorldLookup from '@/components/map/WorldLookup.vue'
 import { countries, remember, hitId, type Hit } from '@/components/map/lookup'
+import { codeCoverage, countCoverage, type Coverage } from '@/components/map/coverage.js'
 import type { Viewpoint } from '@/components/map/MapCanvas.vue'
 import { CONTINENT_TONE_MAP, getContinentTone, getToneStyle } from '@/constants/continentTone'
 
@@ -132,7 +133,7 @@ const labelItems = computed(() =>
     )
     .map((mode) => ({ ...mode, selected: labels.value === mode.value })),
 )
-const osm = computed(() => ['cgo', 'cl', 'ma', 'sk', 'srb', 'hr'].includes(key.value))
+const osm = computed(() => ['cgo', 'cl', 'ma', 'sk', 'srb', 'hr', 'dz', 'kz'].includes(key.value))
 const borders = ref(true)
 const expanded = ref(false)
 const selectionPanel = ref<InstanceType<typeof MapSelection>>()
@@ -203,9 +204,36 @@ const hasMarkers = computed(() => regional.value?.shapes.some((shape) => !shape.
 const contextOnly = computed(() => !!region.value && !region.value.layer)
 const parentSelection = computed(() => region.value?.parent.codes.includes(selectedCode.value))
 const scopeSize = computed(() => region.value?.codes.size ?? areas.value.size)
-const childShapes = computed(
-  () => new Set(groups.value.flatMap((g) => g.layer?.shapes.flatMap((s) => s.codes) ?? [])),
+const coverage = computed(() =>
+  areaData.value && baseLayer.value
+    ? codeCoverage(areaData.value, baseLayer.value, localLayers.value)
+    : new Map<string, Coverage>(),
 )
+const coverageLabels = {
+  boundary: 'Mapped boundaries',
+  marker: 'Place markers',
+  parent: 'Region only',
+  historical: 'Historical',
+  special: 'Special series',
+  unresolved: 'Unresolved',
+}
+const coverageRows = computed(() => {
+  const counts = countCoverage(coverage.value, region.value?.codes)
+  return (Object.keys(counts) as Coverage[])
+    .filter((key) => counts[key])
+    .map((key) => ({ label: coverageLabels[key], count: counts[key] }))
+})
+const markerLabel = computed(() => {
+  if (key.value === 'ci') return 'Historical towns'
+  if (key.value === 'ma') return 'District markers'
+  if (key.value === 'ind' && region.value?.id === 'DL') return 'Localities'
+  return 'Town markers'
+})
+function listNote(code: string) {
+  const status = coverage.value.get(code)
+  if (status === 'parent' || status === 'special') return coverageLabels[status]
+  if (status === 'unresolved') return 'List only'
+}
 const parents = computed(
   () => new Map(groups.value.flatMap((g) => g.parent.codes.map((code) => [code, g] as const))),
 )
@@ -608,7 +636,7 @@ function clearArea() {
         >
       </div>
       <div class="display">
-        <details v-if="!contextOnly" ref="settings" class="settings" @toggle="labelsOpen = false">
+        <details ref="settings" class="settings" @toggle="labelsOpen = false">
           <summary aria-label="Map options" title="Map options">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" />
@@ -617,6 +645,7 @@ function clearArea() {
           </summary>
           <div class="options">
             <Dropdown
+              v-if="!contextOnly"
               label="Labels"
               :list="labelItems"
               :open="labelsOpen"
@@ -628,26 +657,24 @@ function clearArea() {
             >
             <ContinentFilter v-if="!country" :selected="continent" @select="filterContinent" />
             <div v-else-if="regional" class="legend">
-              <span v-if="regional.outline && hasMarkers"
-                >{{ mapped.size }} of {{ scopeSize }} codes ·
-                {{ key === 'ci' ? 'Historical towns' : 'Town markers' }} only</span
+              <dl class="coverage" aria-label="Code coverage">
+                <div class="coverage-total">
+                  <dt>{{ region ? 'Local codes' : 'Area codes' }}</dt>
+                  <dd>{{ scopeSize }}</dd>
+                </div>
+                <div v-for="row in coverageRows" :key="row.label">
+                  <dt>{{ row.label }}</dt>
+                  <dd>{{ row.count }}</dd>
+                </div>
+              </dl>
+              <span v-if="unmatched.length">
+                <i class="hatch"></i>{{ unmatched.length }} unassigned
+                {{ unmatched.length === 1 ? 'outline' : 'outlines' }}
+              </span>
+              <span v-if="key === 'f'">Overseas insets use separate scales.</span>
+              <span v-if="hasMarkers && !contextOnly"
+                >Markers show reference locations. Issuing areas may vary.</span
               >
-              <span v-else-if="hasMarkers">Region borders and city markers</span>
-              <span v-else-if="regional.outline">Highlighted townships have documented codes</span>
-              <span v-else-if="!region && groups.length"
-                >{{ groups.length }} {{ groups.length === 1 ? 'region' : 'regions' }} with local
-                codes</span
-              >
-              <span v-else
-                ><i :style="{ background: 'var(--tone)' }"></i>{{ mapped.size }} of
-                {{ scopeSize }} codes mapped</span
-              >
-              <span v-if="unmatched.length"
-                ><i class="hatch"></i> Unverified ({{ unmatched.length }})</span
-              >
-              <span v-if="key === 'pl'">{{
-                region ? 'Cities and counties' : 'Voivodeship codes'
-              }}</span>
             </div>
           </div>
         </details>
@@ -738,18 +765,18 @@ function clearArea() {
             {{ hasMarkers ? 'located' : 'mapped' }}</span
           >
           <span v-if="unmatched.length"
-            ><i class="hatch"></i> Unverified ({{ unmatched.length }})</span
+            ><i class="hatch"></i> Unassigned ({{ unmatched.length }})</span
           >
-          <span v-if="hasMarkers && !contextOnly"
-            >{{ key === 'ci' ? 'Historical towns' : 'Town markers' }} · © GeoNames</span
-          >
+          <span v-if="hasMarkers && !contextOnly">{{ markerLabel }} · © GeoNames</span>
           <a
-            v-else-if="osm"
+            v-if="osm"
             href="https://www.openstreetmap.org/copyright"
             target="_blank"
             rel="noreferrer"
             >© OpenStreetMap contributors</a
           >
+          <span v-else-if="key === 'f'">Overseas insets</span>
+          <span v-else-if="key === 'rmm'">© IGM · OCHA</span>
           <span v-else-if="key === 'usa'">Alaska and Hawaii inset</span>
         </div>
       </div>
@@ -804,6 +831,7 @@ function clearArea() {
             :entries="selection"
             :examples="linkedExamples"
             :shared="mapped.get(selectedCode) ?? []"
+            :coverage="coverage.get(selectedCode)"
             :marker="!!selected && !selected.path && !parentSelection"
             @clear="clearArea"
             @select="chooseCode"
@@ -929,10 +957,9 @@ function clearArea() {
                       >{{ parents.get(area.code)?.codes.size }} local
                       {{ parents.get(area.code)?.codes.size === 1 ? 'code' : 'codes' }}</small
                     >
-                    <small
-                      v-else-if="regional && !mapped.has(area.code) && !childShapes.has(area.code)"
-                      >{{ area.kind === 'special' ? 'Special · List only' : 'List only' }}</small
-                    ></span
+                    <small v-else-if="regional && listNote(area.code)">{{
+                      listNote(area.code)
+                    }}</small></span
                   >
                 </button>
               </template>
@@ -1520,11 +1547,37 @@ figure img {
   display: grid;
   gap: var(--atlas-spacing-sm);
 }
+.coverage {
+  width: 100%;
+  display: grid;
+  gap: var(--atlas-spacing-xs);
+}
+.coverage div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--atlas-spacing-sm);
+}
+.coverage dd {
+  font-variant-numeric: tabular-nums;
+}
+.coverage-total {
+  color: var(--text);
+  font-weight: 600;
+  margin-bottom: 0.125rem;
+}
 .options .legend {
+  max-height: max(5rem, calc(100dvh - 18rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   justify-content: start;
   padding: var(--atlas-spacing-sm) 0 0;
   gap: 0.5rem var(--atlas-spacing-sm);
   font-size: 0.8125rem;
+}
+.options .legend:first-child {
+  padding-top: 0;
+  border: none;
 }
 .region-summary {
   display: flex;

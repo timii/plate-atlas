@@ -5,6 +5,7 @@ import StarFilled from '@/assets/icons/StarFilled.vue'
 import Close from '@/assets/icons/Close.vue'
 import IconButton from '@/components/shared/IconButton.vue'
 import { saved, toggleSaved } from './lookup'
+import type { Coverage } from './coverage.js'
 import type { MapShape } from './MapCanvas.vue'
 import type { ICountryDetailCode, ICountryDetailExampleImage } from '@/models/country.model'
 
@@ -17,6 +18,7 @@ const props = defineProps<{
   examples: ICountryDetailExampleImage[]
   shared: MapShape[]
   marker: boolean
+  coverage?: Coverage
 }>()
 const emit = defineEmits<{ clear: []; select: [code: string]; notify: [message: string] }>()
 const close = ref<InstanceType<typeof IconButton>>()
@@ -129,10 +131,10 @@ function favoriteCode() {
     <p v-else-if="country === 'n' && entries[0]?.kind === 'special'">
       Nationwide series · No local issuing area
     </p>
-    <p v-else-if="!shape">
-      {{ entries[0]?.kind === 'special' ? 'Special registration' : 'List only' }} · No verified
-      issuing boundary.
-    </p>
+    <p v-else-if="coverage === 'historical'">Historical series · No current boundary</p>
+    <p v-else-if="coverage === 'special'">Special series · No local assignment</p>
+    <p v-else-if="coverage === 'parent'">Region only · No verified local position</p>
+    <p v-else-if="!shape">List only · No verified location</p>
     <p v-else-if="shared.length > 1">
       {{ shared.length }} {{ marker ? 'town markers' : 'areas' }} ·
       {{
@@ -144,6 +146,10 @@ function favoriteCode() {
     </p>
     <p v-else-if="marker && country === 'cn' && entries[0]?.alias">
       Prefecture seat · {{ entries[0].alias }}
+    </p>
+    <p v-else-if="marker && country === 'ma'">District marker · {{ shape.name }}</p>
+    <p v-else-if="marker && country === 'ind' && active.startsWith('DL-')">
+      Locality · {{ shape.name }}
     </p>
     <p v-else-if="marker">
       {{ country === 'ci' ? 'Historical registration town' : 'Town marker' }}
