@@ -108,6 +108,32 @@ test('each local code opens exactly one parent and each child shape belongs to t
   assert.ok(total >= 5990 && located >= 5579 && groupsSeen >= 76 && blanks <= 81)
 })
 
+test('shared series and town references do not imply district-wide coverage', () => {
+  const libya = read('maps/lar')
+  assert.ok(libya.outline && libya.shapes.every((s) => !s.path))
+  const located = new Set(libya.shapes.flatMap((s) => s.codes))
+  assert.deepEqual(
+    read('countries/en/lar')
+      .entries.filter((e) => !located.has(e.code))
+      .map((e) => e.code),
+    ['11', '37', '45', '55'],
+  )
+  const towns = read('maps/bh').shapes.filter((s) => !s.path)
+  assert.equal(towns.length, 8)
+  assert.equal(towns.find((s) => s.codes.includes('SE')).id, '3581143')
+  assert.equal(towns.find((s) => s.codes.includes('SP')).id, '3581164')
+  const shared = read('maps/n').shapes.filter((s) => s.codes.includes('BL'))
+  assert.deepEqual(
+    shared.map((s) => s.name),
+    ['Asker', 'Bærum'],
+  )
+  assert.deepEqual(shared[0].codes, shared[1].codes)
+  assert.equal(shared[0].codes.length, 13)
+  const delhi = read('subregions/ind').DL.shapes
+  assert.equal(delhi.length, 13)
+  assert.equal(delhi.find((s) => s.codes.includes('DL-11')).name, 'Rohini')
+})
+
 test('a local series can differ from its parent and a grouping need not claim an issuing border', () => {
   for (const [key, parent, code] of [
     ['ind', 'MH', 'MH-12'],

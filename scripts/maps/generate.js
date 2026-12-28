@@ -145,7 +145,16 @@ async function regions(key, features, identify, groups, scale, shapeIds = {}) {
 
 function locations() {
   const world = JSON.parse(source('world.geojson')).features
-  const iso = { uk: 'GBR', n: 'NOR', nam: 'NAM', gr: 'GRC', rl: 'LBN', ci: 'CIV', rks: 'KOS' }
+  const iso = {
+    uk: 'GBR',
+    n: 'NOR',
+    nam: 'NAM',
+    gr: 'GRC',
+    rl: 'LBN',
+    ci: 'CIV',
+    rks: 'KOS',
+    lar: 'LBY',
+  }
   for (const [key, places] of Object.entries(config('places'))) {
     const country = world.find((f) => f.properties.ADM0_A3 === iso[key])
     // Keep the Norwegian mainland in view. Svalbard codes stay in the list.
@@ -207,6 +216,7 @@ async function localTowns() {
     'MY-13': ['mal', 'Q', 1],
     'ZA-WC': ['za', 'WP', 0.84],
     'IN-MH': ['ind', 'MH', 0.94],
+    'IN-DL': ['ind', 'DL', 0.88],
     'IN-KL': ['ind', 'KL', 0.98],
     'NG-LA': ['wan', 'LAGOS', 0.99],
     'NG-FC': ['wan', 'FEDERAL CAPITAL TERRITORY', 0.99],
@@ -317,17 +327,33 @@ async function capitals() {
 
   // Reuse the rectangular projection of the existing Natural Earth layers.
   const places = {
-    BLZ: ['bh', 'Belmopan', 3582672, -88.76401, 17.25376, ['BMP']],
-    TKM: ['tm', 'Ashgabat', 162183, 58.38333, 37.95, ['AG']],
+    BLZ: [
+      'bh',
+      [
+        ['Belmopan', 3582672, -88.76401, 17.25376, ['BMP']],
+        ['Belize City', 3582677, -88.19756, 17.49952, ['BC']],
+        ['Benque Viejo del Carmen', 3582662, -89.13917, 17.075, ['BVO']],
+        ['Dangriga', 3582228, -88.23313, 16.9697, ['DGA']],
+        ['Punta Gorda', 3581398, -88.8097, 16.09835, ['PG']],
+        ['Santa Elena', 3581143, -89.05462, 17.16142, ['SE']],
+        ['San Ignacio', 3581194, -89.0696, 17.1588, ['SI']],
+        ['San Pedro', 3581164, -87.9659, 17.91598, ['SP']],
+      ],
+    ],
+    TKM: ['tm', [['Ashgabat', 162183, 58.38333, 37.95, ['AG']]]],
     IRN: [
       'ir',
-      'Tehran',
-      112931,
-      51.42151,
-      35.69439,
-      atlas('ir')
-        .filter((e) => e.name.startsWith('Tehran City'))
-        .map((e) => e.code),
+      [
+        [
+          'Tehran',
+          112931,
+          51.42151,
+          35.69439,
+          atlas('ir')
+            .filter((e) => e.name.startsWith('Tehran City'))
+            .map((e) => e.code),
+        ],
+      ],
     ],
   }
   const countries = new Map(Object.keys(places).map((iso) => [iso, []]))
@@ -335,17 +361,19 @@ async function capitals() {
     countries.get(f.properties.adm0_a3)?.push(f)
   }
   for (const [iso, features] of countries) {
-    const [key, name, geoname, lon, lat, codes] = places[iso]
+    const [key, towns] = places[iso]
     const layer = JSON.parse(readFileSync('src/data/maps/' + key + '.json'))
     const [west, south, east, north] = topology({
       areas: { type: 'FeatureCollection', features },
     }).bbox
-    const x = Math.round((layer.width * (lon - west)) / (east - west))
-    const y = Math.round((layer.height * (north - lat)) / (north - south))
-    const id = String(geoname)
-    const city = codes.length > 1 ? name : undefined
-    layer.shapes = layer.shapes.filter((shape) => shape.id !== id)
-    layer.shapes.push({ id, name, city, codes, x, y, r: 0 })
+    layer.shapes = layer.shapes.filter((shape) => shape.path)
+    for (const [name, geoname, lon, lat, codes] of towns) {
+      const x = Math.round((layer.width * (lon - west)) / (east - west))
+      const y = Math.round((layer.height * (north - lat)) / (north - south))
+      const id = String(geoname)
+      const city = codes.length > 1 ? name : undefined
+      layer.shapes.push({ id, name, city, codes, x, y, r: 0 })
+    }
     output(key, layer)
   }
 }

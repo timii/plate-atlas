@@ -69,7 +69,7 @@ test('every country with regional codes has a regional lookup', () => {
       locations.push(key)
     }
   }
-  assert.deepEqual(locations.sort(), ['ci', 'gr', 'n', 'nam', 'rks', 'rl', 'uk'])
+  assert.deepEqual(locations.sort(), ['ci', 'gr', 'lar', 'n', 'nam', 'rks', 'rl', 'uk'])
   assert.ok(read('countries/en/ci.json').entries.every((e) => e.kind === 'historical'))
 })
 
