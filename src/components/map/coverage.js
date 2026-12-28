@@ -12,10 +12,12 @@ export function codeCoverage(details, country, layers) {
   }
 
   return new Map(
-    details.entries.map(({ code, kind }) => [
-      code,
-      locations.get(code) ?? kind ?? (local.has(code) ? 'parent' : 'unresolved'),
-    ]),
+    details.entries
+      .filter((entry) => entry.kind !== 'reference')
+      .map(({ code, kind }) => [
+        code,
+        locations.get(code) ?? kind ?? (local.has(code) ? 'parent' : 'unresolved'),
+      ]),
   )
 }
 

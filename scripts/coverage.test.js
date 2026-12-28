@@ -104,17 +104,17 @@ test('each local code opens exactly one parent and each child shape belongs to t
     assert.equal(counts.boundary + counts.marker, direct.size, key)
     assert.equal(
       Object.values(counts).reduce((a, b) => a + b, 0),
-      entries.size,
+      details.entries.filter((entry) => entry.kind !== 'reference').length,
       key,
     )
-    total += entries.size
+    total += coverage.size
     located += direct.size
   }
   t.diagnostic(
     `${total} codes, ${located} located, ${groupsSeen} groups, ${blanks} unassigned outlines`,
   )
   // Investigate losses before updating these floors. A new unverified outline may be intentional.
-  assert.ok(total >= 6092 && located >= 5858 && groupsSeen >= 78 && blanks <= 72)
+  assert.ok(total >= 6084 && located >= 5852 && groupsSeen >= 78 && blanks <= 72)
 })
 
 test('shared series and town references do not imply district-wide coverage', () => {
@@ -139,7 +139,11 @@ test('shared series and town references do not imply district-wide coverage', ()
   assert.deepEqual(shared[0].codes, shared[1].codes)
   assert.equal(shared[0].codes.length, 13)
   const delhi = read('subregions/ind').DL.shapes
-  assert.equal(delhi.length, 13)
+  assert.equal(delhi.length, 11)
+  assert.deepEqual(delhi.find((s) => s.name === 'Rohini').codes, ['DL-11', 'DL-13'])
+  assert.deepEqual(delhi.find((s) => s.name === 'Burari').codes, ['DL-12'])
+  assert.ok(!delhi.some((s) => s.codes.includes('DL-02')))
+  assert.ok(!delhi.some((s) => ['Vasant Vihar', 'Surajmal Vihar'].includes(s.name)))
   assert.equal(delhi.find((s) => s.codes.includes('DL-11')).name, 'Rohini')
 })
 
@@ -215,11 +219,6 @@ test('only documented Myanmar townships are selectable inside the regional outli
     return Object.fromEntries(layer.shapes.map((s) => [s.id, s.codes]))
   }
   assert.deepEqual(assignments(YGN), {
-    'MMR.013.002.001': ['YGN-22'],
-    'MMR.013.004.007': ['YGN-36'],
-    'MMR.013.004.010': ['YGN-41'],
-    'MMR.013.004.008': ['YGN-44'],
-    'MMR.013.002.007': ['YGN-9'],
     'MMR.013.002.011': ['YGN-13'],
     'MMR.013.004.011': ['YGN-38'],
   })
@@ -233,6 +232,11 @@ test('coverage distinguishes missing geography from references and special plate
       read('maps/' + key),
       subregions.includes(key) ? read('subregions/' + key) : {},
     )
+  const france = report('f')
+  assert.equal(france.size, 101)
+  assert.equal(france.has('989'), false)
+  for (const code of ['YGN-9', 'YGN-22', 'YGN-36', 'YGN-41', 'YGN-44'])
+    assert.equal(report('mya').get(code), 'parent')
   const india = report('ind')
   assert.equal(india.get('DL'), 'boundary')
   assert.equal(india.get('DL-11'), 'marker')

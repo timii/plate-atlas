@@ -407,35 +407,43 @@
     },
     {
       "code": "975",
-      "name": "Saint Pierre and Miquelon · Geographic reference"
+      "name": "Saint Pierre and Miquelon · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "977",
-      "name": "Saint-Barthélemy · Geographic reference"
+      "name": "Saint-Barthélemy · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "978",
-      "name": "Saint-Martin · Geographic reference"
+      "name": "Saint-Martin · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "984",
-      "name": "French Southern and Antarctic Lands · Geographic reference"
+      "name": "French Southern and Antarctic Lands · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "986",
-      "name": "Wallis and Futuna · Geographic reference"
+      "name": "Wallis and Futuna · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "987",
-      "name": "French Polynesia · Geographic reference"
+      "name": "French Polynesia · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "988",
-      "name": "New Caledonia · Geographic reference"
+      "name": "New Caledonia · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "989",
-      "name": "Clipperton Atoll · Geographic reference"
+      "name": "Clipperton Atoll · Geographic reference",
+      "kind": "reference"
     }
   ]
 }

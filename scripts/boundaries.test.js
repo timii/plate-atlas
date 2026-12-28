@@ -62,3 +62,11 @@ test('France places five overseas department insets below the 96 metropolitan de
     }
   }
 })
+
+test('Ambergris Caye includes the San Pedro marker within Belize District', () => {
+  const { shapes } = read('maps/bh')
+  const marker = shapes.find((shape) => shape.codes.includes('SP'))
+  const district = shapes.find((shape) => shape.codes.includes('BZ'))
+  assert.equal(marker.id, '3581164')
+  assert.ok(contains(district.path, marker.x, marker.y))
+})

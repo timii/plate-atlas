@@ -131,6 +131,9 @@ function favoriteCode() {
     <p v-else-if="country === 'n' && entries[0]?.kind === 'special'">
       Nationwide series · No local issuing area
     </p>
+    <p v-else-if="entries[0]?.kind === 'reference'">
+      Not a verified department code for this plate system.
+    </p>
     <p v-else-if="coverage === 'historical'">Historical series · No current boundary</p>
     <p v-else-if="coverage === 'special'">Special series · No local assignment</p>
     <p v-else-if="coverage === 'parent'">Region only · No verified local position</p>

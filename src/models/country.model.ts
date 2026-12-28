@@ -34,7 +34,7 @@ export interface ICountryDetailExampleImages {
 // used for countries that have regions/areas in their license plates
 export interface ICountryDetailCode {
   alias?: string
-  kind?: 'historical' | 'special'
+  kind?: 'historical' | 'special' | 'reference'
   code: string // area/region code (such as "A" for Augsburg in Germany)
   name: string // name of the area/region
 }

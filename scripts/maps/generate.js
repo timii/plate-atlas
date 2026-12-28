@@ -256,11 +256,6 @@ function townships() {
   const extract = unzipSync(source('mmr.zip'), { filter: (f) => f.name === file })
   const districts = JSON.parse(new TextDecoder().decode(extract[file])).features
   const assignments = new Map([
-    ['MMR.013.002.001', 'YGN-22'],
-    ['MMR.013.004.007', 'YGN-36'],
-    ['MMR.013.004.010', 'YGN-41'],
-    ['MMR.013.004.008', 'YGN-44'],
-    ['MMR.013.002.007', 'YGN-9'],
     ['MMR.013.002.011', 'YGN-13'],
     ['MMR.013.004.011', 'YGN-38'],
     ['MMR.010.001.007', 'MDY-17'],
@@ -377,10 +372,24 @@ async function capitals() {
     const [west, south, east, north] = topology({
       areas: { type: 'FeatureCollection', features },
     }).bbox
+    const point = ([lon, lat]) => [
+      Math.round((layer.width * (lon - west)) / (east - west)),
+      Math.round((layer.height * (north - lat)) / (north - south)),
+    ]
     layer.shapes = layer.shapes.filter((shape) => shape.path)
+    if (iso === 'BLZ') {
+      // Simplifying the narrow south of Ambergris Caye cut San Pedro out of its district.
+      const district = features.find(
+        (feature) => feature.properties.iso_3166_2.replaceAll('\0', '') === 'BZ-BZ',
+      )
+      const target = layer.shapes.find((shape) => shape.codes.includes('BZ'))
+      target.path = polygons(district.geometry)
+        .flat()
+        .map((ring) => 'M' + ring.map(point).flat().join(' ') + 'Z')
+        .join('')
+    }
     for (const [name, geoname, lon, lat, codes] of towns) {
-      const x = Math.round((layer.width * (lon - west)) / (east - west))
-      const y = Math.round((layer.height * (north - lat)) / (north - south))
+      const [x, y] = point([lon, lat])
       const id = String(geoname)
       const city = codes.length > 1 ? name : undefined
       layer.shapes.push({ id, name, city, codes, x, y, r: 0 })

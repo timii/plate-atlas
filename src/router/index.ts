@@ -47,6 +47,35 @@ const router = createRouter({
   ],
 })
 
+// Before Libya switched to locality markers, shared links used district array indexes.
+const libyaDistricts: Record<string, string> = {
+  0: '17',
+  2: '20',
+  3: '15',
+  5: '12',
+  7: '32',
+  8: '7',
+  9: '3',
+  11: '5',
+  12: '4',
+  13: '49',
+  15: '18',
+  16: '8',
+  20: '1',
+}
+router.beforeEach((to) => {
+  const shape = to.query.shape
+  if (to.name !== 'map' || to.params.code !== 'lar' || typeof shape !== 'string' || to.query.area)
+    return
+  if (Object.hasOwn(libyaDistricts, shape)) {
+    return {
+      path: to.path,
+      query: { ...to.query, shape: undefined, area: libyaDistricts[shape] },
+      hash: to.hash,
+    }
+  }
+})
+
 // keep document metadata aligned with current client-side route
 router.afterEach((to) => {
   syncRouteSeo(to)

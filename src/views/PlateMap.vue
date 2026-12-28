@@ -203,7 +203,7 @@ const regional = computed(() =>
 const hasMarkers = computed(() => regional.value?.shapes.some((shape) => !shape.path))
 const contextOnly = computed(() => !!region.value && !region.value.layer)
 const parentSelection = computed(() => region.value?.parent.codes.includes(selectedCode.value))
-const scopeSize = computed(() => region.value?.codes.size ?? areas.value.size)
+const scopeSize = computed(() => region.value?.codes.size ?? coverage.value.size)
 const coverage = computed(() =>
   areaData.value && baseLayer.value
     ? codeCoverage(areaData.value, baseLayer.value, localLayers.value)
@@ -671,6 +671,9 @@ function clearArea() {
                 <i class="hatch"></i>{{ unmatched.length }} unassigned
                 {{ unmatched.length === 1 ? 'outline' : 'outlines' }}
               </span>
+              <span v-if="!region && areas.size > coverage.size"
+                >{{ areas.size - coverage.size }} geographic references excluded</span
+              >
               <span v-if="key === 'f'">Overseas insets use separate scales.</span>
               <span v-if="hasMarkers && !contextOnly"
                 >Markers show reference locations. Issuing areas may vary.</span

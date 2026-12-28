@@ -18,9 +18,9 @@ Match town names and aliases within Kerala in the [GeoNames India extract](https
 
 ## Myanmar
 
-Compare the [2021 proposal](https://www.automobiledirectory.com.mm/article/car-number-plate-by-township.html) with the [2023 township list](https://achawlaymyar.com/archives/85513), then require a separate report of a vehicle carrying each prefix. Reports confirm the prefix in use. The township comes from the two lists, regardless of where the vehicle was seen. Match the Burmese township names against MIMU ADM3 before running the township generator.
+The [2021 proposal](https://www.automobiledirectory.com.mm/article/car-number-plate-by-township.html) and the [2023 repost](https://achawlaymyar.com/archives/85513) do not independently establish township assignments. The reports below establish prefix use only. Keep these five series under Yangon without township names or polygons until each match has independent support.
 
-| Prefix | Township | Independent example |
+| Prefix | Proposed township (unverified) | Example of prefix use |
 | --- | --- | --- |
 | YGN-9 | Tamwe | [Global New Light of Myanmar](https://www.gnlm.com.mm/fire-breaks-out-after-two-vehicles-collided-on-beily-bridge-in-yangon/) |
 | YGN-22 | Thingangyun | [Myanmar Digital News](https://mdn.gov.mm/my/mnttlettiungdeskii-pnnykiittnkhnmiunyn-neaimattngwngreaakkaa-dhaapttiukluykmukuulnsuumaaaaa) |

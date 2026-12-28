@@ -76,12 +76,13 @@ try {
   for (const [country, code, name, markers] of [
     ['cn', '甘P', 'Hezuo', 1],
     ['mya', 'MDY-17', 'Patheingyi', 0],
-    ['mya', 'YGN-22', 'Thingangyun', 0],
+    ['mya', 'YGN-22', 'Township unconfirmed', 0],
     ['wan', 'PHC', 'Port Harcourt', 1],
     ['ind', 'KL-86', 'Payyannur', 1],
     ['nep', 'KOSHI 01', 'Jhapa', 0],
     ['ind', 'KL-05', 'Kottayam', 1],
-    ['ind', 'DL-13', 'Surajmal Vihar', 1],
+    ['ind', 'DL-13', 'Rohini-II', 1],
+    ['ind', 'DL-12', 'Burari', 1],
     ['n', 'BL', 'Asker', 2],
     ['bh', 'SE', 'Santa Elena', 1],
     ['lar', '2', 'Bayda', 1],
@@ -96,7 +97,8 @@ try {
     await page.locator('.selection').waitFor({ state: 'attached' })
     assert.ok((await page.locator('.selection').textContent()).includes(name), code)
     assert.equal(await map.locator('.active .marker').count(), markers, code)
-    if (country === 'mya') assert.equal(await map.locator('.active path').count(), 1)
+    if (country === 'mya')
+      assert.equal(await map.locator('.active path').count(), code === 'YGN-22' ? 0 : 1)
     if (markers > 1) {
       const bounds = await map.boundingBox()
       for (const point of await map.locator('.active .marker').all()) {
@@ -106,6 +108,20 @@ try {
       }
     }
   }
+  await page.goto('/map/ind')
+  await page.getByRole('textbox', { name: 'Search area codes' }).fill('Surajmal Vihar')
+  await page.locator('.areas [data-area="DL-13"]').click()
+  assert.match(await page.locator('.selection h2').innerText(), /Rohini-II/)
+  await page.goto('/map/lar?shape=0&continent=Africa')
+  await page.waitForURL(
+    (url) =>
+      url.searchParams.get('area') === '17' &&
+      url.searchParams.get('continent') === 'Africa' &&
+      !url.searchParams.has('shape'),
+  )
+  assert.match(await page.locator('.selection h2').innerText(), /Ghadames/)
+  await page.goto('/map/f?area=989')
+  assert.match(await page.locator('.selection').innerText(), /Geographic reference/)
   await page.goto('/map/f')
   for (const code of ['971', '972', '973', '974', '976']) {
     await page
@@ -115,7 +131,8 @@ try {
       .waitFor({ state: 'attached' })
   }
   for (const [path, category, count] of [
-    ['ind', 'Place markers', 139],
+    ['ind', 'Place markers', 138],
+    ['f', 'Area codes', 101],
     ['nep?region=KOSHI', 'Region only', 6],
     ['a', 'Historical', 8],
     ['n', 'Special series', 23],

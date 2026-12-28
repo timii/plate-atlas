@@ -397,27 +397,27 @@
     },
     {
       "code": "DL-01",
-      "name": "Civil Lines (Khyber Pass) · Delhi",
-      "alias": "DL01"
+      "name": "Mall Road (Civil Lines) · Delhi",
+      "alias": "DL01 · Khyber Pass"
     },
     {
       "code": "DL-02",
-      "name": "IP Depot · Delhi",
-      "alias": "DL02"
+      "name": "Jam Nagar House / Kirby Place · Delhi",
+      "alias": "DL02 · Formerly IP Depot"
     },
     {
       "code": "DL-03",
-      "name": "Sheikh Sarai · Delhi",
-      "alias": "DL03"
+      "name": "Lado Sarai · Delhi",
+      "alias": "DL03 · Formerly Sheikh Sarai"
     },
     {
       "code": "DL-04",
-      "name": "Janakpuri · Delhi",
-      "alias": "DL04"
+      "name": "Hari Nagar · Delhi",
+      "alias": "DL04 · Formerly Janakpuri"
     },
     {
       "code": "DL-05",
-      "name": "Loni Road · Delhi",
+      "name": "Loni Road (East Gokulpur) · Delhi",
       "alias": "DL05"
     },
     {
@@ -447,18 +447,18 @@
     },
     {
       "code": "DL-11",
-      "name": "Rohini · Delhi",
+      "name": "Rohini-I · Delhi",
       "alias": "DL11"
     },
     {
       "code": "DL-12",
-      "name": "Vasant Vihar · Delhi",
-      "alias": "DL12"
+      "name": "Burari · Delhi",
+      "alias": "DL12 · Formerly Vasant Vihar"
     },
     {
       "code": "DL-13",
-      "name": "Surajmal Vihar · Delhi",
-      "alias": "DL13"
+      "name": "Rohini-II · Delhi",
+      "alias": "DL13 · Formerly Surajmal Vihar"
     },
     {
       "code": "KL-01",
