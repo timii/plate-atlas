@@ -1,0 +1,1 @@
+const h=2119,s=4e3,t=[{codes:["C"],path:"M2119 3638 1402 3678 952 3401 313 3617 375 4000Z",x:923,y:3653,r:229},{codes:["J"],path:"M1340 216 1087 39 871 177 1146 351Z",x:1084,y:177,r:114},{codes:["T"],path:"M401 380 493 233 88 0 0 253Z",x:154,y:176,r:120}],e={width:2119,height:4e3,shapes:t};export{e as default,s as height,t as shapes,h as width};
