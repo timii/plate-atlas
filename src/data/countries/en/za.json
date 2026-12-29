@@ -199,7 +199,8 @@
     },
     {
       "code": "CS",
-      "name": "Cape Agulhas Municipality (Western Cape)"
+      "name": "Cape Agulhas Municipality (Western Cape)",
+      "alias": "Bredasdorp"
     },
     {
       "code": "CT",
@@ -227,7 +228,8 @@
     },
     {
       "code": "CCT",
-      "name": "City of Cape Town municipal vehicles (Western Cape)"
+      "name": "City of Cape Town municipal vehicles (Western Cape)",
+      "kind": "special"
     }
   ],
   "groups": {

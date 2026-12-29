@@ -1,17 +1,26 @@
+import legacyUkraine from '@/data/ua-legacy.json'
+
+// Older links used phonetic transliterations. KK is still valid and now denotes Kyiv.
+export function ukraineArea(code: string) {
+  return Object.hasOwn(legacyUkraine, code)
+    ? legacyUkraine[code as keyof typeof legacyUkraine]
+    : code
+}
+
 // The atlas marks internal identifiers with a trailing question mark in the data.
 export function countryCodeLabel(code: string) {
   return code.replace(/\?$/, '*')
 }
 
-// Greek plates use letters with Latin lookalikes. Keep the original script in URLs and favorites.
-const plateLetters = 'αβεζηικμνορτυχ'
+// Accept the Greek and Ukrainian keyboard equivalents of letters printed on plates.
+const plateLetters = 'αβεζηικμνορτυχавеікмнорстх'
 export function seriesKey(value: string) {
   const code = value.trim().toLowerCase()
   if (/^[a-z]{2}[- ]?\d{2}$/.test(code)) return code.replace(/[- ]/, '')
   if (code.length !== 2) return code
   return code.replace(
-    /[αβεζηικμνορτυχ]/g,
-    (letter) => 'abezhikmnoptyx'[plateLetters.indexOf(letter)]!,
+    /./g,
+    (letter) => 'abezhikmnoptyxabeikmhopctx'[plateLetters.indexOf(letter)] ?? letter,
   )
 }
 

@@ -145,12 +145,22 @@ async function regions(key, features, identify, groups, scale, shapeIds = {}) {
 
 function locations() {
   const world = JSON.parse(source('world.geojson')).features
-  const iso = { uk: 'GBR', n: 'NOR', nam: 'NAM', gr: 'GRC', rl: 'LBN', ci: 'CIV', rks: 'KOS' }
+  const iso = {
+    al: 'ALB',
+    uk: 'GBR',
+    n: 'NOR',
+    nam: 'NAM',
+    gr: 'GRC',
+    rl: 'LBN',
+    ci: 'CIV',
+    rks: 'KOS',
+    lar: 'LBY',
+  }
   for (const [key, places] of Object.entries(config('places'))) {
     const country = world.find((f) => f.properties.ADM0_A3 === iso[key])
-    // Keep the Norwegian mainland in view. Svalbard codes stay in the list.
+    // Include Svalbard at its actual latitude. Exclude Jan Mayen and Bouvet Island.
     const coordinates = polygons(country.geometry).filter(
-      (p) => key !== 'n' || (p[0][0][1] > 57 && p[0][0][1] < 72),
+      (p) => key !== 'n' || (p[0][0][1] > 57 && p[0][0][0] > 0),
     )
     const geometry = { type: 'MultiPolygon', coordinates }
     const latitudes = Object.values(places).map((p) => p[2])
@@ -199,35 +209,72 @@ function poland() {
   writeRegions('pl', layers)
 }
 
+function townLayer(feature, prefix, places, scale) {
+  const { layer, point } = project([{ ...feature, properties: { id: prefix, codes: [] } }], scale)
+  const shapes = Object.entries(places[prefix]).map(([name, [id, lon, lat, codes]]) => {
+    const [x, y] = point([lon, lat])
+    return { id: String(id), name, codes, x, y, r: 0 }
+  })
+  return { ...layer, outline: layer.shapes[0].path, shapes }
+}
+
+function localOutlines() {
+  const places = config('child-places')
+  const { features } = JSON.parse(source('NPL.geojson'))
+  const layers = {}
+  // The 2020 survey uses a provisional name for Province 1.
+  for (const [prefix, province] of Object.entries({
+    KOSHI: 'Biratnagar',
+    BAGMATI: 'Bagmati',
+    SUDURPASHCHIM: 'Sudurpaschim',
+  })) {
+    const feature = features.find((f) => f.properties.shapeName === province)
+    if (!feature) throw new Error('Missing province ' + province)
+    layers[prefix] = townLayer(feature, prefix, places, 0.88)
+  }
+  writeRegions('nep', layers)
+
+  const hebron = JSON.parse(source('PSE.geojson')).features.find(
+    (f) => f.properties.shapeISO === 'PS-HBN',
+  )
+  if (!hebron) throw new Error('Missing Hebron governorate')
+  writeRegions('ps', { L: townLayer(hebron, 'L', places, 0.85) })
+}
+
 async function localTowns() {
   const places = config('child-places')
   // The atlas keys identify registration groups. ISO codes select the context outline.
   const regions = {
+    'MY-02': ['mal', 'K', 1],
     'MY-12': ['mal', 'S', 1],
     'MY-13': ['mal', 'Q', 1],
     'ZA-WC': ['za', 'WP', 0.84],
     'IN-MH': ['ind', 'MH', 0.94],
+    'IN-DL': ['ind', 'DL', 0.88],
     'IN-KL': ['ind', 'KL', 0.98],
+    'NG-RI': ['wan', 'RIVERS', 1],
     'NG-LA': ['wan', 'LAGOS', 0.99],
     'NG-FC': ['wan', 'FEDERAL CAPITAL TERRITORY', 0.99],
+    'ID-NT': ['ri', 'IDN-1235', 0.99],
+    'ID-KI': ['ri', 'IDN-1185', 1],
+    'ID-PA': ['ri', 'IDN-558', 1],
+    'ID-PB': ['ri', 'IDN-1933', 1],
+    'ID-BT': ['ri', 'IDN-1226', 0.99],
+    'ID-NB': ['ri', 'IDN-555', 0.99],
+    'ID-SN': ['ri', 'IDN-1236', 1],
+    'ID-SA': ['ri', 'IDN-513', 1],
+    'ID-SU': ['ri', 'IDN-381', 1],
     'ID-JI': ['ri', 'IDN-1233', 0.99],
     'ID-JT': ['ri', 'IDN-1224', 0.99],
     'ID-JB': ['ri', 'IDN-1223', 0.99],
-    'MN-049': ['mgl', 'СЭ', 0.65],
-    'MN-1': ['mgl', 'УА', 0.67],
   }
   const layers = {}
   for await (const f of records('ne.zip', 'ne_10m_admin_1_states_provinces')) {
     const region = regions[f.properties.iso_3166_2?.replaceAll('\0', '')]
     if (!region) continue
     const [key, prefix, scale] = region
-    const { layer, point } = project([{ ...f, properties: { id: prefix, codes: [] } }], scale)
-    const shapes = Object.entries(places[prefix]).map(([name, [geoname, lon, lat, codes]]) => {
-      const [x, y] = point([lon, lat])
-      return { id: String(geoname), name, codes, x, y, r: 0 }
-    })
     layers[key] ??= {}
-    layers[key][prefix] = { ...layer, outline: layer.shapes[0].path, shapes }
+    layers[key][prefix] = townLayer(f, prefix, places, scale)
   }
   for (const [key, prefix] of Object.values(regions)) {
     if (!layers[key]?.[prefix]) throw new Error('Missing regional outline ' + prefix)
@@ -266,7 +313,7 @@ function townships() {
         throw new Error('Missing township ' + id)
       }
     }
-    // Outlying islands in the source would make the two Yangon townships nearly invisible.
+    // Outlying islands in the source would make the Yangon townships nearly invisible.
     const points = shapes.flatMap((s) => [...s.path.matchAll(/(\d+) (\d+)/g)])
     const xs = points.map((m) => Number(m[1]))
     const ys = points.map((m) => Number(m[2]))
@@ -317,47 +364,159 @@ async function capitals() {
 
   // Reuse the rectangular projection of the existing Natural Earth layers.
   const places = {
-    BLZ: ['bh', 'Belmopan', 3582672, -88.76401, 17.25376, ['BMP']],
-    TKM: ['tm', 'Ashgabat', 162183, 58.38333, 37.95, ['AG']],
+    BLZ: [
+      'bh',
+      [
+        ['Belmopan', 3582672, -88.76401, 17.25376, ['BMP']],
+        ['Belize City', 3582677, -88.19756, 17.49952, ['BC']],
+        ['Benque Viejo del Carmen', 3582662, -89.13917, 17.075, ['BVO']],
+        ['Dangriga', 3582228, -88.23313, 16.9697, ['DGA']],
+        ['Punta Gorda', 3581398, -88.8097, 16.09835, ['PG']],
+        ['Santa Elena', 3581143, -89.05462, 17.16142, ['SE']],
+        ['San Ignacio', 3581194, -89.0696, 17.1588, ['SI']],
+        ['San Pedro', 3581164, -87.9659, 17.91598, ['SP']],
+      ],
+    ],
+    TKM: [
+      'tm',
+      [
+        ['Ashgabat', 162183, 58.38333, 37.95, ['AG']],
+        ['Arkadag', 13526673, 58.06777, 38.06969, ['AK']],
+      ],
+    ],
+    AGO: ['ang', [['Lobito', 3347939, 13.53601, -12.3644, ['LTO']]]],
+    COG: [
+      'rcb',
+      [
+        ['Nkayi', 8521334, 13.2859, -4.18396, ['1']],
+        ['Ouesso', 2255564, 16.05167, 1.61361, ['3']],
+        ['Dolisie', 2258261, 12.66664, -4.19834, ['10']],
+      ],
+    ],
+    PRK: [
+      'prk',
+      [
+        ['Nampo', 1873757, 125.40778, 38.7375, ['남포']],
+        ['Kaesong', 1876373, 126.55444, 37.97083, ['개성']],
+      ],
+    ],
+    IRQ: ['irq', [['Halabja', 96205, 45.98611, 35.17778, ['23']]]],
+    IDN: [
+      'ri',
+      [
+        ['Jakarta', 1642911, 106.84513, -6.21462, ['B']],
+        ['Tangerang', 1625084, 106.63, -6.17806, ['B']],
+        ['South Tangerang', 8581443, 106.71789, -6.28862, ['B']],
+        ['Bekasi', 1649378, 106.9896, -6.2349, ['B']],
+        ['Depok', 1645524, 106.81861, -6.4, ['B']],
+      ],
+    ],
+    MNE: [
+      'mne',
+      [
+        ['Berane', 3199071, 19.87281, 42.84333, ['BA']],
+        ['Plav', 3193228, 19.94415, 42.5969, ['PL']],
+        ['Podgorica', 3193044, 19.26309, 42.44124, ['PG']],
+        ['Gusinje', 3199463, 19.83389, 42.56194, ['GS']],
+        ['Petnjica', 3220594, 19.96364, 42.90966, ['PT']],
+        ['Tuzi', 3188584, 19.3297, 42.36578, ['TZ']],
+        ['Golubovci', 3200422, 19.23104, 42.3352, ['ZT']],
+      ],
+    ],
     IRN: [
       'ir',
-      'Tehran',
-      112931,
-      51.42151,
-      35.69439,
-      atlas('ir')
-        .filter((e) => e.name.startsWith('Tehran City'))
-        .map((e) => e.code),
+      [
+        [
+          'Tehran',
+          112931,
+          51.42151,
+          35.69439,
+          atlas('ir')
+            .filter((e) => e.name.startsWith('Tehran City'))
+            .map((e) => e.code),
+        ],
+      ],
     ],
   }
   const countries = new Map(Object.keys(places).map((iso) => [iso, []]))
   for await (const f of records('ne.zip', 'ne_10m_admin_1_states_provinces')) {
     countries.get(f.properties.adm0_a3)?.push(f)
   }
+  // The regional view uses only three of the source governorates for its extent.
+  countries.set(
+    'Kurdistan',
+    countries
+      .get('IRQ')
+      .filter((f) =>
+        ['IQ-AR', 'IQ-DA', 'IQ-SU'].includes(f.properties.iso_3166_2.replaceAll('\0', '')),
+      ),
+  )
+  places.Kurdistan = ['irq kr', places.IRQ[1]]
   for (const [iso, features] of countries) {
-    const [key, name, geoname, lon, lat, codes] = places[iso]
+    const [key, towns] = places[iso]
     const layer = JSON.parse(readFileSync('src/data/maps/' + key + '.json'))
     const [west, south, east, north] = topology({
       areas: { type: 'FeatureCollection', features },
     }).bbox
-    const x = Math.round((layer.width * (lon - west)) / (east - west))
-    const y = Math.round((layer.height * (north - lat)) / (north - south))
-    const id = String(geoname)
-    const city = codes.length > 1 ? name : undefined
-    layer.shapes = layer.shapes.filter((shape) => shape.id !== id)
-    layer.shapes.push({ id, name, city, codes, x, y, r: 0 })
+    const point = ([lon, lat]) => [
+      Math.round((layer.width * (lon - west)) / (east - west)),
+      Math.round((layer.height * (north - lat)) / (north - south)),
+    ]
+    layer.shapes = layer.shapes.filter((shape) => shape.path)
+    if (iso === 'MNE') {
+      // These outlines predate municipal splits. Each town has its own marker.
+      for (const [index, name, related] of [
+        [2, 'Berane and Petnjica', ['BA', 'PT']],
+        [3, 'Plav and Gusinje', ['PL', 'GS']],
+        [11, 'Podgorica, Tuzi and Zeta', ['PG', 'TZ', 'ZT']],
+      ]) {
+        Object.assign(layer.shapes[index], { codes: [], name, related })
+      }
+    }
+    if (iso === 'BLZ') {
+      // Simplifying the narrow south of Ambergris Caye cut San Pedro out of its district.
+      const district = features.find(
+        (feature) => feature.properties.iso_3166_2.replaceAll('\0', '') === 'BZ-BZ',
+      )
+      const target = layer.shapes.find((shape) => shape.codes.includes('BZ'))
+      target.path = polygons(district.geometry)
+        .flat()
+        .map((ring) => 'M' + ring.map(point).flat().join(' ') + 'Z')
+        .join('')
+    }
+    for (const [name, geoname, lon, lat, codes] of towns) {
+      const [x, y] = point([lon, lat])
+      const id = String(geoname)
+      const city = codes.length > 1 ? name : undefined
+      layer.shapes.push({ id, name, city, codes, x, y, r: 0 })
+    }
     output(key, layer)
   }
 }
 
-if (process.argv[3] === '--townships') {
+if (process.argv[3] === '--districts') {
+  const { districts, mongolia } = await import('./districts.js')
+  await districts(records, project, output, atlas)
+  writeRegions('mgl', mongolia(source, project, output, townLayer, config('child-places')))
+} else if (process.argv[3] === '--provinces') {
+  const { provinceUpdates } = await import('./boundaries.js')
+  provinceUpdates(source, project, atlas, output)
+} else if (process.argv[3] === '--boundaries') {
+  const { boundaries } = await import('./boundaries.js')
+  await boundaries(source, records, project, atlas, output)
+} else if (process.argv[3] === '--townships') {
   townships()
 } else if (process.argv[3] === '--towns') {
   locations()
+} else if (process.argv[3] === '--local-outlines') {
+  localOutlines()
 } else if (process.argv[3] === '--local-towns') {
   await localTowns()
 } else if (process.argv[3] === '--capitals') {
   await capitals()
+} else if (process.argv[3] === '--morocco') {
+  const { morocco } = await import('./morocco.js')
+  morocco(source, project, writeRegions, config)
 } else if (process.argv[3] === '--china') {
   const { china } = await import('./china.js')
   await china(records, project, writeRegions, config, atlas)

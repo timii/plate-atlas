@@ -83,7 +83,9 @@
     },
     {
       "code": "22",
-      "name": "Republic of Artsakh (Արցախի Հանրապետություն)"
+      "name": "Former Artsakh assignment (Nagorno-Karabakh)",
+      "alias": "Արցախի Հանրապետություն",
+      "kind": "historical"
     },
     {
       "code": "23",
@@ -247,7 +249,9 @@
     },
     {
       "code": "90",
-      "name": "Republic of Artsakh (Արցախի Հանրապետություն)"
+      "name": "Former Artsakh assignment (Nagorno-Karabakh)",
+      "alias": "Արցախի Հանրապետություն",
+      "kind": "historical"
     }
   ]
 }

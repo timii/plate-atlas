@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the department code shown in the right-side blue band of the plate, next to the regional logo, separate from the main serial.",
+  "format": "The right blue band shows a department number and regional logo. Drivers can choose the department. The five overseas departments appear below Corsica at different scales. Other overseas numbers are geographic references with no verified plate link.",
   "entries": [
     {
       "code": "01",
@@ -407,35 +407,43 @@
     },
     {
       "code": "975",
-      "name": "Saint Pierre and Miquelon (Département de Saint Pierre and Miquelon)"
+      "name": "Saint Pierre and Miquelon · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "977",
-      "name": "Saint-Barthélemy (Département de Saint-Barthélemy)"
+      "name": "Saint-Barthélemy · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "978",
-      "name": "Saint-Martin (Département de Saint-Martin)"
+      "name": "Saint-Martin · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "984",
-      "name": "French Southern and Antarctic Lands (Département de French Southern and Antarctic Lands)"
+      "name": "French Southern and Antarctic Lands · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "986",
-      "name": "Wallis and Futuna (Département de Wallis and Futuna)"
+      "name": "Wallis and Futuna · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "987",
-      "name": "French Polynesia (Département de French Polynesia)"
+      "name": "French Polynesia · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "988",
-      "name": "New Caledonia (Département de New Caledonia)"
+      "name": "New Caledonia · Geographic reference",
+      "kind": "reference"
     },
     {
       "code": "989",
-      "name": "Clipperton Atoll (Département de Clipperton Atoll)"
+      "name": "Clipperton Atoll · Geographic reference",
+      "kind": "reference"
     }
   ]
 }

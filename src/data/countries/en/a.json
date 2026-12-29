@@ -3,7 +3,8 @@
   "entries": [
     {
       "code": "A",
-      "name": "Federal officials"
+      "name": "Federal officials",
+      "kind": "special"
     },
     {
       "code": "AM",
@@ -20,19 +21,23 @@
     },
     {
       "code": "BB",
-      "name": "Bundesbahnen (Federal Railways)"
+      "name": "Bundesbahnen (Federal Railways)",
+      "kind": "special"
     },
     {
       "code": "BD",
-      "name": "Kraftfahrlinien Bundesbus (Bus Service)"
+      "name": "Kraftfahrlinien Bundesbus (Bus Service)",
+      "kind": "special"
     },
     {
       "code": "BG",
-      "name": "Bundesgendarmerie (Federal gendarmerie)"
+      "name": "Bundesgendarmerie (Federal gendarmerie)",
+      "kind": "special"
     },
     {
       "code": "BH",
-      "name": "Bundesheer (Federal Army)"
+      "name": "Bundesheer (Federal Army)",
+      "kind": "special"
     },
     {
       "code": "BL",
@@ -48,7 +53,8 @@
     },
     {
       "code": "BP",
-      "name": "Bundespolizei (Federal police)"
+      "name": "Bundespolizei (Federal police)",
+      "kind": "special"
     },
     {
       "code": "BR",
@@ -80,7 +86,8 @@
     },
     {
       "code": "FB",
-      "name": "Feldbach"
+      "name": "Feldbach",
+      "kind": "historical"
     },
     {
       "code": "FE",
@@ -88,7 +95,8 @@
     },
     {
       "code": "FF",
-      "name": "Fürstenfeld"
+      "name": "Fürstenfeld",
+      "kind": "historical"
     },
     {
       "code": "FK",
@@ -100,11 +108,13 @@
     },
     {
       "code": "FV",
-      "name": "Finanzverwaltung (Financial Administration)"
+      "name": "Finanzverwaltung (Financial Administration)",
+      "kind": "special"
     },
     {
       "code": "FW",
-      "name": "Feuerwehr (Fire brigade)"
+      "name": "Feuerwehr (Fire brigade)",
+      "kind": "special"
     },
     {
       "code": "G",
@@ -125,7 +135,8 @@
     },
     {
       "code": "GK",
-      "name": "Consular corps in Styria"
+      "name": "Consular corps in Styria",
+      "kind": "special"
     },
     {
       "code": "GM",
@@ -149,7 +160,8 @@
     },
     {
       "code": "HB",
-      "name": "Hartberg"
+      "name": "Hartberg",
+      "kind": "historical"
     },
     {
       "code": "HE",
@@ -189,11 +201,13 @@
     },
     {
       "code": "JU",
-      "name": "Judenburg"
+      "name": "Judenburg",
+      "kind": "historical"
     },
     {
       "code": "JW",
-      "name": "Justizwache (Justice police)"
+      "name": "Justizwache (Justice police)",
+      "kind": "special"
     },
     {
       "code": "K",
@@ -213,11 +227,13 @@
     },
     {
       "code": "KF",
-      "name": "Knittelfeld"
+      "name": "Knittelfeld",
+      "kind": "historical"
     },
     {
       "code": "KK",
-      "name": "Consular corps in Carinthia"
+      "name": "Consular corps in Carinthia",
+      "kind": "special"
     },
     {
       "code": "KL",
@@ -301,11 +317,13 @@
     },
     {
       "code": "MZ",
-      "name": "Mürzzuschlag"
+      "name": "Mürzzuschlag",
+      "kind": "historical"
     },
     {
       "code": "N",
-      "name": "Lower Austria official"
+      "name": "Lower Austria official",
+      "kind": "special"
     },
     {
       "code": "ND",
@@ -317,7 +335,8 @@
     },
     {
       "code": "O",
-      "name": "Upper Austria official"
+      "name": "Upper Austria official",
+      "kind": "special"
     },
     {
       "code": "OP",
@@ -341,11 +360,13 @@
     },
     {
       "code": "PT",
-      "name": "Post & Telekom Austria (national mail and phone company)"
+      "name": "Post & Telekom Austria (national mail and phone company)",
+      "kind": "special"
     },
     {
       "code": "RA",
-      "name": "Bad Radkersburg"
+      "name": "Bad Radkersburg",
+      "kind": "historical"
     },
     {
       "code": "RE",
@@ -377,7 +398,8 @@
     },
     {
       "code": "SK",
-      "name": "Consular corps in Salzburg"
+      "name": "Consular corps in Salzburg",
+      "kind": "special"
     },
     {
       "code": "SL",
@@ -397,7 +419,8 @@
     },
     {
       "code": "ST",
-      "name": "Styria official"
+      "name": "Styria official",
+      "kind": "special"
     },
     {
       "code": "SV",
@@ -413,7 +436,8 @@
     },
     {
       "code": "T",
-      "name": "Tirol official"
+      "name": "Tirol official",
+      "kind": "special"
     },
     {
       "code": "TA",
@@ -421,11 +445,13 @@
     },
     {
       "code": "TD",
-      "name": "Diplomatic corps in Tirol"
+      "name": "Diplomatic corps in Tirol",
+      "kind": "special"
     },
     {
       "code": "TK",
-      "name": "Consular corps in Tirol"
+      "name": "Consular corps in Tirol",
+      "kind": "special"
     },
     {
       "code": "TU",
@@ -437,7 +463,8 @@
     },
     {
       "code": "V",
-      "name": "Vorarlberg official"
+      "name": "Vorarlberg official",
+      "kind": "special"
     },
     {
       "code": "VB",
@@ -445,7 +472,8 @@
     },
     {
       "code": "VD",
-      "name": "Diplomatic corps in Vorarlberg"
+      "name": "Diplomatic corps in Vorarlberg",
+      "kind": "special"
     },
     {
       "code": "VI",
@@ -473,11 +501,13 @@
     },
     {
       "code": "WD",
-      "name": "Diplomatic corps in Vienna"
+      "name": "Diplomatic corps in Vienna",
+      "kind": "special"
     },
     {
       "code": "WK",
-      "name": "Consular corps in Vienna"
+      "name": "Consular corps in Vienna",
+      "kind": "special"
     },
     {
       "code": "WE",
@@ -522,7 +552,8 @@
     },
     {
       "code": "ZW",
-      "name": "Zollwache (Customs officials)"
+      "name": "Zollwache (Customs officials)",
+      "kind": "special"
     }
   ]
 }

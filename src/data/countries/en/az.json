@@ -63,7 +63,8 @@
     },
     {
       "code": "17",
-      "name": "Davachi (Dəvəçi)"
+      "name": "Shabran (Şabran)",
+      "alias": "Davachi Dəvəçi"
     },
     {
       "code": "18",
@@ -95,11 +96,13 @@
     },
     {
       "code": "25",
-      "name": "Khanlar (Xanlar)"
+      "name": "Goygol (Göygöl)",
+      "alias": "Khanlar Xanlar"
     },
     {
       "code": "26",
-      "name": "Khankandi (Xankəndi)"
+      "name": "Khankandi (Xankəndi)",
+      "alias": "Khankendi Stepanakert"
     },
     {
       "code": "27",
@@ -275,7 +278,8 @@
     },
     {
       "code": "70",
-      "name": "Nakhchivan city (Naxçıvan)"
+      "name": "Nakhchivan city (Naxçıvan)",
+      "kind": "historical"
     },
     {
       "code": "71",
@@ -286,12 +290,38 @@
       "name": "Culfa (Culfa rayonu)"
     },
     {
+      "code": "73",
+      "name": "Sadarak (Sədərək)"
+    },
+    {
+      "code": "74",
+      "name": "Kangarli (Kəngərli)"
+    },
+    {
+      "code": "75",
+      "name": "Nakhchivan city (Naxçıvan)"
+    },
+    {
+      "code": "77",
+      "name": "Baku (Bakı)"
+    },
+    {
       "code": "85",
-      "name": "Nakhchivan (Naxçıvan)"
+      "name": "Nakhchivan Autonomous Republic (Naxçıvan)",
+      "kind": "historical"
+    },
+    {
+      "code": "88",
+      "name": "Baku (Bakı)"
     },
     {
       "code": "90",
       "name": "Baku (Bakı)"
+    },
+    {
+      "code": "99",
+      "name": "Nationwide series",
+      "kind": "special"
     }
   ]
 }

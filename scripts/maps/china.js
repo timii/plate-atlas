@@ -17,7 +17,11 @@ export async function china(records, project, writeRegions, config, atlas) {
     )
     const shapes = Object.entries(places).map(([name, [id, lon, lat, codes]]) => {
       for (const code of codes) {
-        if (!code.startsWith(prefix) || !entries.get(code)?.startsWith(name))
+        const locations = entries.get(code)?.split(' (')[0].split(' / ')
+        if (
+          !code.startsWith(prefix) ||
+          !locations?.some((p) => p === name || p.startsWith(name + ' '))
+        )
           throw new Error('Unmatched Chinese city code ' + code)
       }
       const [x, y] = point([lon, lat])

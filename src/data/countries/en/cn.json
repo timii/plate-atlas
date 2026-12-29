@@ -555,7 +555,8 @@
     },
     {
       "code": "冀X",
-      "name": "Xiong'an (雄安)"
+      "name": "Xiong'an (雄安)",
+      "alias": "Rongcheng"
     },
     {
       "code": "黑A",
@@ -751,7 +752,8 @@
     },
     {
       "code": "鄂P",
-      "name": "Shennongjia (神农架)"
+      "name": "Shennongjia (神农架)",
+      "alias": "Songbai"
     },
     {
       "code": "鄂Q",
@@ -1033,7 +1035,8 @@
     },
     {
       "code": "青C",
-      "name": "Haibei (海北)"
+      "name": "Haibei (海北)",
+      "alias": "Xihai"
     },
     {
       "code": "青D",
@@ -1042,11 +1045,13 @@
     },
     {
       "code": "青E",
-      "name": "Hainan Tibetan Prefecture (海南州)"
+      "name": "Hainan Tibetan Prefecture (海南州)",
+      "alias": "Qabqa"
     },
     {
       "code": "青F",
-      "name": "Golog (果洛)"
+      "name": "Golog (果洛)",
+      "alias": "Dawu"
     },
     {
       "code": "青G",
@@ -1523,7 +1528,8 @@
     },
     {
       "code": "蒙F",
-      "name": "Hinggan (兴安)"
+      "name": "Hinggan (兴安)",
+      "alias": "Ulanhot"
     },
     {
       "code": "蒙G",
@@ -1531,7 +1537,8 @@
     },
     {
       "code": "蒙H",
-      "name": "Xilingol (锡林郭勒)"
+      "name": "Xilingol (锡林郭勒)",
+      "alias": "Xilinhot"
     },
     {
       "code": "蒙J",
@@ -1547,7 +1554,8 @@
     },
     {
       "code": "蒙M",
-      "name": "Alxa (阿拉善)"
+      "name": "Alxa (阿拉善)",
+      "alias": "Bayanhot"
     },
     {
       "code": "宁A",
@@ -1591,7 +1599,8 @@
     },
     {
       "code": "藏F",
-      "name": "Ngari (阿里)"
+      "name": "Ngari (阿里)",
+      "alias": "Shiquanhe"
     },
     {
       "code": "藏G",
@@ -1615,11 +1624,13 @@
     },
     {
       "code": "新E",
-      "name": "Bortala / Shuanghe (博尔塔拉 / 双河)"
+      "name": "Bortala / Shuanghe (博尔塔拉 / 双河)",
+      "alias": "Bole"
     },
     {
       "code": "新F",
-      "name": "Ili / Kokdala (伊犁 / 可克达拉)"
+      "name": "Ili / Kokdala (伊犁 / 可克达拉)",
+      "alias": "Yining"
     },
     {
       "code": "新G",
@@ -1643,7 +1654,8 @@
     },
     {
       "code": "新M",
-      "name": "Bayingolin / Tiemenguan (巴音郭楞 / 铁门关)"
+      "name": "Bayingolin / Tiemenguan (巴音郭楞 / 铁门关)",
+      "alias": "Korla"
     },
     {
       "code": "新N",

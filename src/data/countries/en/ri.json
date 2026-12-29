@@ -3,7 +3,8 @@
   "entries": [
     {
       "code": "A",
-      "name": "Banten (Provinsi Banten)"
+      "name": "Banten (Serang, Cilegon, Lebak and Pandeglang)",
+      "alias": "Serang Cilegon"
     },
     {
       "code": "AA",
@@ -31,7 +32,8 @@
     },
     {
       "code": "B",
-      "name": "Greater Jakarta (Jabodetabek)"
+      "name": "Greater Jakarta (Jabodetabek)",
+      "alias": "Tangerang South Tangerang Bekasi Depok"
     },
     {
       "code": "BA",
@@ -189,11 +191,13 @@
     },
     {
       "code": "KT",
-      "name": "East Kalimantan (Kalimantan Timur)"
+      "name": "East Kalimantan (Kalimantan Timur)",
+      "alias": "Samarinda Balikpapan"
     },
     {
       "code": "KU",
-      "name": "North Kalimantan (Kalimantan Utara)"
+      "name": "North Kalimantan (Kalimantan Utara)",
+      "alias": "Tarakan Tanjung Selor"
     },
     {
       "code": "L",
@@ -216,27 +220,33 @@
     },
     {
       "code": "PA",
-      "name": "Papua (Provinsi Papua)"
+      "name": "Papua (Provinsi Papua)",
+      "alias": "Jayapura"
     },
     {
       "code": "PB",
-      "name": "West Papua (Papua Barat)"
+      "name": "West Papua (Papua Barat)",
+      "alias": "Manokwari"
     },
     {
       "code": "PG",
-      "name": "Highland Papua (Papua Pegunungan)"
+      "name": "Highland Papua (Papua Pegunungan)",
+      "alias": "Wamena"
     },
     {
       "code": "PS",
-      "name": "South Papua (Papua Selatan)"
+      "name": "South Papua (Papua Selatan)",
+      "alias": "Merauke"
     },
     {
       "code": "PT",
-      "name": "Central Papua (Papua Tengah)"
+      "name": "Central Papua (Papua Tengah)",
+      "alias": "Nabire"
     },
     {
       "code": "PY",
-      "name": "Southwest Papua (Papua Barat Daya)"
+      "name": "Southwest Papua (Papua Barat Daya)",
+      "alias": "Sorong"
     },
     {
       "code": "R",
@@ -310,6 +320,23 @@
     "IDN-381": [
       "BB",
       "BK"
+    ],
+    "IDN-1185": [
+      "KT",
+      "KU"
+    ],
+    "IDN-558": [
+      "PA",
+      "PG",
+      "PS",
+      "PT"
+    ],
+    "IDN-1933": [
+      "PB",
+      "PY"
+    ],
+    "IDN-1226": [
+      "A"
     ]
   }
 }

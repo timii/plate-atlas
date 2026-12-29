@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
+import { codeCoverage, countCoverage } from '../src/components/map/coverage.js'
 
 const data = (file) => new URL('../src/data/' + file, import.meta.url)
 const read = (file) => JSON.parse(readFileSync(data(file + '.json'), 'utf8'))
@@ -98,14 +99,55 @@ test('each local code opens exactly one parent and each child shape belongs to t
         if (!shape.codes.length && !shape.prefix) blanks++
       }
     }
-    total += entries.size
+    const coverage = codeCoverage(details, country, layers)
+    const counts = countCoverage(coverage)
+    assert.equal(counts.boundary + counts.marker, direct.size, key)
+    assert.equal(
+      Object.values(counts).reduce((a, b) => a + b, 0),
+      details.entries.filter((entry) => entry.kind !== 'reference').length,
+      key,
+    )
+    total += coverage.size
     located += direct.size
   }
   t.diagnostic(
     `${total} codes, ${located} located, ${groupsSeen} groups, ${blanks} unassigned outlines`,
   )
   // Investigate losses before updating these floors. A new unverified outline may be intentional.
-  assert.ok(total >= 5990 && located >= 5579 && groupsSeen >= 76 && blanks <= 81)
+  assert.ok(total >= 6272 && located >= 6154 && groupsSeen >= 84 && blanks <= 55)
+})
+
+test('shared series and town references do not imply district-wide coverage', () => {
+  const libya = read('maps/lar')
+  assert.ok(libya.outline && libya.shapes.every((s) => !s.path))
+  const located = new Set(libya.shapes.flatMap((s) => s.codes))
+  assert.deepEqual(
+    read('countries/en/lar')
+      .entries.filter((e) => !located.has(e.code))
+      .map((e) => e.code),
+    ['11', '37', '45', '55'],
+  )
+  const towns = read('maps/bh').shapes.filter((s) => !s.path)
+  assert.equal(towns.length, 8)
+  assert.equal(towns.find((s) => s.codes.includes('SE')).id, '3581143')
+  assert.equal(towns.find((s) => s.codes.includes('SP')).id, '3581164')
+  const shared = read('maps/n').shapes.filter((s) => s.codes.includes('BL'))
+  assert.deepEqual(
+    shared.map((s) => s.name),
+    ['Asker', 'Bærum'],
+  )
+  assert.deepEqual(shared[0].codes, shared[1].codes)
+  assert.equal(shared[0].codes.length, 13)
+  const delhi = read('subregions/ind').DL.shapes
+  assert.equal(delhi.length, 13)
+  assert.deepEqual(delhi.find((s) => s.name === 'Rohini').codes, ['DL-11', 'DL-13'])
+  assert.deepEqual(delhi.find((s) => s.name === 'Burari').codes, ['DL-12'])
+  assert.deepEqual(
+    delhi.filter((s) => s.codes.includes('DL-02')).map((s) => s.name),
+    ['Jam Nagar House', 'Kirby Place'],
+  )
+  assert.ok(!delhi.some((s) => ['Vasant Vihar', 'Surajmal Vihar'].includes(s.name)))
+  assert.equal(delhi.find((s) => s.codes.includes('DL-11')).name, 'Rohini')
 })
 
 test('a local series can differ from its parent and a grouping need not claim an issuing border', () => {
@@ -160,12 +202,23 @@ test('local towns stay within their group and do not claim registration boundari
       .map((s) => s.name)
   assert.deepEqual(towns('ind', 'KL', 'KL-05'), ['Kottayam'])
   assert.deepEqual(towns('ind', 'KL', 'KL-15'), [])
+  assert.deepEqual(towns('ind', 'KL', 'KL-77'), ['Perambra'])
+  assert.deepEqual(towns('ind', 'KL', 'KL-07'), ['Kakkanad'])
+  assert.deepEqual(towns('nep', 'KOSHI', 'KOSHI 01'), ['Birtamod'])
+  assert.deepEqual(towns('nep', 'SUDURPASHCHIM', 'SUDURPASHCHIM 03'), ['Dipayal'])
+  assert.deepEqual(towns('ps', 'L', 'N'), ['Yatta'])
+  assert.deepEqual(towns('wan', 'RIVERS', 'NCH'), ['Ogale'])
+  assert.equal(new Set(read('subregions/wan').RIVERS.shapes.flatMap((s) => s.codes)).size, 23)
   assert.deepEqual(towns('ind', 'MH', 'MH-48'), ['Virar'])
   assert.deepEqual(towns('wan', 'LAGOS', 'KJA'), ['Ikeja'])
   assert.deepEqual(towns('wan', 'LAGOS', 'EKY'), ['Ikoyi'])
   assert.deepEqual(towns('wan', 'LAGOS', 'KTU'), [])
+  assert.deepEqual(towns('wan', 'LAGOS', 'AGL'), ['Ajegunle'])
+  assert.deepEqual(towns('wan', 'LAGOS', 'KSF'), ['Ojota'])
+  assert.deepEqual(towns('wan', 'LAGOS', 'JJJ'), ['Ojo'])
   assert.deepEqual(towns('wan', 'FEDERAL CAPITAL TERRITORY', 'ABC'), ['Abuja'])
   assert.deepEqual(towns('mgl', 'УА', 'НА'), ['Nalaikh'])
+  assert.deepEqual(towns('mgl', 'УА', 'БН'), ['Baganuur'])
   assert.deepEqual(towns('ri', 'IDN-1233', 'M'), ['Bangkalan', 'Sampang', 'Pamekasan', 'Sumenep'])
   assert.deepEqual(towns('ri', 'IDN-1233', 'L'), ['Surabaya'])
 })
@@ -181,4 +234,28 @@ test('only documented Myanmar townships are selectable inside the regional outli
     'MMR.013.004.011': ['YGN-38'],
   })
   assert.deepEqual(assignments(MDY), { 'MMR.010.001.007': ['MDY-17'] })
+})
+
+test('coverage distinguishes missing geography from references and special plates', () => {
+  const report = (key) =>
+    codeCoverage(
+      read('countries/en/' + key),
+      read('maps/' + key),
+      subregions.includes(key) ? read('subregions/' + key) : {},
+    )
+  const france = report('f')
+  assert.equal(france.size, 101)
+  assert.equal(france.has('989'), false)
+  for (const code of ['YGN-9', 'YGN-22', 'YGN-36', 'YGN-41', 'YGN-44'])
+    assert.equal(report('mya').get(code), 'parent')
+  const india = report('ind')
+  assert.equal(india.get('DL'), 'boundary')
+  assert.equal(india.get('DL-11'), 'marker')
+  assert.equal(india.get('KL-15'), 'special')
+  assert.equal(india.get('KL-77'), 'marker')
+  assert.equal(report('a').get('FB'), 'historical')
+  assert.equal(report('n').get('EL'), 'special')
+  assert.equal(report('n').get('BL'), 'marker')
+  assert.equal(report('lar').get('11'), 'unresolved')
+  assert.equal(countCoverage(report('nep'), read('countries/en/nep').groups.KOSHI).marker, 6)
 })

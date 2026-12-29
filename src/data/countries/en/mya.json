@@ -62,12 +62,32 @@
       "name": "Yangon Region (ရန်ကုန်တိုင်းဒေသကြီး)"
     },
     {
+      "code": "YGN-9",
+      "name": "Yangon Region · Township unconfirmed"
+    },
+    {
       "code": "YGN-13",
       "name": "North Dagon Township (Yangon)"
     },
     {
+      "code": "YGN-22",
+      "name": "Yangon Region · Township unconfirmed"
+    },
+    {
+      "code": "YGN-36",
+      "name": "Yangon Region · Township unconfirmed"
+    },
+    {
       "code": "YGN-38",
       "name": "Dagon Township (Yangon)"
+    },
+    {
+      "code": "YGN-41",
+      "name": "Yangon Region · Township unconfirmed"
+    },
+    {
+      "code": "YGN-44",
+      "name": "Yangon Region · Township unconfirmed"
     },
     {
       "code": "MDY-17",
@@ -76,8 +96,13 @@
   ],
   "groups": {
     "YGN": [
+      "YGN-9",
       "YGN-13",
-      "YGN-38"
+      "YGN-22",
+      "YGN-36",
+      "YGN-38",
+      "YGN-41",
+      "YGN-44"
     ],
     "MDY": ["MDY-17"]
   }

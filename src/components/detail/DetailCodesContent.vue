@@ -21,6 +21,9 @@ const { mappedDetailsLength, allDetailsLength, mappedDetails, searchTerm, sortMo
   storeToRefs(detailsStore)
 
 const sortDropdownOpen = ref(false)
+const hasReferences = computed(() =>
+  detailsStore.details.some((entry) => entry.kind === 'reference'),
+)
 const exampleCount = computed(() =>
   detailsStore.exampleImages.reduce((count, group) => count + group.images.length, 0),
 )
@@ -86,7 +89,8 @@ function onSortToggle(nextOpen: boolean) {
       <template #footer>
         <div class="summary">
           <p class="count">
-            <span>{{ mappedDetailsLength }}</span> of <span>{{ allDetailsLength }}</span> codes
+            <span>{{ mappedDetailsLength }}</span> of <span>{{ allDetailsLength }}</span>
+            {{ hasReferences ? 'entries' : 'codes' }}
           </p>
           <button v-if="exampleCount" type="button" class="examples-link" @click="showExamples">
             Plate examples ({{ exampleCount }})

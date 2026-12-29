@@ -1,5 +1,5 @@
 {
-  "format": "The state or territory is printed on the plate. The first letters can identify a local office or council. Local codes are listed for Lagos and the Federal Capital Territory.",
+  "format": "The state or territory is printed on the plate. The first letters can identify a local office or council. Local codes are listed for Lagos, Rivers and the Federal Capital Territory.",
   "entries": [
     {
       "code": "ABIA",
@@ -179,7 +179,8 @@
     },
     {
       "code": "AGL",
-      "name": "Ajeromi-Ifelodun · Lagos"
+      "name": "Ajeromi-Ifelodun · Lagos",
+      "alias": "Ajegunle"
     },
     {
       "code": "AKD",
@@ -227,7 +228,8 @@
     },
     {
       "code": "KSF",
-      "name": "Kosofe · Lagos"
+      "name": "Kosofe · Lagos",
+      "alias": "Ojota"
     },
     {
       "code": "KTU",
@@ -252,6 +254,99 @@
     {
       "code": "SMK",
       "name": "Somolu (Shomolu) · Lagos"
+    },
+    {
+      "code": "ABM",
+      "name": "Akuku-Toru (Abonnema) · Rivers"
+    },
+    {
+      "code": "ABU",
+      "name": "Abua/Odual (Abua) · Rivers"
+    },
+    {
+      "code": "AFM",
+      "name": "Oyigbo (Afam) · Rivers"
+    },
+    {
+      "code": "AHD",
+      "name": "Ahoada East (Ahoada) · Rivers"
+    },
+    {
+      "code": "BER",
+      "name": "Omuma (Eberi) · Rivers"
+    },
+    {
+      "code": "BGM",
+      "name": "Asari-Toru (Buguma) · Rivers"
+    },
+    {
+      "code": "BNY",
+      "name": "Bonny · Rivers"
+    },
+    {
+      "code": "BRR",
+      "name": "Khana (Bori) · Rivers"
+    },
+    {
+      "code": "DEG",
+      "name": "Degema · Rivers"
+    },
+    {
+      "code": "GGU",
+      "name": "Ogu/Bolo (Ogu) · Rivers"
+    },
+    {
+      "code": "KHE",
+      "name": "Etche (Okehi) · Rivers"
+    },
+    {
+      "code": "KNM",
+      "name": "Ahoada West (Akinima) · Rivers"
+    },
+    {
+      "code": "KPR",
+      "name": "Gokana (Kpor) · Rivers"
+    },
+    {
+      "code": "KRK",
+      "name": "Okrika · Rivers"
+    },
+    {
+      "code": "MHA",
+      "name": "Emohua · Rivers"
+    },
+    {
+      "code": "NCH",
+      "name": "Eleme · Rivers",
+      "alias": "Ogale"
+    },
+    {
+      "code": "NDN",
+      "name": "Andoni (Ngo) · Rivers"
+    },
+    {
+      "code": "PBT",
+      "name": "Opobo/Nkoro (Opobo) · Rivers"
+    },
+    {
+      "code": "PHC",
+      "name": "Port Harcourt · Rivers"
+    },
+    {
+      "code": "RGM",
+      "name": "Ogba/Egbema/Ndoni (Omoku) · Rivers"
+    },
+    {
+      "code": "RUM",
+      "name": "Obio/Akpor (Rumuodomaya) · Rivers"
+    },
+    {
+      "code": "SKN",
+      "name": "Tai (Saakpenwa) · Rivers"
+    },
+    {
+      "code": "SKP",
+      "name": "Ikwerre (Isiokpo) · Rivers"
     }
   ],
   "groups": {
@@ -284,6 +379,31 @@
       "LSR",
       "MUS",
       "SMK"
+    ],
+    "RIVERS": [
+      "ABM",
+      "ABU",
+      "AFM",
+      "AHD",
+      "BER",
+      "BGM",
+      "BNY",
+      "BRR",
+      "DEG",
+      "GGU",
+      "KHE",
+      "KNM",
+      "KPR",
+      "KRK",
+      "MHA",
+      "NCH",
+      "NDN",
+      "PBT",
+      "PHC",
+      "RGM",
+      "RUM",
+      "SKN",
+      "SKP"
     ]
   }
 }
