@@ -260,10 +260,6 @@ nav a {
   align-items: center;
 }
 
-nav {
-  gap: var(--atlas-spacing-2xs);
-}
-
 nav a {
   gap: var(--atlas-spacing-xs);
   min-height: var(--atlas-action-height-compact);
@@ -273,15 +269,18 @@ nav a {
   font-size: var(--atlas-text-md);
 }
 
-nav a:hover,
 nav a[aria-current='page'] {
   background: var(--atlas-control-hover);
   color: var(--text);
-}
-
-nav a[aria-current='page'] {
   box-shadow: inset 0 0 0 1px var(--line);
   font-weight: 500;
+}
+
+@media (width > 760px) {
+  nav {
+    margin-inline-start: var(--atlas-spacing-xs);
+    gap: var(--atlas-spacing-xs);
+  }
 }
 
 nav svg {
@@ -312,6 +311,11 @@ nav svg {
 
 /* keep the hover fill matched to the visible icon button on pointer devices */
 @media (hover: hover) and (pointer: fine) {
+  nav a:not([aria-current]):hover {
+    background: color-mix(in oklab, var(--atlas-control-hover) 60%, transparent);
+    color: var(--text);
+  }
+
   .icon-link:hover {
     background: var(--atlas-control-hover);
     color: var(--atlas-text);
@@ -354,7 +358,6 @@ nav svg {
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--atlas-elevated-bg);
     border-top: 1px solid var(--line);
-    gap: 0;
   }
 
   nav a {
