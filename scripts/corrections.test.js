@@ -41,7 +41,8 @@ test('British office markers agree with DVLA memory tags and exclude reservation
     )
   }
   const office = (code) => markers.find((s) => s.codes.includes(code))?.name
-  for (const code of ['HW', 'MN', 'NF']) assert.equal(office(code), undefined)
+  for (const code of ['MN', 'NF']) assert.equal(office(code), undefined)
+  assert.equal(office('HW'), 'Isle of Wight')
   assert.equal(codes.find((e) => e.code === 'HW').name, 'Isle of Wight')
   assert.equal(office('GW'), 'Brighton')
   assert.equal(office('YL'), 'Leeds')

@@ -27,7 +27,9 @@
     },
     {
       "code": "BA",
-      "name": "Bono Region"
+      "name": "Former Brong-Ahafo series",
+      "alias": "Bono, Bono East, Sunyani, Techiman",
+      "kind": "historical"
     },
     {
       "code": "BR",

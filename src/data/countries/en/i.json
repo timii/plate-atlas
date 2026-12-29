@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the province code; on standard plates this province identifier is generally shown as optional side text/sticker in a blue strip (with optional sticker for first registration year) on the right, rather than as a fixed serial prefix.",
+  "format": "The regional identifier is the province code; on standard plates this province identifier is generally shown as optional side text/sticker in a blue strip (with optional sticker for first registration year) on the right, rather than as a fixed serial prefix. Since 28 October 2026, SU identifies Sulcis Iglesiente. Older SU stickers referred to the former province of South Sardinia.",
   "entries": [
     {
       "code": "AG",
@@ -242,8 +242,16 @@
       "name": "Nuoro (Provincia di Nuoro)"
     },
     {
+      "code": "OG",
+      "name": "Ogliastra"
+    },
+    {
       "code": "OR",
       "name": "Oristano (Provincia di Oristano)"
+    },
+    {
+      "code": "OT",
+      "name": "Gallura Nord-Est Sardegna (Olbia-Tempio)"
     },
     {
       "code": "PA",
@@ -355,7 +363,8 @@
     },
     {
       "code": "SU",
-      "name": "South Sardinia (Sud Sardegna)"
+      "name": "Sulcis Iglesiente",
+      "alias": "Formerly South Sardinia (Sud Sardegna)"
     },
     {
       "code": "SV",
@@ -420,6 +429,10 @@
     {
       "code": "VR",
       "name": "Verona (Provincia di Verona)"
+    },
+    {
+      "code": "VS",
+      "name": "Medio Campidano"
     },
     {
       "code": "VT",

@@ -7,6 +7,7 @@ const layers = read('../src/data/subregions/cn.json')
 const offices = read('./maps/china-places.json')
 const { entries } = read('../src/data/countries/en/cn.json')
 const { shapes } = read('../src/data/maps/cn.json')
+const shared = ['琼C', '琼D', '新B', '新D', '新E', '新F', '新G', '新H', '新L', '新M', '新N', '新Q']
 
 test('Chinese city markers match their parent, the atlas and the GeoNames extract', () => {
   const codes = new Set()
@@ -27,7 +28,7 @@ test('Chinese city markers match their parent, the atlas and the GeoNames extrac
       places.add(marker.id)
       assert.deepEqual(marker.codes, assigned)
       for (const code of marker.codes) {
-        if (!['琼C', '琼D'].includes(code)) assert.ok(!codes.has(code), code)
+        if (!shared.includes(code)) assert.ok(!codes.has(code), code)
         assert.ok(code.startsWith(prefix), code)
         const entry = entries.find((e) => e.code === code)
         const locations = entry?.name.split(' (')[0].split(' / ')
@@ -39,14 +40,15 @@ test('Chinese city markers match their parent, the atlas and the GeoNames extrac
       }
     }
   }
-  assert.equal(places.size, 346)
-  assert.equal(codes.size, 389)
-  for (const code of ['黑R', '京A', '京G', '沪C', '沪R', '闽K', '新B']) assert.ok(!codes.has(code))
+  assert.equal(places.size, 369)
+  assert.equal(codes.size, 402)
+  assert.ok(codes.has('新S'))
+  for (const code of ['黑R', '京A', '京G', '沪C', '沪R', '闽K', '新R']) assert.ok(!codes.has(code))
 })
 
-test('shared Hainan series identify every town, municipal codes share the city marker', () => {
-  for (const code of ['琼C', '琼D']) {
-    const towns = layers.琼.shapes.filter((s) => s.codes.includes(code)).map((s) => s.name)
+test('shared Hainan and Xinjiang series identify every town, municipal codes share the city marker', () => {
+  for (const code of shared) {
+    const towns = layers[code[0]].shapes.filter((s) => s.codes.includes(code)).map((s) => s.name)
     const names = entries
       .find((entry) => entry.code === code)
       .name.split(' (')[0]

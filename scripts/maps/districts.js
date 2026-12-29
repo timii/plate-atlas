@@ -1,0 +1,119 @@
+import { unzipSync } from 'fflate'
+
+// Published shape links used array positions, except for four Sardinian outlines.
+// Keep those IDs independent of the order and numbering in later releases.
+const italyCodes = (
+  'AO VB VA CO SO BZ IM CN TO RN PU BL UD GO TS VE PD RO FE RA FC AN MC FM AP TE PE CH ' +
+  'CB FG BT BA BR LE TA MT CS KR CZ RC VV PZ SA NA CE LT Roma VT GR LI PI LU MS SP GE SV ' +
+  'TP ME PA AG CL RG SR CT SU SS NU OT OR VS CA OG EN BN AT BG BS CR MN MI LC MB LO SI ' +
+  'AR FI VC PV RI NO AL TN VI VR TV PC PR RE MO BO PT TR PG FR AV AQ PN IS BI PO'
+).split(' ')
+const sardinia = { SU: 'ITA-5371', OT: 'ITA-5375', VS: 'ITA-5372', OG: 'ITA-5377' }
+const mongoliaCodes = 'ДО БӨ ХО СҮ ДГ ГА БХ ӨМ ХӨ БУ УВ СЭ ЗА ХЭ ДА ТӨ АР ОР ДУ ӨВ ГС УА'.split(' ')
+
+function publishedId(codes, code) {
+  const index = codes.indexOf(code)
+  if (index < 0) throw new Error('Missing published shape ID for ' + code)
+  return String(index)
+}
+
+// Natural Earth's subdivision IDs are not necessarily what was printed on a plate.
+const historical = {
+  ES: { key: 'e', scale: 0.79, codes: { GI: ['GI', 'GE'], OR: ['OU', 'OR'], PM: ['IB', 'PM'] } },
+  GA: { key: 'g', scale: 1 },
+  LS: { key: 'ls', scale: 0.87 },
+  LT: {
+    key: 'lt',
+    scale: 0.58,
+    codes: {
+      AL: ['A'],
+      TA: ['J'],
+      KU: ['K'],
+      KL: ['L'],
+      MR: ['M'],
+      PN: ['P'],
+      SA: ['S'],
+      TE: ['T'],
+      UT: ['U'],
+      VL: ['V'],
+    },
+  },
+}
+
+export async function districts(records, project, output, atlas) {
+  const areas = new Map()
+  for await (const f of records('ne.zip', 'ne_10m_admin_1_states_provinces')) {
+    const id = f.properties.iso_3166_2?.replaceAll('\0', '')
+    const [country, unit] = id?.split('-') ?? []
+    const config = historical[country]
+    if (!config) continue
+    const codes = config.codes?.[unit] ?? [country === 'GA' ? 'G' + unit : unit]
+    if (!areas.has(config)) areas.set(config, [])
+    areas.get(config).push({ ...f, properties: { id, codes } })
+  }
+  for (const config of Object.values(historical)) {
+    const { key, scale } = config
+    const features = areas.get(config)
+    const expected = new Set(atlas(key).map((e) => e.code))
+    for (const { properties } of features)
+      for (const code of properties.codes)
+        if (!expected.delete(code)) throw new Error('Unexpected series ' + key + '/' + code)
+    if (expected.size) throw new Error('Missing series ' + [...expected])
+    output(key, project(features, scale).layer)
+  }
+
+  // ISTAT supplies projected UTM coordinates. The October 2026 plate decree uses
+  // SU for Sulcis Iglesiente even though the January statistics file says CI.
+  const italy = []
+  for await (const f of records('Limiti01012026_g.zip', 'ProvCM01012026_g_WGS84')) {
+    const { SIGLA, COD_UTS } = f.properties
+    const code = SIGLA === 'RM' ? 'Roma' : COD_UTS === 119 ? 'SU' : SIGLA
+    const id = sardinia[code] ?? publishedId(italyCodes, code)
+    italy.push({ ...f, properties: { id, codes: [code] } })
+  }
+  output('i', project(italy, 1).layer)
+}
+
+// The older mainland-only outline omits the detached district of Baganuur.
+export function mongolia(source, project, output, townLayer, places) {
+  const file = 'mng_admin1.geojson'
+  const zip = unzipSync(source('mng_admin_boundaries.geojson.zip'), {
+    filter: (f) => f.name === file,
+  })
+  const { features } = JSON.parse(new TextDecoder().decode(zip[file]))
+  const assignments = {
+    Ulaanbaatar: ['УА', 'УБ', 'УЕ', 'УК', 'УН'],
+    Dornod: ['ДО'],
+    Sukhbaatar: ['СҮ'],
+    Hentii: ['ХЭ'],
+    "To'v": ['ТӨ'],
+    Govisumber: ['ГС'],
+    Selenge: ['СЭ'],
+    Dornogovi: ['ДГ'],
+    'Darkhan-Uul': ['ДА'],
+    Omnogovi: ['ӨМ'],
+    Dundgovi: ['ДУ'],
+    Orkhon: ['ОР'],
+    Ovorkhangai: ['ӨВ'],
+    Bulgan: ['БУ'],
+    Bayankhongor: ['БХ'],
+    Arxangai: ['АР'],
+    Khovsgol: ['ХӨ'],
+    Zavkhan: ['ЗА'],
+    'Govi-Altai': ['ГА'],
+    'Bayan-Olgii': ['БӨ'],
+    Khovd: ['ХО'],
+    Uvs: ['УВ'],
+  }
+  const layers = {}
+  for (const f of features) {
+    const { adm1_name: name } = f.properties
+    const codes = assignments[name]
+    if (!codes) throw new Error('Unknown Mongolian province ' + name)
+    const prefix = codes[0]
+    f.properties = { id: publishedId(mongoliaCodes, prefix), codes }
+    if (places[prefix]) layers[prefix] = townLayer(f, prefix, places, prefix === 'УА' ? 0.67 : 0.65)
+  }
+  output('mgl', project(features, 0.68).layer)
+  return layers
+}

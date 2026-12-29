@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial (Format: AB 1234 CD).",
+  "format": "The first two letters identify the region of registration. Codes use the letters as they appear on the plate. Under the 2023 schedule KK identifies Kyiv city. Older plates with KK may refer to Crimea.",
   "entries": [
     {
       "code": "AA",
@@ -10,11 +10,28 @@
       "name": "Kyiv (city, Київ)"
     },
     {
+      "code": "TT",
+      "name": "Kyiv (city, Київ)"
+    },
+    {
+      "code": "KK",
+      "name": "Kyiv (city, Київ)",
+      "alias": "Formerly Crimea"
+    },
+    {
       "code": "AI",
       "name": "Kyiv Oblast (Київська область)"
     },
     {
       "code": "KI",
+      "name": "Kyiv Oblast (Київська область)"
+    },
+    {
+      "code": "TI",
+      "name": "Kyiv Oblast (Київська область)"
+    },
+    {
+      "code": "EE",
       "name": "Kyiv Oblast (Київська область)"
     },
     {
@@ -26,11 +43,27 @@
       "name": "Vinnytsia Oblast (Вінницька область)"
     },
     {
+      "code": "IM",
+      "name": "Vinnytsia Oblast (Вінницька область)"
+    },
+    {
+      "code": "PI",
+      "name": "Vinnytsia Oblast (Вінницька область)"
+    },
+    {
       "code": "AC",
       "name": "Volyn Oblast (Волинська область)"
     },
     {
       "code": "KC",
+      "name": "Volyn Oblast (Волинська область)"
+    },
+    {
+      "code": "CM",
+      "name": "Volyn Oblast (Волинська область)"
+    },
+    {
+      "code": "TC",
       "name": "Volyn Oblast (Волинська область)"
     },
     {
@@ -42,11 +75,27 @@
       "name": "Dnipropetrovsk Oblast (Дніпропетровська область)"
     },
     {
-      "code": "AN",
+      "code": "PP",
+      "name": "Dnipropetrovsk Oblast (Дніпропетровська область)"
+    },
+    {
+      "code": "MI",
+      "name": "Dnipropetrovsk Oblast (Дніпропетровська область)"
+    },
+    {
+      "code": "AH",
       "name": "Donetsk Oblast (Донецька область)"
     },
     {
-      "code": "KN",
+      "code": "KH",
+      "name": "Donetsk Oblast (Донецька область)"
+    },
+    {
+      "code": "TH",
+      "name": "Donetsk Oblast (Донецька область)"
+    },
+    {
+      "code": "MH",
       "name": "Donetsk Oblast (Донецька область)"
     },
     {
@@ -58,11 +107,27 @@
       "name": "Zhytomyr Oblast (Житомирська область)"
     },
     {
+      "code": "TM",
+      "name": "Zhytomyr Oblast (Житомирська область)"
+    },
+    {
+      "code": "MB",
+      "name": "Zhytomyr Oblast (Житомирська область)"
+    },
+    {
       "code": "AO",
       "name": "Zakarpattia Oblast (Закарпатська область)"
     },
     {
       "code": "KO",
+      "name": "Zakarpattia Oblast (Закарпатська область)"
+    },
+    {
+      "code": "MT",
+      "name": "Zakarpattia Oblast (Закарпатська область)"
+    },
+    {
+      "code": "MO",
       "name": "Zakarpattia Oblast (Закарпатська область)"
     },
     {
@@ -74,6 +139,14 @@
       "name": "Zaporizhia Oblast (Запорізька область)"
     },
     {
+      "code": "TP",
+      "name": "Zaporizhia Oblast (Запорізька область)"
+    },
+    {
+      "code": "MP",
+      "name": "Zaporizhia Oblast (Запорізька область)"
+    },
+    {
       "code": "AT",
       "name": "Ivano-Frankivsk Oblast (Івано-Франківська область)"
     },
@@ -82,19 +155,43 @@
       "name": "Ivano-Frankivsk Oblast (Івано-Франківська область)"
     },
     {
-      "code": "AR",
+      "code": "TO",
+      "name": "Ivano-Frankivsk Oblast (Івано-Франківська область)"
+    },
+    {
+      "code": "XC",
+      "name": "Ivano-Frankivsk Oblast (Івано-Франківська область)"
+    },
+    {
+      "code": "AX",
       "name": "Kharkiv Oblast (Харківська область)"
     },
     {
-      "code": "KR",
+      "code": "KX",
       "name": "Kharkiv Oblast (Харківська область)"
     },
     {
-      "code": "VA",
+      "code": "XX",
+      "name": "Kharkiv Oblast (Харківська область)"
+    },
+    {
+      "code": "EX",
+      "name": "Kharkiv Oblast (Харківська область)"
+    },
+    {
+      "code": "BA",
       "name": "Kirovohrad Oblast (Кіровоградська область)"
     },
     {
-      "code": "NA",
+      "code": "HA",
+      "name": "Kirovohrad Oblast (Кіровоградська область)"
+    },
+    {
+      "code": "XA",
+      "name": "Kirovohrad Oblast (Кіровоградська область)"
+    },
+    {
+      "code": "EA",
       "name": "Kirovohrad Oblast (Кіровоградська область)"
     },
     {
@@ -102,23 +199,47 @@
       "name": "Luhansk Oblast (Луганська область)"
     },
     {
-      "code": "NV",
+      "code": "HB",
       "name": "Luhansk Oblast (Луганська область)"
     },
     {
-      "code": "VS",
+      "code": "EP",
+      "name": "Luhansk Oblast (Луганська область)"
+    },
+    {
+      "code": "EB",
+      "name": "Luhansk Oblast (Луганська область)"
+    },
+    {
+      "code": "BC",
       "name": "Lviv Oblast (Львівська область)"
     },
     {
-      "code": "NS",
+      "code": "HC",
       "name": "Lviv Oblast (Львівська область)"
     },
     {
-      "code": "VE",
+      "code": "CC",
+      "name": "Lviv Oblast (Львівська область)"
+    },
+    {
+      "code": "EC",
+      "name": "Lviv Oblast (Львівська область)"
+    },
+    {
+      "code": "BE",
       "name": "Mykolaiv Oblast (Миколаївська область)"
     },
     {
-      "code": "NE",
+      "code": "HE",
+      "name": "Mykolaiv Oblast (Миколаївська область)"
+    },
+    {
+      "code": "XE",
+      "name": "Mykolaiv Oblast (Миколаївська область)"
+    },
+    {
+      "code": "XH",
       "name": "Mykolaiv Oblast (Миколаївська область)"
     },
     {
@@ -130,35 +251,75 @@
       "name": "Odesa Oblast (Одеська область)"
     },
     {
-      "code": "VI",
+      "code": "OO",
+      "name": "Odesa Oblast (Одеська область)"
+    },
+    {
+      "code": "EH",
+      "name": "Odesa Oblast (Одеська область)"
+    },
+    {
+      "code": "BI",
       "name": "Poltava Oblast (Полтавська область)"
     },
     {
-      "code": "NI",
+      "code": "HI",
       "name": "Poltava Oblast (Полтавська область)"
     },
     {
-      "code": "VK",
+      "code": "XI",
+      "name": "Poltava Oblast (Полтавська область)"
+    },
+    {
+      "code": "EI",
+      "name": "Poltava Oblast (Полтавська область)"
+    },
+    {
+      "code": "BK",
       "name": "Rivne Oblast (Рівненська область)"
     },
     {
-      "code": "NK",
+      "code": "HK",
       "name": "Rivne Oblast (Рівненська область)"
     },
     {
-      "code": "VM",
+      "code": "XK",
+      "name": "Rivne Oblast (Рівненська область)"
+    },
+    {
+      "code": "EK",
+      "name": "Rivne Oblast (Рівненська область)"
+    },
+    {
+      "code": "BM",
       "name": "Sumy Oblast (Сумська область)"
     },
     {
-      "code": "NM",
+      "code": "HM",
       "name": "Sumy Oblast (Сумська область)"
     },
     {
-      "code": "VO",
+      "code": "XM",
+      "name": "Sumy Oblast (Сумська область)"
+    },
+    {
+      "code": "EM",
+      "name": "Sumy Oblast (Сумська область)"
+    },
+    {
+      "code": "BO",
       "name": "Ternopil Oblast (Тернопільська область)"
     },
     {
-      "code": "NO",
+      "code": "HO",
+      "name": "Ternopil Oblast (Тернопільська область)"
+    },
+    {
+      "code": "XO",
+      "name": "Ternopil Oblast (Тернопільська область)"
+    },
+    {
+      "code": "EO",
       "name": "Ternopil Oblast (Тернопільська область)"
     },
     {
@@ -166,19 +327,35 @@
       "name": "Kherson Oblast (Херсонська область)"
     },
     {
-      "code": "NT",
+      "code": "HT",
       "name": "Kherson Oblast (Херсонська область)"
     },
     {
-      "code": "VH",
+      "code": "XT",
+      "name": "Kherson Oblast (Херсонська область)"
+    },
+    {
+      "code": "ET",
+      "name": "Kherson Oblast (Херсонська область)"
+    },
+    {
+      "code": "BX",
       "name": "Khmelnytskyi Oblast (Хмельницька область)"
     },
     {
-      "code": "NH",
+      "code": "HX",
       "name": "Khmelnytskyi Oblast (Хмельницька область)"
     },
     {
-      "code": "SA",
+      "code": "OX",
+      "name": "Khmelnytskyi Oblast (Хмельницька область)"
+    },
+    {
+      "code": "PX",
+      "name": "Khmelnytskyi Oblast (Хмельницька область)"
+    },
+    {
+      "code": "CA",
       "name": "Cherkasy Oblast (Черкаська область)"
     },
     {
@@ -186,15 +363,31 @@
       "name": "Cherkasy Oblast (Черкаська область)"
     },
     {
-      "code": "SV",
+      "code": "OA",
+      "name": "Cherkasy Oblast (Черкаська область)"
+    },
+    {
+      "code": "PA",
+      "name": "Cherkasy Oblast (Черкаська область)"
+    },
+    {
+      "code": "CB",
       "name": "Chernihiv Oblast (Чернігівська область)"
     },
     {
-      "code": "IV",
+      "code": "IB",
       "name": "Chernihiv Oblast (Чернігівська область)"
     },
     {
-      "code": "SE",
+      "code": "OB",
+      "name": "Chernihiv Oblast (Чернігівська область)"
+    },
+    {
+      "code": "PB",
+      "name": "Chernihiv Oblast (Чернігівська область)"
+    },
+    {
+      "code": "CE",
       "name": "Chernivtsi Oblast (Чернівецька область)"
     },
     {
@@ -202,11 +395,27 @@
       "name": "Chernivtsi Oblast (Чернівецька область)"
     },
     {
+      "code": "OE",
+      "name": "Chernivtsi Oblast (Чернівецька область)"
+    },
+    {
+      "code": "PE",
+      "name": "Chernivtsi Oblast (Чернівецька область)"
+    },
+    {
       "code": "AK",
       "name": "Crimea (Крим)"
     },
     {
-      "code": "KK",
+      "code": "MA",
+      "name": "Crimea (Крим)"
+    },
+    {
+      "code": "TK",
+      "name": "Crimea (Крим)"
+    },
+    {
+      "code": "MK",
       "name": "Crimea (Крим)"
     },
     {
@@ -215,6 +424,14 @@
     },
     {
       "code": "IH",
+      "name": "Sevastopol (Севастополь)"
+    },
+    {
+      "code": "OH",
+      "name": "Sevastopol (Севастополь)"
+    },
+    {
+      "code": "PH",
       "name": "Sevastopol (Севастополь)"
     }
   ]

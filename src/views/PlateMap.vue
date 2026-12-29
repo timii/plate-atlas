@@ -82,6 +82,7 @@ function filterContinent(name: string) {
   router.push({ name: 'map', query: continent.value === name ? {} : { continent: name } })
 }
 const failed = ref(false)
+const localFailed = ref(false)
 const search = ref('')
 const selected = shallowRef<MapShape>()
 const countryShape = computed(() => world.shapes.find((shape) => shape.codes.includes(key.value)))
@@ -224,6 +225,8 @@ const coverageRows = computed(() => {
     .map((key) => ({ label: coverageLabels[key], count: counts[key] }))
 })
 const markerLabel = computed(() => {
+  if (key.value === 'al') return 'Former district seats'
+  if (key.value === 'uk' || key.value === 'mgl') return 'Location markers'
   if (key.value === 'ci') return 'Historical towns'
   if (key.value === 'ma') return 'District markers'
   if (key.value === 'ind' && region.value?.id === 'DL') return 'Localities'
@@ -231,6 +234,7 @@ const markerLabel = computed(() => {
 })
 function listNote(code: string) {
   const status = coverage.value.get(code)
+  if (localFailed.value && status === 'parent') return 'Local map unavailable'
   if (status === 'parent' || status === 'special') return coverageLabels[status]
   if (status === 'unresolved') return 'List only'
 }
@@ -280,7 +284,9 @@ const selection = computed(() => {
 const shared = computed(() => (mapped.value.get(selectedCode.value)?.length ?? 0) > 1)
 const activeName = computed(
   () =>
-    ((shared.value || (selectedCode.value && !selected.value?.path)) && selection.value[0]?.name) ||
+    (selectedCode.value &&
+      (shared.value || !selected.value?.path || selected.value.city) &&
+      selection.value[0]?.name) ||
     (!selectedCode.value && selected.value?.city) ||
     selected.value?.name ||
     selection.value[0]?.name ||
@@ -387,6 +393,7 @@ watch(
     details.value = undefined
     search.value = savedSearch.get(code) ?? ''
     failed.value = false
+    localFailed.value = false
     searching.value = false
     infoOpen.value = false
     level.value = compactHeight.matches ? 0 : 1
@@ -411,6 +418,7 @@ watch(
     details.value = detailResult.value
     if (mapResult.status === 'fulfilled' && mapResult.value) {
       baseLayer.value = mapResult.value
+      localFailed.value = localResult.status === 'rejected'
       if (localResult.status === 'fulfilled' && localResult.value)
         localLayers.value = localResult.value
     }
@@ -657,7 +665,10 @@ function clearArea() {
             >
             <ContinentFilter v-if="!country" :selected="continent" @select="filterContinent" />
             <div v-else-if="regional" class="legend">
-              <dl class="coverage" aria-label="Code coverage">
+              <span v-if="localFailed"
+                >Local maps could not load. Coverage counts are unavailable.</span
+              >
+              <dl v-else class="coverage" aria-label="Code coverage">
                 <div class="coverage-total">
                   <dt>{{ region ? 'Local codes' : 'Area codes' }}</dt>
                   <dd>{{ scopeSize }}</dd>
@@ -751,7 +762,10 @@ function clearArea() {
           {{ country ? 'Find an area' : 'Find a plate' }}
         </button>
         <div class="map-credit" v-if="regional">
-          <span v-if="contextOnly"
+          <span v-if="contextOnly && localFailed"
+            >Local map unavailable · {{ scopeSize }} codes in list</span
+          >
+          <span v-else-if="contextOnly"
             >Region outline only · {{ scopeSize }} local {{ scopeSize === 1 ? 'code' : 'codes' }} in
             list</span
           >
@@ -835,6 +849,7 @@ function clearArea() {
             :examples="linkedExamples"
             :shared="mapped.get(selectedCode) ?? []"
             :coverage="coverage.get(selectedCode)"
+            :map-unavailable="!regional || (localFailed && contextOnly)"
             :marker="!!selected && !selected.path && !parentSelection"
             @clear="clearArea"
             @select="chooseCode"

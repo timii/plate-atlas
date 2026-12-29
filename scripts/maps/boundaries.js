@@ -12,44 +12,169 @@ const spellings = {
   },
   rmm: { Timbuktu: 'Tombouctou', Taoudenni: 'Taoudeni' },
   kz: { 'Abay Region': 'Abai Region', 'Jambyl Region': 'Zhambyl Region' },
+  kg: {
+    'Bishkek (city)': 'Bishkek',
+    'Osh (city)': 'Osh',
+    Osh: 'Osh Region',
+    Chui: 'Chuy Region',
+  },
+  kh: { 'Mondul Kiri': 'Mondulkiri', 'Ratanak Kiri': 'Ratanakiri', Siemreap: 'Siem Reap' },
+  lao: {
+    Louangnamtha: 'Luang Namtha',
+    Oudomxai: 'Oudomxay',
+    Louangphabang: 'Luang Prabang',
+    Houaphan: 'Houaphanh',
+    Xaignabouly: 'Xaignabouli',
+    Xiengkhouang: 'Xiangkhouang',
+    Vientiane: 'Vientiane Province',
+    Khammouan: 'Khammouane',
+    Champasack: 'Champasak',
+    Xaisomboon: 'Xaisomboun',
+  },
+  wag: {
+    'Banjul City Council': 'Banjul',
+    'Kanifing Municipal Council': 'Kanifing Municipality',
+    'Central River South': 'Central River Region',
+    'Central River North': 'Central River Region',
+  },
+  yar: {
+    "Sana'a City": 'Sanaa',
+    "Sana'a": 'Sanaa Governorate',
+    "Ta'iz": 'Taiz',
+    'Al Hodeidah': 'Al Hudaydah',
+    Hadramawt: 'Hadhramaut',
+    "Sa'dah": 'Saada',
+    Lahj: 'Lahij',
+    "Ma'rib": 'Marib',
+    'Al Maharah': 'Al Mahrah',
+    "Ad Dali'": 'Dhale',
+  },
+  ua: {
+    'Autonomous Republic of Crimea': 'Crimea',
+    Vinnytska: 'Vinnytsia Oblast',
+    Volynska: 'Volyn Oblast',
+    Dnipropetrovska: 'Dnipropetrovsk Oblast',
+    Donetska: 'Donetsk Oblast',
+    Zhytomyrska: 'Zhytomyr Oblast',
+    Zakarpatska: 'Zakarpattia Oblast',
+    Zaporizka: 'Zaporizhia Oblast',
+    'Ivano-Frankivska': 'Ivano-Frankivsk Oblast',
+    Kyivska: 'Kyiv Oblast',
+    Kirovohradska: 'Kirovohrad Oblast',
+    Luhanska: 'Luhansk Oblast',
+    Lvivska: 'Lviv Oblast',
+    Mykolaivska: 'Mykolaiv Oblast',
+    Odeska: 'Odesa Oblast',
+    Poltavska: 'Poltava Oblast',
+    Rivnenska: 'Rivne Oblast',
+    Sumska: 'Sumy Oblast',
+    Ternopilska: 'Ternopil Oblast',
+    Kharkivska: 'Kharkiv Oblast',
+    Khersonska: 'Kherson Oblast',
+    Khmelnytska: 'Khmelnytskyi Oblast',
+    Cherkaska: 'Cherkasy Oblast',
+    Chernivetska: 'Chernivtsi Oblast',
+    Chernihivska: 'Chernihiv Oblast',
+  },
+  png: {
+    'Western Province': 'Western',
+    'Northern (Oro) Province': 'Oro Province',
+    'East Sepik Province': 'East Sepik',
+    'Chimbu (Simbu) Province': 'Chimbu',
+    'West Sepik (Sandaun) Province': 'Sandaun',
+  },
 }
 const normalize = (name) => name.normalize('NFD').replace(/\p{M}/gu, '')
 const existing = (key) => JSON.parse(readFileSync('src/data/maps/' + key + '.json'))
 
-function administrativeLayer(iso, key, longitudeScale, source, project, entries) {
+function adminFeatures(iso, source) {
   const name = iso + '_admin1.geojson'
   const zip = unzipSync(source(iso + '_admin_boundaries.geojson.zip'), {
     filter: (file) => file.name === name,
   })
-  const { features } = JSON.parse(new TextDecoder().decode(zip[name]))
-  const byName = new Map(
-    entries.map(({ code, name }) => {
-      const area = name.split(' (')[0]
-      return [normalize(key === 'rmm' ? area.replace(/ (District|Region)$/, '') : area), code]
-    }),
-  )
-  const seen = new Set()
+  return JSON.parse(new TextDecoder().decode(zip[name])).features
+}
+
+function administrativeLayer(iso, key, longitudeScale, source, project, entries) {
+  const features = adminFeatures(iso, source)
+  const byName = new Map()
+  for (const { code, name } of entries) {
+    const place = name.split(' (')[0]
+    const area = normalize(key === 'rmm' ? place.replace(/ (District|Region)$/, '') : place)
+    if (!byName.has(area)) byName.set(area, [])
+    byName.get(area).push(code)
+  }
+
+  const previous = existing(key).shapes
+  // A COD district can have several prefixes, or no known series after a split.
+  const unassigned = {
+    gh: ['Western North', 'Ahafo', 'Northern East', 'Savannah', 'Oti'],
+    png: ['Enga Province', 'Western Highlands Province'],
+  }
   for (const feature of features) {
     const { adm1_name: place, adm1_pcode: id } = feature.properties
-    const code = byName.get(normalize(spellings[key][place] ?? place))
-    if (!code || seen.has(code)) throw new Error('Unmatched or duplicate area ' + place)
-    seen.add(code)
-    feature.properties = { id, codes: [code] }
+    const suffix = ['gh', 'kg', 'wag'].includes(key) ? ' Region' : ''
+    const area = spellings[key]?.[place] ?? place + suffix
+    const codes = byName.get(normalize(area)) ?? []
+    if (!codes.length && !unassigned[key]?.includes(place))
+      throw new Error('Unmatched area ' + place)
+    const name = place === 'Northern East' ? 'North East' : place.replace(/ Province$/, '')
+    // Both halves of Central River Region use CRR. Dissolve their common edge.
+    feature.properties = { id: codes[0] ?? id, codes, name: codes.length ? undefined : name }
   }
-  if (seen.size !== entries.length) throw new Error('Missing boundaries for ' + key)
   const { layer } = project(features, longitudeScale)
+  const matched = new Set(layer.shapes.flatMap((s) => s.codes))
+  for (const { code } of entries) {
+    if (!matched.has(code) && !(key === 'png' && code === 'H'))
+      throw new Error('Missing boundary for ' + key + '/' + code)
+  }
 
-  // Existing deep links use the shape index. Keep that order and append newly located codes.
-  const order = new Set(existing(key).shapes.map((s) => s.codes[0]))
-  for (const { code } of entries) order.add(code)
-  const shapes = new Map(layer.shapes.map((s) => [s.codes[0], s]))
-  layer.shapes = Array.from(order, (code) => {
-    const shape = shapes.get(code)
-    if (!shape) throw new Error('Lost boundary for ' + code)
-    const { path, x, y, r, codes } = shape
-    return { codes, path, x, y, r }
+  // Keep old shape URLs stable. Brong-Ahafo has split into three regions.
+  const legacy = key === 'ua' ? JSON.parse(readFileSync('src/data/ua-legacy.json')) : {}
+  const identity = (s) => s.codes[0] ?? s.name
+  const order = new Map(
+    previous.map((s, i) => {
+      const value = identity(s)
+      const current =
+        key === 'gh' && (value === 'Brong-Ahafo' || value === 'BA')
+          ? 'BR'
+          : (legacy[value] ?? value)
+      return [current, i]
+    }),
+  )
+  const rank = (s) => order.get(identity(s)) ?? previous.length
+  layer.shapes.sort((a, b) => rank(a) - rank(b))
+  layer.shapes = layer.shapes.map((s) => {
+    const old = previous[rank(s)]
+    const { path, x, y, r, codes } = s
+    if (!codes.length) return { codes, path, x, y, r, id: old?.id ?? s.id, name: s.name }
+    return {
+      codes,
+      path,
+      x,
+      y,
+      r,
+      id: old?.codes.length ? old.id : undefined,
+      name: old?.codes.length ? old.name : undefined,
+    }
   })
   return layer
+}
+
+export function provinceUpdates(source, project, atlas, output) {
+  for (const [iso, key, scale] of [
+    ['kgz', 'kg', 0.74],
+    ['khm', 'kh', 0.98],
+    ['lao', 'lao', 0.95],
+    ['gha', 'gh', 0.99],
+    ['png', 'png', 0.99],
+    ['gmb', 'wag', 0.97],
+    ['yem', 'yar', 0.97],
+    ['ukr', 'ua', 0.66],
+  ]) {
+    const entries = atlas(key).filter((entry) => entry.kind !== 'historical')
+    output(key, administrativeLayer(iso, key, scale, source, project, entries))
+  }
 }
 
 const overseas = { 'FR-GP': '971', 'FR-MQ': '972', 'FR-GF': '973', 'FR-RE': '974', 'FR-YT': '976' }

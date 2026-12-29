@@ -10,13 +10,112 @@ function contains(path, x, y) {
   let inside = false
   for (const ring of path.match(/M[\d ]+Z/g)) {
     const points = ring.slice(1, -1).split(' ').map(Number)
-    for (let i = 2; i < points.length; i += 2) {
-      const [x0, y0, x1, y1] = points.slice(i - 2, i + 2)
+    // Z closes the ring even when the file omits a repeated first vertex.
+    for (let i = 0; i < points.length; i += 2) {
+      const x0 = points.at(i - 2),
+        y0 = points.at(i - 1)
+      const x1 = points[i],
+        y1 = points[i + 1]
       if (y0 > y !== y1 > y && x < x0 + ((y - y0) * (x1 - x0)) / (y1 - y0)) inside = !inside
     }
   }
   return inside
 }
+
+test('Nakhchivan distinguishes the former republic series from city and district codes', () => {
+  const areas = read('maps/az').shapes.filter((shape) => shape.codes.includes('85'))
+  assert.deepEqual(areas.map((shape) => shape.codes[0]).sort(), [
+    '67',
+    '68',
+    '69',
+    '71',
+    '72',
+    '73',
+    '74',
+    '75',
+  ])
+  assert.deepEqual(areas.find((shape) => shape.codes.includes('70')).codes, ['75', '70', '85'])
+  for (const code of ['70', '85'])
+    assert.equal(
+      read('countries/en/az').entries.find((entry) => entry.code === code).kind,
+      'historical',
+    )
+})
+
+test('the capital layer includes Baganuur as a separate exclave in both views', () => {
+  const { УА: local } = read('subregions/mgl')
+  const district = local.shapes.find((s) => s.codes.includes('БН'))
+  assert.ok(contains(local.outline, district.x, district.y))
+  const capital = read('maps/mgl').shapes.find((s) => s.codes.includes('УА'))
+  assert.equal(capital.path.match(/M/g).length, 3)
+})
+
+test('the 2026 Sardinian stickers follow the plate decree, including SU instead of statistical CI', () => {
+  const provinces = read('maps/i').shapes
+  assert.equal(provinces.length, 110)
+  const expected = {
+    'ITA-5375': 'OT',
+    'ITA-5377': 'OG',
+    'ITA-5372': 'VS',
+    'ITA-5371': 'SU',
+    46: 'Roma',
+  }
+  for (const [id, code] of Object.entries(expected)) {
+    assert.deepEqual(provinces.find((s) => s.id === id).codes, [code])
+  }
+})
+
+test('district seats stay in the correct registration areas across boundary revisions', () => {
+  for (const [key, x, y, codes] of [
+    ['az', 1214, 2105, ['41']], // Lachin, mislabeled Lankaran in Natural Earth
+    ['az', 2786, 2930, ['42']],
+    ['mw', 636, 285, ['KA']], // Karonga, mislabeled Chitipa
+    ['mw', 303, 166, ['CP']],
+    ['eth', 2436, 1506, ['HR (ሐረ)']],
+    ['tj', 1166, 495, ['02', '06']],
+    ['yv', 1696, 1356, ['W']],
+    ['kg', 1293, 1348, ['02']],
+    ['kh', 2508, 2143, ['TBOUNG KHMUM']],
+    ['kh', 2361, 2080, ['KAMPONG CHAM']],
+    ['gh', 810, 2226, ['BT']],
+    ['gh', 572, 2381, ['BR', 'BW']],
+    ['gh', 455, 2715, []], // Goaso in Ahafo, outside the two Bono regions
+    ['png', 452, 1103, ['T']],
+    ['png', 826, 1116, ['JWK']],
+    ['wag', 186, 507, ['KM']],
+    ['wag', 314, 498, ['BJL']],
+    ['yar', 3837, 2058, ['22']],
+    ['ua', 1855, 645, ['AA', 'KA', 'TT', 'KK']],
+    ['ua', 2649, 2488, ['AK', 'MA', 'TK', 'MK']],
+    ['ua', 2518, 2605, ['CH', 'IH', 'OH', 'PH']],
+    ['ua', 417, 852, ['BC', 'HC', 'CC', 'EC']],
+  ]) {
+    const matches = read('maps/' + key).shapes.filter((s) => s.path && contains(s.path, x, y))
+    assert.deepEqual(
+      matches.map((s) => s.codes),
+      [codes],
+      key + ' / ' + x + ' ' + y,
+    )
+  }
+})
+
+test('former Brong-Ahafo registrations are searchable without claiming a modern extent', () => {
+  const ba = read('countries/en/gh').entries.find((entry) => entry.code === 'BA')
+  assert.equal(ba.kind, 'historical')
+  assert.match(ba.alias, /Techiman/)
+  assert.ok(!read('maps/gh').shapes.some((shape) => shape.codes.includes('BA')))
+})
+
+test('Ukraine has four prefixes per area and all old spellings resolve to live codes', () => {
+  const { shapes } = read('maps/ua')
+  const codes = new Set(shapes.flatMap((s) => s.codes))
+  assert.equal(shapes.length, 27)
+  assert.equal(codes.size, 108)
+  assert.ok(shapes.every((s) => s.codes.length === 4))
+  for (const [old, current] of Object.entries(read('ua-legacy'))) {
+    assert.ok(!codes.has(old) && codes.has(current), old)
+  }
+})
 
 test('updated outlines contain their regional seats and exclude separate cities', () => {
   // GeoNames city centers projected into the committed map coordinate systems.

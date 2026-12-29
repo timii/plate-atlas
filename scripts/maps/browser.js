@@ -65,6 +65,7 @@ try {
 
   await page.goto('/map/n?area=FZ')
   await page.locator('.selection').waitFor()
+  await map.locator('.labels').waitFor({ state: 'attached' })
   assert.equal(await page.locator('.active .marker').count(), 2)
   await page.goto('/map/ind?area=MH-02')
   await page.locator('.selection').waitFor()
@@ -73,13 +74,54 @@ try {
   assert.equal(await page.locator('.areas button').first().getAttribute('data-area'), 'MH-02')
 
   await page.setViewportSize({ width: 390, height: 844 })
+  for (const [key, code] of [
+    ['al', 'KO'],
+    ['e', 'GE'],
+    ['g', 'G1'],
+    ['ls', 'A'],
+    ['lt', 'T'],
+  ]) {
+    const { examples } = read('countries/en/' + key)
+    await page.goto('/map/' + key + '?area=' + code)
+    await page.locator('.selection').getByText('Historical series', { exact: true }).waitFor()
+    await page.locator('.selection .details-link').click()
+    await page.locator('#area-' + code).waitFor()
+    assert.equal(await page.locator('.detail-examples .group').count(), examples.length, key)
+    assert.equal(
+      await page.locator('.detail-examples .sample-hit').count(),
+      examples.flatMap((g) => g.images).length,
+      key,
+    )
+  }
   for (const [country, code, name, markers] of [
     ['cn', '甘P', 'Hezuo', 1],
     ['mya', 'MDY-17', 'Patheingyi', 0],
     ['mya', 'YGN-22', 'Township unconfirmed', 0],
     ['wan', 'PHC', 'Port Harcourt', 1],
     ['ind', 'KL-86', 'Payyannur', 1],
-    ['nep', 'KOSHI 01', 'Jhapa', 0],
+    ['nep', 'KOSHI 01', 'Birtamod', 1],
+    ['nep', 'SUDURPASHCHIM 03', 'Dipayal', 1],
+    ['ps', 'M', 'Dura', 1],
+    ['gu', 'ME', 'Maite', 0],
+    ['az', '85', 'Historical series', 0],
+    ['az', '75', 'Nakhchivan city', 0],
+    ['pe', 'F', 'Callao', 0],
+    ['cn', '新B', 'Wujiaqu', 2],
+    ['cn', '新G', 'Baiyang', 2],
+    ['cn', '新L', 'Xinxing', 2],
+    ['i', 'SU', 'Sulcis Iglesiente', 0],
+    ['mgl', 'БН', 'Baganuur', 1],
+    ['ind', 'DL-02', 'Kirby Place', 2],
+    ['wan', 'NCH', 'Ogale', 1],
+    ['uk', 'HW', 'island residents', 1],
+    ['n', 'FH', 'Longyearbyen', 1],
+    ['ri', 'A', 'Serang', 2],
+    ['ri', 'B', 'Tangerang', 5],
+    ['ri', 'PG', 'Wamena', 1],
+    ['mne', 'ZT', 'Golubovci', 1],
+    ['irq kr', '23', 'Halabja', 1],
+    ['mal', 'QC', 'Serian', 2],
+    ['za', 'CY', 'Durbanville', 4],
     ['ind', 'KL-05', 'Kottayam', 1],
     ['ind', 'DL-13', 'Rohini-II', 1],
     ['ind', 'DL-12', 'Burari', 1],
@@ -90,13 +132,17 @@ try {
     ['ri', 'DP', 'Parepare', 2],
     ['ma', '6', 'Anfa', 1],
     ['wan', 'KJA', 'Ikeja', 1],
-    ['nep', 'BAGMATI 02', 'Gurjudhara', 0],
+    ['nep', 'BAGMATI 02', 'Gurjudhara', 1],
     ['ri', 'M', 'Madura', 4],
   ]) {
     await page.goto('/map/' + country + '?area=' + encodeURIComponent(code))
     await page.locator('.selection').waitFor({ state: 'attached' })
     assert.ok((await page.locator('.selection').textContent()).includes(name), code)
-    assert.equal(await map.locator('.active .marker').count(), markers, code)
+    // The selection can render before ResizeObserver sets the scale for labels and markers.
+    await map.locator('.labels').waitFor({ state: 'attached' })
+    assert.equal(await map.locator('.active .marker').count(), markers, country + '/' + code)
+    if (country === 'az')
+      assert.equal(await map.locator('.active path').count(), code === '85' ? 8 : 1)
     if (country === 'mya')
       assert.equal(await map.locator('.active path').count(), code === 'YGN-22' ? 0 : 1)
     if (markers > 1) {
@@ -136,6 +182,45 @@ try {
     )
     assert.match(await page.locator('.selection h2').innerText(), /Ghadames/)
   }
+  for (const [url, code, name] of [
+    ['/map/i?shape=2', 'VA', 'Varese'],
+    ['/map/mgl?shape=0', 'ДО', 'Dornod'],
+    ['/map/i?shape=ITA-5375', 'OT', 'Gallura'],
+  ]) {
+    await page.goto(url)
+    assert.equal(await page.locator('.selection .plate').innerText(), code)
+    assert.ok((await page.locator('.selection h2').innerText()).includes(name))
+    assert.equal(await map.locator('g.active').getAttribute('data-code'), code)
+  }
+  await page.goto('/map/gh?shape=GHA-2159&continent=Africa')
+  await page.waitForURL(
+    (url) =>
+      url.searchParams.get('area') === 'BA' &&
+      url.searchParams.get('continent') === 'Africa' &&
+      !url.searchParams.has('shape'),
+  )
+  assert.match(await page.locator('.selection').innerText(), /Historical series/)
+  assert.equal(await map.locator('g.active').count(), 0)
+  await page.goto('/map/UA?area=VS&continent=Europe')
+  await page.waitForURL(
+    (url) =>
+      url.searchParams.get('area') === 'BC' && url.searchParams.get('continent') === 'Europe',
+  )
+  assert.match(await page.locator('.selection h2').innerText(), /Lviv/)
+  await page.goto('/map/ua')
+  await page.getByRole('textbox', { name: 'Search area codes' }).fill('КК')
+  await page.locator('.areas [data-area="KK"]').click()
+  assert.match(await page.locator('.selection h2').innerText(), /Kyiv/)
+  assert.match(await page.locator('.selection').innerText(), /Older KK plates may refer to Crimea/)
+
+  const nepalLocal = /\/src\/data\/subregions\/nep\.json(?:\?.*)?$/
+  await page.route(nepalLocal, (route) => route.abort())
+  await page.goto('/map/nep?area=KOSHI%2001')
+  assert.match(await page.locator('.selection').innerText(), /Map unavailable/)
+  await page.locator('.settings summary').click()
+  assert.match(await page.locator('.legend').innerText(), /Coverage counts are unavailable/)
+  await page.unroute(nepalLocal)
+
   // The searchable list still includes geographic references if the map fails to load.
   const franceMap = /\/src\/data\/maps\/f\.json(?:\?.*)?$/
   await page.route(franceMap, (route) => route.abort())
@@ -156,9 +241,9 @@ try {
       .waitFor({ state: 'attached' })
   }
   for (const [path, category, count] of [
-    ['ind', 'Place markers', 138],
+    ['ind', 'Place markers', 148],
     ['f', 'Area codes', 101],
-    ['nep?region=KOSHI', 'Region only', 6],
+    ['nep?region=KOSHI', 'Place markers', 6],
     ['a', 'Historical', 8],
     ['n', 'Special series', 23],
     ['lar', 'Unresolved', 4],

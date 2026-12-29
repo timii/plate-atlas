@@ -59,7 +59,7 @@ test('German alternatives apply to current issuing districts and keep the primar
   }
 })
 
-test('Norwegian series support shared offices, national codes and off-map Svalbard', () => {
+test('Norwegian series support shared offices, national codes and Svalbard', () => {
   const entries = detail('n').entries
   assert.equal(new Set(entries.filter((e) => e.kind !== 'historical').map((e) => e.code)).size, 414)
   const markers = shapes('n')
@@ -90,8 +90,37 @@ test('Norwegian series support shared offices, national codes and off-map Svalba
   }
   for (const code of ['FH', 'ZN']) {
     assert.equal(entries.find((e) => e.code === code).name, 'Svalbard')
-    assert.deepEqual(towns(code), [])
+    assert.deepEqual(towns(code), ['Longyearbyen'])
   }
+})
+
+test('former registration systems preserve every example and distinguish pre-reform codes', () => {
+  for (const [key, codes, images] of [
+    ['al', 36, 4],
+    ['e', 55, 5],
+    ['g', 9, 2],
+    ['ls', 10, 1],
+    ['lt', 10, 3],
+  ]) {
+    const { entries, examples } = detail(key)
+    assert.equal(entries.length, codes, key)
+    assert.ok(entries.every((e) => e.kind === 'historical'))
+    assert.equal(examples.flatMap((g) => g.images).length, images, key)
+    assert.deepEqual(
+      shapes(key)
+        .flatMap((s) => s.codes)
+        .sort(),
+      entries.map((e) => e.code).sort(),
+    )
+  }
+  for (const [oldCode, code] of [
+    ['GE', 'GI'],
+    ['PM', 'IB'],
+    ['OR', 'OU'],
+  ])
+    assert.deepEqual(shapes('e').find((s) => s.codes.includes(oldCode)).codes, [code, oldCode])
+  assert.equal(shapes('al').find((s) => s.codes.includes('BC')).name, 'Bajram Curri')
+  assert.equal(shapes('lt').find((s) => s.codes.includes('J')).id, 'LT-TA')
 })
 
 test('Kosovo preserves the example gallery and shows seven zero-padded region codes', () => {

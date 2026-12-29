@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import countriesJson from '@/data/current-license-plates.json'
 import index from 'virtual:plate-index'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
-import { countryCodeLabel, normalize, seriesKey } from '@/utils/countryCode'
+import { countryCodeLabel, normalize, seriesKey, ukraineArea } from '@/utils/countryCode'
 
 export const countries = [...countriesJson.countries].sort((a, b) =>
   a.country.localeCompare(b.country),
@@ -36,8 +36,12 @@ const byId = new Map([...directory, ...regions].map((row) => [hitId(row), row]))
 function stored(key: string) {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
-    if (Array.isArray(value))
-      return value.filter((id): id is string => typeof id === 'string' && byId.has(id))
+    if (Array.isArray(value)) {
+      const ids = value
+        .filter((id): id is string => typeof id === 'string')
+        .map((id) => (id.startsWith('ua/') ? 'ua/' + ukraineArea(id.slice(3)) : id))
+      return [...new Set(ids.filter((id) => byId.has(id)))]
+    }
   } catch {
     /* Storage may be disabled. */
   }

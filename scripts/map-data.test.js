@@ -28,7 +28,11 @@ test('regional boundaries reference existing plate codes', () => {
 
     for (const shape of shapes) {
       if (!shape.path) {
-        assert.ok(outline || ['bh.json', 'tm.json', 'ir.json'].includes(file), file)
+        assert.ok(outline || shapes.some((s) => s.path), file)
+        assert.ok(
+          !shapes.some((s) => s.path && s.codes.some((code) => shape.codes.includes(code))),
+          file,
+        )
         assert.equal(shape.path, undefined, file)
         assert.ok(shape.name && shape.codes.length, file)
       } else {
@@ -69,7 +73,7 @@ test('every country with regional codes has a regional lookup', () => {
       locations.push(key)
     }
   }
-  assert.deepEqual(locations.sort(), ['ci', 'gr', 'lar', 'n', 'nam', 'rks', 'rl', 'uk'])
+  assert.deepEqual(locations.sort(), ['al', 'ci', 'gr', 'lar', 'n', 'nam', 'rks', 'rl', 'uk'])
   assert.ok(read('countries/en/ci.json').entries.every((e) => e.kind === 'historical'))
 })
 
@@ -156,19 +160,19 @@ test('Polish cities and counties are separate, with no guessed Warsaw or histori
   )
 })
 
-test('Brazzaville has a verified code while Jakarta and Lima only suggest related codes', () => {
+test('shared registration zones distinguish Lima and Callao from Jakarta town markers', () => {
   const shape = (key, id) => read('maps/' + key + '.json').shapes.find((s) => s.id === id)
   assert.deepEqual(shape('rcb', 'COG-4855').codes, ['4'])
-  for (const [key, id, codes] of [
-    ['ri', 'IDN-1227', ['B']],
-    ['pe', 'PER-587', ['A', 'B', 'C', 'D', 'F']],
-  ]) {
-    const area = shape(key, id)
-    assert.deepEqual(area.codes, [])
-    assert.deepEqual(area.related, codes)
-    for (const code of codes)
-      assert.ok(read('countries/en/' + key + '.json').entries.some((e) => e.code === code))
-  }
+  assert.deepEqual(shape('ri', 'IDN-1227').codes, [])
+  assert.deepEqual(shape('ri', 'IDN-1227').related, ['B'])
+  assert.deepEqual(
+    read('maps/ri.json')
+      .shapes.filter((s) => s.codes.includes('B'))
+      .map((s) => s.name),
+    ['Jakarta', 'Tangerang', 'South Tangerang', 'Bekasi', 'Depok'],
+  )
+  for (const id of ['PER-591', 'PER-587', 'PER-3505'])
+    assert.deepEqual(shape('pe', id).codes, ['A', 'B', 'C', 'D', 'F'])
 })
 
 test('Locality layers contain town markers only, and Chinese codes have a single parent', () => {
@@ -182,7 +186,7 @@ test('Locality layers contain town markers only, and Chinese codes have a single
         assert.ok(s.x >= 0 && s.x <= layer.width && s.y >= 0 && s.y <= layer.height)
         for (const code of s.codes) {
           const area = entries.find((e) => e.code === code)
-          assert.ok(area && area.name.startsWith(s.name), code)
+          assert.ok(area && (area.name.includes(s.name) || area.alias?.includes(s.name)), code)
           assert.ok(key === 'mal' ? code.startsWith(prefix) : area.name.includes('(Western Cape'))
         }
       }

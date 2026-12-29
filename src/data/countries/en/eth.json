@@ -3,7 +3,8 @@
   "entries": [
     {
       "code": "ET (ኢት)",
-      "name": "Ethiopia (ኢትዮጵያ)"
+      "name": "Ethiopia (ኢትዮጵያ)",
+      "kind": "special"
     },
     {
       "code": "AA (አአ)",
@@ -40,6 +41,10 @@
     {
       "code": "SM (ሶማ)",
       "name": "Somali (ሶማሌ)"
+    },
+    {
+      "code": "TG (ትግ)",
+      "name": "Tigray (ትግራይ)"
     }
   ]
 }

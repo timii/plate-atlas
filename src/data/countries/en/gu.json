@@ -1,6 +1,10 @@
 {
-  "format": "The regional identifier is the leading two-letter municipality code at the start of the serial (Format: AT 1234). Current passenger plates also show GUAM U.S.A. at the top and the slogan Tano Y Chamorro at the bottom.",
+  "format": "The first two letters of the serial identify the village or community (for example AT 1234). Some municipalities have more than one community prefix.",
   "entries": [
+    {
+      "code": "AH",
+      "name": "Agana Heights (Agaña Heights)"
+    },
     {
       "code": "AN",
       "name": "Asan-Maina"
@@ -12,6 +16,10 @@
     {
       "code": "BR",
       "name": "Barrigada"
+    },
+    {
+      "code": "CP",
+      "name": "Chalan Pago"
     },
     {
       "code": "DE",
@@ -43,11 +51,20 @@
     },
     {
       "code": "OR",
-      "name": "Ordot / Chalan Pago-Ordot"
+      "name": "Ordot",
+      "alias": "Chalan Pago-Ordot"
     },
     {
       "code": "PT",
       "name": "Piti"
+    },
+    {
+      "code": "SJ",
+      "name": "Sinajana"
+    },
+    {
+      "code": "SR",
+      "name": "Santa Rita (Sånta Rita-Sumai)"
     },
     {
       "code": "TL",

@@ -47,7 +47,8 @@
     },
     {
       "code": "12",
-      "name": "Casablanca Mechouar (الدار البيضاء المشور)"
+      "name": "Casablanca Mechouar (الدار البيضاء المشور)",
+      "kind": "historical"
     },
     {
       "code": "13",
@@ -67,7 +68,8 @@
     },
     {
       "code": "17",
-      "name": "Zouagha - Moulay Yacoub (زواغة - مولاي يعقوب)"
+      "name": "Moulay Yacoub Province (مولاي يعقوب)",
+      "alias": "Zouagha - Moulay Yacoub (زواغة - مولاي يعقوب)"
     },
     {
       "code": "18",
@@ -79,11 +81,13 @@
     },
     {
       "code": "20",
-      "name": "Meknès Menzah (مكناس منزا)"
+      "name": "Meknès Prefecture (مكناس)",
+      "alias": "Meknès Menzah (مكناس منزا)"
     },
     {
       "code": "21",
-      "name": "Meknès Ismailia (مكناس الإسماعيلية)"
+      "name": "Meknès Ismailia (مكناس الإسماعيلية)",
+      "kind": "historical"
     },
     {
       "code": "22",
@@ -163,7 +167,8 @@
     },
     {
       "code": "41",
-      "name": "Tanger Fahs-Bni Makada (طنجة الفحص-بني مكادة)"
+      "name": "Fahs-Anjra Province (الفحص أنجرة)",
+      "alias": "Tanger Fahs-Bni Makada (طنجة الفحص-بني مكادة)"
     },
     {
       "code": "42",
@@ -331,7 +336,8 @@
     },
     {
       "code": "83",
-      "name": "Ben Guerir (بن جرير)"
+      "name": "Ben Guerir (بن جرير)",
+      "alias": "Rehamna Rhamna"
     },
     {
       "code": "84",
@@ -386,6 +392,9 @@
       "12",
       "13",
       "72"
+    ],
+    "96644757B21316479060137": [
+      "83"
     ]
   }
 }

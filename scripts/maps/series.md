@@ -10,7 +10,7 @@ The 437 primary combinations use the first voivodeship letter. They include auth
 
 ## Norway
 
-The [Statens vegvesen schedule](https://www.vegvesen.no/kjoretoy/eie-og-vedlikeholde/skilt/skiltserier/) gives 414 distinct identifiers. Preserve all matches for CU, FZ, LD, NA and VS. The schedule places BB at Ørsta and LE at Vadsø. The [Norwegian plate directory](https://www.olavsplates.com/norway_codelist.html) also records EW for historical Drammen trade plates. Keep it searchable without a town marker. Keep nationwide series and Svalbard in the list. Show both municipalities for the 13 Asker and Bærum series.
+The [Statens vegvesen schedule](https://www.vegvesen.no/kjoretoy/eie-og-vedlikeholde/skilt/skiltserier/) gives 414 distinct identifiers. Preserve all matches for CU, FZ, LD, NA and VS. The schedule places BB at Ørsta and LE at Vadsø. The [Norwegian plate directory](https://www.olavsplates.com/norway_codelist.html) also records EW for historical Drammen trade plates. Keep it searchable without a town marker. Keep nationwide series in the list. Mark both Svalbard series at Longyearbyen. Show both municipalities for the 13 Asker and Bærum series.
 
 Markers in `places.json` identify towns. [Hafslund](https://www.vegvesen.no/om-oss/kontakt-oss/trafikkstasjoner/hafslund/) shares the Sarpsborg marker. [Setesdal](https://www.vegvesen.no/om-oss/kontakt-oss/trafikkstasjoner/setesdal/) uses Evje and [Orkdal](https://www.vegvesen.no/om-oss/kontakt-oss/trafikkstasjoner/orkdal/) uses Orkanger.
 

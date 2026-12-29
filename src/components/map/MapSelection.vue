@@ -19,6 +19,7 @@ const props = defineProps<{
   shared: MapShape[]
   marker: boolean
   coverage?: Coverage
+  mapUnavailable: boolean
 }>()
 const emit = defineEmits<{ clear: []; select: [code: string]; notify: [message: string] }>()
 const close = ref<InstanceType<typeof IconButton>>()
@@ -43,6 +44,12 @@ const states: Record<string, string> = {
   TH: 'Thüringen',
 }
 const cityOverview = computed(() => !!props.shape?.city && !props.code)
+const sharedNames = computed(() =>
+  props.shared
+    .map((s) => s.name)
+    .filter(Boolean)
+    .join(' · '),
+)
 const active = computed(() =>
   cityOverview.value ? '' : props.code || props.shape?.prefix || props.entries[0]?.code || '',
 )
@@ -63,7 +70,8 @@ const alternatives = computed(
 )
 const choicesTitle = computed(() => {
   const count = alternatives.value.length
-  if (cityOverview.value) return count + ' city codes'
+  if (cityOverview.value)
+    return count + (props.country === 'gu' ? ' community codes' : ' city codes')
   if (props.shape?.prefix) return count + ' codes with this prefix'
   const kind = props.shape?.related ? 'related' : 'other'
   return count + ' ' + kind + (count === 1 ? ' code' : ' codes')
@@ -121,7 +129,14 @@ function favoriteCode() {
     <p v-if="feedback" role="status">{{ feedback }}</p>
     <small v-if="shape?.state && country === 'd'">{{ states[shape.state] }}</small>
     <h2 v-if="active">{{ name }}</h2>
-    <p v-if="shape?.city && !marker">
+    <p v-if="country === 'ua' && active === 'KK'">Older KK plates may refer to Crimea.</p>
+    <p v-if="shape && entries[0]?.kind === 'historical' && coverage !== 'historical'">
+      Historical series
+    </p>
+    <p v-if="country === 'gu' && shape?.city">
+      The outline covers {{ shape.city }}. Each community has its own prefix.
+    </p>
+    <p v-else-if="shape?.city && !marker">
       The outline shows the city. Individual district borders aren’t shown.
     </p>
     <p v-else-if="shape?.related">
@@ -136,21 +151,20 @@ function favoriteCode() {
     </p>
     <p v-else-if="coverage === 'historical'">Historical series · No current boundary</p>
     <p v-else-if="coverage === 'special'">Special series · No local assignment</p>
+    <p v-else-if="mapUnavailable && !shape">Map unavailable · Plate details are still available</p>
     <p v-else-if="coverage === 'parent'">Region only · No verified local position</p>
     <p v-else-if="!shape">List only · No verified location</p>
     <p v-else-if="shared.length > 1">
-      {{ shared.length }} {{ marker ? 'town markers' : 'areas' }} ·
-      {{
-        shared
-          .map((s) => s.name)
-          .filter(Boolean)
-          .join(' · ')
-      }}
+      {{ shared.length }} {{ marker ? 'town markers' : 'areas' }}
+      <template v-if="sharedNames"> · {{ sharedNames }}</template>
     </p>
     <p v-else-if="marker && country === 'cn' && entries[0]?.alias">
-      Prefecture seat · {{ entries[0].alias }}
+      Administrative seat · {{ entries[0].alias }}
     </p>
     <p v-else-if="marker && country === 'ma'">District marker · {{ shape.name }}</p>
+    <p v-else-if="marker && country === 'al'">Former district seat · {{ shape.name }}</p>
+    <p v-else-if="marker && country === 'uk' && active === 'HW'">Reserved for island residents</p>
+    <p v-else-if="marker && country === 'mgl' && active === 'БН'">District marker · Ulaanbaatar</p>
     <p v-else-if="marker && country === 'ind' && active.startsWith('DL-')">
       Locality · {{ shape.name }}
     </p>
