@@ -1,9 +1,13 @@
 {
-  "format": "The right panel shows the region above a two-digit department number. Two documented Dakar examples are included. Department names and boundaries remain unverified.",
+  "format": "Read the two regional letters above the department number on the right. The map uses the 2018 decree. Four regions also have alternate codes in plate directories. DK 01 and DK 04 identify Dakar Region, but the department assignments are unconfirmed.",
   "entries": [
     {
+      "code": "DL",
+      "name": "Diourbel Region (Région de Diourbel) · 2018 decree"
+    },
+    {
       "code": "DB",
-      "name": "Diourbel Region (Région de Diourbel)"
+      "name": "Diourbel Region (Région de Diourbel) · Directory variant"
     },
     {
       "code": "DK",
@@ -14,16 +18,24 @@
       "name": "Fatick Region (Région de Fatick)"
     },
     {
+      "code": "KF",
+      "name": "Kaffrine Region (Région de Kaffrine) · 2018 decree"
+    },
+    {
       "code": "KA",
-      "name": "Kaffrine Region (Région de Kaffrine)"
+      "name": "Kaffrine Region (Région de Kaffrine) · Directory variant"
     },
     {
       "code": "KD",
       "name": "Kolda Region (Région de Kolda)"
     },
     {
+      "code": "KG",
+      "name": "Kedougou Region (Région de Kédougou) · 2018 decree"
+    },
+    {
       "code": "KE",
-      "name": "Kedougou Region (Région de Kédougou)"
+      "name": "Kedougou Region (Région de Kédougou) · Directory variant"
     },
     {
       "code": "KL",
@@ -38,8 +50,12 @@
       "name": "Matam Region (Région de Matam)"
     },
     {
+      "code": "SD",
+      "name": "Sedhiou Region (Région de Sédhiou) · 2018 decree"
+    },
+    {
       "code": "SE",
-      "name": "Sedhiou Region (Région de Sédhiou)"
+      "name": "Sedhiou Region (Région de Sédhiou) · Directory variant"
     },
     {
       "code": "SL",
@@ -59,19 +75,16 @@
     },
     {
       "code": "DK 01",
-      "name": "Dakar Region · Department code 01",
+      "name": "Dakar Region · Department 01 unconfirmed",
       "alias": "DK01"
     },
     {
       "code": "DK 04",
-      "name": "Dakar Region · Department code 04",
+      "name": "Dakar Region · Department 04 unconfirmed",
       "alias": "DK04"
     }
   ],
   "groups": {
-    "DK": [
-      "DK 01",
-      "DK 04"
-    ]
+    "DK": ["DK 01", "DK 04"]
   }
 }

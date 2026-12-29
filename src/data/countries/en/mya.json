@@ -1,5 +1,5 @@
 {
-  "format": "Read the three regional letters and township number above the serial. Only the documented examples in Yangon and Mandalay are highlighted.",
+  "format": "Read the regional letters and township number above the serial. Select any state, region or the union territory to see documented township examples. Five Yangon numbers have no confirmed township match.",
   "entries": [
     {
       "code": "AYY",
@@ -67,7 +67,8 @@
     },
     {
       "code": "YGN-13",
-      "name": "North Dagon Township (Yangon)"
+      "name": "North Dagon Township (Yangon)",
+      "alias": "ဒဂုံမြို့သစ် (မြောက်ပိုင်း)"
     },
     {
       "code": "YGN-22",
@@ -79,7 +80,8 @@
     },
     {
       "code": "YGN-38",
-      "name": "Dagon Township (Yangon)"
+      "name": "Dagon Township (Yangon)",
+      "alias": "ဒဂုံ"
     },
     {
       "code": "YGN-41",
@@ -91,19 +93,95 @@
     },
     {
       "code": "MDY-17",
-      "name": "Patheingyi Township (Mandalay)"
+      "name": "Patheingyi Township (Mandalay)",
+      "alias": "ပုသိမ်ကြီး"
+    },
+    {
+      "code": "AYY-5",
+      "name": "Pathein Township (Ayeyarwady)",
+      "alias": "ပုသိမ်"
+    },
+    {
+      "code": "BGO-2",
+      "name": "Taungoo Township (Bago)",
+      "alias": "တောင်ငူ"
+    },
+    {
+      "code": "CHN-9",
+      "name": "Hakha Township (Chin)",
+      "alias": "ဟားခါး"
+    },
+    {
+      "code": "KCN-16",
+      "name": "Myitkyina Township (Kachin)",
+      "alias": "မြစ်ကြီးနား"
+    },
+    {
+      "code": "KYH-7",
+      "name": "Loikaw Township (Kayah)",
+      "alias": "လွိုင်ကော်"
+    },
+    {
+      "code": "KYN-4",
+      "name": "Hpa-An Township (Kayin)",
+      "alias": "ဘားအံ"
+    },
+    {
+      "code": "MDY-18",
+      "name": "Amarapura Township (Mandalay)",
+      "alias": "အမရပူရ"
+    },
+    {
+      "code": "MGY-12",
+      "name": "Magway Township (Magway)",
+      "alias": "မကွေး"
+    },
+    {
+      "code": "MON-4",
+      "name": "Mawlamyine Township (Mon)",
+      "alias": "မော်လမြိုင်"
+    },
+    {
+      "code": "NPW-1",
+      "name": "Zabuthiri Township (Naypyidaw)",
+      "alias": "ဇမ္ဗူသီရိ"
+    },
+    {
+      "code": "RKE-5",
+      "name": "Sittwe Township (Rakhine)",
+      "alias": "စစ်တွေ"
+    },
+    {
+      "code": "SGG-28",
+      "name": "Monywa Township (Sagaing)",
+      "alias": "မုံရွာ"
+    },
+    {
+      "code": "SHN-18",
+      "name": "Taunggyi Township (Shan)",
+      "alias": "တောင်ကြီး"
+    },
+    {
+      "code": "TNI-3",
+      "name": "Dawei Township (Tanintharyi)",
+      "alias": "ထားဝယ်"
     }
   ],
   "groups": {
-    "YGN": [
-      "YGN-9",
-      "YGN-13",
-      "YGN-22",
-      "YGN-36",
-      "YGN-38",
-      "YGN-41",
-      "YGN-44"
-    ],
-    "MDY": ["MDY-17"]
+    "AYY": ["AYY-5"],
+    "BGO": ["BGO-2"],
+    "CHN": ["CHN-9"],
+    "KCN": ["KCN-16"],
+    "KYH": ["KYH-7"],
+    "KYN": ["KYN-4"],
+    "MDY": ["MDY-17", "MDY-18"],
+    "MGY": ["MGY-12"],
+    "MON": ["MON-4"],
+    "NPW": ["NPW-1"],
+    "RKE": ["RKE-5"],
+    "SGG": ["SGG-28"],
+    "SHN": ["SHN-18"],
+    "TNI": ["TNI-3"],
+    "YGN": ["YGN-9", "YGN-13", "YGN-22", "YGN-36", "YGN-38", "YGN-41", "YGN-44"]
   }
 }

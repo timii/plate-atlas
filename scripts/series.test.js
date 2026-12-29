@@ -96,6 +96,7 @@ test('Norwegian series support shared offices, national codes and Svalbard', () 
 
 test('former registration systems preserve every example and distinguish pre-reform codes', () => {
   for (const [key, codes, images] of [
+    ['s', 41, 5],
     ['al', 36, 4],
     ['e', 55, 5],
     ['g', 9, 2],
@@ -121,6 +122,83 @@ test('former registration systems preserve every example and distinguish pre-ref
     assert.deepEqual(shapes('e').find((s) => s.codes.includes(oldCode)).codes, [code, oldCode])
   assert.equal(shapes('al').find((s) => s.codes.includes('BC')).name, 'Bajram Curri')
   assert.equal(shapes('lt').find((s) => s.codes.includes('J')).id, 'LT-TA')
+})
+
+test('historical towns preserve shared seats and exclude national and government series', () => {
+  const stockholm = shapes('s').find((shape) => shape.name === 'Stockholm')
+  assert.deepEqual(stockholm.codes, ['A', 'AA', 'AB', 'B', 'BA', 'BB'])
+  const sweden = detail('s').entries
+  assert.equal(sweden.find((e) => e.code === 'AB').name, 'Stockholm city')
+  assert.equal(sweden.find((e) => e.code === 'B').name, 'Stockholm County')
+
+  const brunei = detail('bru')
+  assert.equal(brunei.examples.flatMap((group) => group.images).length, 4)
+  const towns = shapes('bru')
+  assert.deepEqual(towns.find((s) => s.name === 'Kuala Belait').codes, [
+    'KA',
+    'KB',
+    'KC',
+    'KD',
+    'KE',
+    'KF',
+    'KG',
+    'KH',
+  ])
+  const mapped = towns.flatMap((s) => s.codes)
+  assert.deepEqual(
+    mapped,
+    brunei.entries.filter((e) => e.kind === 'historical' && e.code !== 'B').map((e) => e.code),
+  )
+  assert.equal(brunei.entries.find((e) => e.code === 'B').kind, 'historical')
+  for (const code of ['B', 'BD', 'BG', 'BZ', 'KJ', 'KP', 'BAA']) assert.ok(!mapped.includes(code))
+  for (const key of ['s', 'bru']) {
+    for (const s of shapes(key)) {
+      const [id, , , codes] = read('./maps/places')[key][s.name]
+      assert.equal(s.id, String(id))
+      assert.deepEqual(s.codes, codes)
+    }
+  }
+})
+
+test('official and successor references leave ordinary districts unchanged', () => {
+  const states = detail('d').entries.filter((entry) => entry.contextState)
+  assert.equal(new Set(states.map((entry) => entry.contextState)).size, 13)
+  const districts = shapes('d')
+  for (const entry of states) {
+    assert.equal(entry.kind, 'special')
+    assert.ok(districts.some((s) => s.state === entry.contextState))
+    assert.ok(!districts.some((s) => s.codes.includes(entry.code)))
+  }
+  for (const code of ['BG', '0']) {
+    assert.equal(detail('d').entries.find((e) => e.code === code).kind, 'special')
+  }
+  const austria = shapes('a').flatMap((s) => s.codes)
+  for (const entry of detail('a').entries.filter((e) => e.kind === 'historical')) {
+    assert.ok(!austria.includes(entry.code))
+    for (const successor of entry.successors) assert.ok(austria.includes(successor))
+  }
+})
+
+test('former regions can guide lookup without assigning a code to a modern district', () => {
+  const former = shapes('eth').find((s) => s.id === 'ETH-3129')
+  assert.deepEqual(former.codes, ['SP'])
+  assert.equal(detail('eth').entries.find((e) => e.code === former.codes[0]).kind, 'historical')
+  for (const [key, name, code] of [
+    ['gh', 'Ahafo', 'BA'],
+    ['gh', 'Western North', 'WR'],
+    ['gh', 'North East', 'NR'],
+    ['gh', 'Savannah', 'NR'],
+    ['gh', 'Oti', 'VR'],
+    ['hr', 'Općina Gunja', 'ŽU'],
+    ['hr', 'Općina Vrbanja', 'ŽU'],
+    ['pk', 'Former Federally Administered Tribal Areas', 'KP'],
+    ['png', 'Enga', 'H'],
+    ['png', 'Western Highlands', 'H'],
+  ]) {
+    const shape = shapes(key).find((s) => s.name === name)
+    assert.deepEqual(shape.related, [code])
+    assert.deepEqual(shape.codes, [])
+  }
 })
 
 test('Kosovo preserves the example gallery and shows seven zero-padded region codes', () => {

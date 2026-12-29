@@ -61,6 +61,7 @@ const id = computed(() => props.country + '/' + active.value)
 const favorite = computed(() => saved.value.includes(id.value))
 const alternatives = computed(
   () =>
+    props.entries[0]?.successors ??
     props.shape?.related ??
     (props.shape?.prefix
       ? props.entries.map((e) => e.code)
@@ -70,6 +71,8 @@ const alternatives = computed(
 )
 const choicesTitle = computed(() => {
   const count = alternatives.value.length
+  if (props.entries[0]?.successors)
+    return count === 1 ? 'Current district code' : 'Current district codes'
   if (cityOverview.value)
     return count + (props.country === 'gu' ? ' community codes' : ' city codes')
   if (props.shape?.prefix) return count + ' codes with this prefix'
@@ -139,21 +142,42 @@ function favoriteCode() {
     <p v-else-if="shape?.city && !marker">
       The outline shows the city. Individual district borders aren’t shown.
     </p>
+    <p v-else-if="shape?.related && country === 'hr'">
+      The 2008 schedule listed ŽU here. The current assignment is unconfirmed.
+    </p>
+    <p v-else-if="shape?.related && country === 'gh'">
+      This code belonged to the larger region before the split. Local issuance is unconfirmed.
+    </p>
     <p v-else-if="shape?.related">
       Related codes are listed below. Their issuing area may differ from this boundary.
     </p>
+    <p v-else-if="shape?.noPassengerSeries">No general passenger plates are documented here.</p>
     <p v-else-if="!entries.length">No verified registration code for this boundary.</p>
     <p v-else-if="country === 'n' && entries[0]?.kind === 'special'">
       Nationwide series · No local issuing area
     </p>
     <p v-else-if="entries[0]?.kind === 'reference'">
-      Not a verified department code for this plate system.
+      {{
+        country === 'f'
+          ? 'Not a verified department code for this plate system.'
+          : 'Reference only · Excluded from registration totals'
+      }}
     </p>
     <p v-else-if="coverage === 'historical'">Historical series · No current boundary</p>
+    <p v-else-if="entries[0]?.contextState">
+      State authority · {{ states[entries[0].contextState] }}
+      <template v-if="!mapUnavailable"> highlighted for context</template>
+    </p>
     <p v-else-if="coverage === 'special'">Special series · No local assignment</p>
     <p v-else-if="mapUnavailable && !shape">Map unavailable · Plate details are still available</p>
     <p v-else-if="coverage === 'parent'">Region only · No verified local position</p>
     <p v-else-if="!shape">List only · No verified location</p>
+    <p v-else-if="country === 'cn' && active === '沪R' && marker">
+      {{ shared.length > 1 ? 'Islands · ' + sharedNames : 'Island · ' + shape?.name }}
+    </p>
+    <p v-else-if="marker && country === 'lar' && ['11', '37', '45', '55'].includes(active)">
+      Area reference · {{ shape?.name }} · Issuing office unconfirmed
+    </p>
     <p v-else-if="shared.length > 1">
       {{ shared.length }} {{ marker ? 'town markers' : 'areas' }}
       <template v-if="sharedNames"> · {{ sharedNames }}</template>
@@ -162,6 +186,8 @@ function favoriteCode() {
       Administrative seat · {{ entries[0].alias }}
     </p>
     <p v-else-if="marker && country === 'ma'">District marker · {{ shape.name }}</p>
+    <p v-else-if="marker && country === 's'">Historical seat · {{ shape.name }}</p>
+    <p v-else-if="marker && country === 'bru'">Older registration series only</p>
     <p v-else-if="marker && country === 'al'">Former district seat · {{ shape.name }}</p>
     <p v-else-if="marker && country === 'uk' && active === 'HW'">Reserved for island residents</p>
     <p v-else-if="marker && country === 'mgl' && active === 'БН'">District marker · Ulaanbaatar</p>
@@ -176,7 +202,10 @@ function favoriteCode() {
       Alternative code{{ entries[0]?.alias ? ' · ' + entries[0].alias : '' }} · Primary
       {{ shape.primary }}
     </p>
-    <details v-if="alternatives.length" :open="wide || cityOverview || !!shape?.related">
+    <details
+      v-if="alternatives.length"
+      :open="wide || cityOverview || !!shape?.related || !!entries[0]?.successors"
+    >
       <summary>{{ choicesTitle }}</summary>
       <div class="choices">
         <button v-for="other in alternatives" :key="other" @click="$emit('select', other)">

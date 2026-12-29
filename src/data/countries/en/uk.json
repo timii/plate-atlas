@@ -1048,7 +1048,8 @@
     },
     {
       "code": "NF",
-      "name": "No assignment in the DVLA memory tag table"
+      "name": "No assignment in the DVLA memory tag table",
+      "kind": "reference"
     },
     {
       "code": "NG",

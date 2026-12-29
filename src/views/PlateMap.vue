@@ -16,6 +16,7 @@ import ContinentFilter from '@/components/map/ContinentFilter.vue'
 import Snackbar from '@/components/shared/Snackbar.vue'
 import IconButton from '@/components/shared/IconButton.vue'
 import SearchBar from '@/components/shared/SearchBar.vue'
+import CodeResults from '@/components/shared/CodeResults.vue'
 import CodeChip from '@/components/shared/CodeChip.vue'
 import Dropdown from '@/components/shared/Dropdown.vue'
 import EmptyState from '@/components/shared/EmptyState.vue'
@@ -225,8 +226,10 @@ const coverageRows = computed(() => {
     .map((key) => ({ label: coverageLabels[key], count: counts[key] }))
 })
 const markerLabel = computed(() => {
+  if (key.value === 's') return 'Historical seats'
+  if (key.value === 'bru') return 'Historical registration towns'
   if (key.value === 'al') return 'Former district seats'
-  if (key.value === 'uk' || key.value === 'mgl') return 'Location markers'
+  if (['uk', 'mgl', 'lar', 'cn'].includes(key.value)) return 'Location markers'
   if (key.value === 'ci') return 'Historical towns'
   if (key.value === 'ma') return 'District markers'
   if (key.value === 'ind' && region.value?.id === 'DL') return 'Localities'
@@ -284,6 +287,14 @@ const selection = computed(() => {
 const shared = computed(() => (mapped.value.get(selectedCode.value)?.length ?? 0) > 1)
 const activeName = computed(
   () =>
+    // These series also identify official vehicles. The district name omits that use.
+    (key.value === 'd' &&
+      ['B', 'BN', 'HB', 'HH'].includes(selection.value[0]?.code ?? '') &&
+      selection.value[0]?.name) ||
+    (selected.value &&
+      !selected.value.path &&
+      selection.value[0]?.kind === 'historical' &&
+      selection.value[0].name) ||
     (selectedCode.value &&
       (shared.value || !selected.value?.path || selected.value.city) &&
       selection.value[0]?.name) ||
@@ -546,10 +557,11 @@ watch([details, regional, () => route.query], async () => {
         level.value = previous.level
         await nextTick()
         panel.value?.scrollTo(0, previous.top)
-        panel.value?.querySelector('.areas')?.scrollTo(0, previous.resultsTop)
         const result = panel.value?.querySelector<HTMLButtonElement>(
           `[data-area="${CSS.escape(previous.code)}"]`,
         )
+        result?.closest('details')?.setAttribute('open', '')
+        panel.value?.querySelector('.areas')?.scrollTo(0, previous.resultsTop)
         result?.focus({ preventScroll: true })
         // The split panel can shrink when the keyboard closes and country details return.
         if (!stackedLayout.matches) result?.scrollIntoView({ block: 'nearest' })
@@ -683,7 +695,8 @@ function clearArea() {
                 {{ unmatched.length === 1 ? 'outline' : 'outlines' }}
               </span>
               <span v-if="!region && areas.size > coverage.size"
-                >{{ areas.size - coverage.size }} geographic references excluded</span
+                >{{ areas.size - coverage.size }} reference
+                {{ areas.size - coverage.size === 1 ? 'entry' : 'entries' }} excluded</span
               >
               <span v-if="key === 'f'">Overseas insets use separate scales.</span>
               <span v-if="hasMarkers && !contextOnly"
@@ -750,6 +763,7 @@ function clearArea() {
             regional ? (parentSelection ? undefined : selected) : details ? countryShape : undefined
           "
           :selected-code="regional ? selectedCode : undefined"
+          :context-state="regional ? selection[0]?.contextState : undefined"
           @choose="choose"
         />
 
@@ -901,7 +915,7 @@ function clearArea() {
                 Jurisdictions from MLIT · 2021 municipal boundaries via SmartNews.
               </p>
               <p v-if="key === 'hr'">
-                2017 registration schedule · Gunja and Vrbanja remain unassigned.
+                Gunja and Vrbanja appear under ŽU in 2008. The 2017 schedule omits both.
               </p>
             </details>
           </div>
@@ -954,7 +968,7 @@ function clearArea() {
               :class="{ 'long-codes': longCodes }"
               :key="viewId + query"
             >
-              <template v-for="(area, i) in areaResults" :key="area.code">
+              <CodeResults :entries="areaResults" :query="query" v-slot="{ entry: area, index: i }">
                 <h3 v-if="query && i === 0 && exact(area.code)">Exact code</h3>
                 <h3 v-else-if="i > 0 && exact(areaResults[i - 1]!.code) && !exact(area.code)">
                   Other matches
@@ -978,7 +992,7 @@ function clearArea() {
                     }}</small></span
                   >
                 </button>
-              </template>
+              </CodeResults>
             </div>
           </template>
           <div v-if="examples.length && !query" class="examples" :class="{ results: !areaData }">

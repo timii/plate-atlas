@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is shown in the regional code block (small code area next to the main serial number, shown in Latin/Ethiopic), separate from the main serial digits.",
+  "format": "The regional identifier is shown in the regional code block (small code area next to the main serial number, shown in Latin/Ethiopic), separate from the main serial digits. SP refers to the former Southern Nations, Nationalities and Peoples’ Region. Its outline predates the regional splits.",
   "entries": [
     {
       "code": "ET (ኢት)",
@@ -41,6 +41,11 @@
     {
       "code": "SM (ሶማ)",
       "name": "Somali (ሶማሌ)"
+    },
+    {
+      "code": "SP",
+      "name": "Former Southern Nations, Nationalities and Peoples’ Region (SNNPR)",
+      "kind": "historical"
     },
     {
       "code": "TG (ትግ)",

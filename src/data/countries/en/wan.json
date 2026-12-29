@@ -1,5 +1,5 @@
 {
-  "format": "The state or territory is printed on the plate. The first letters can identify a local office or council. Local codes are listed for Lagos, Rivers and the Federal Capital Territory.",
+  "format": "The state or territory is printed on the plate. The first letters can identify a local office or council. Selected local codes are listed for Lagos, Rivers, Ogun, Oyo and the Federal Capital Territory. Markers show towns, including council seats, rather than council boundaries.",
   "entries": [
     {
       "code": "ABIA",
@@ -233,7 +233,7 @@
     },
     {
       "code": "KTU",
-      "name": "Alimosho · Lagos"
+      "name": "Lagos · Local assignment disputed (Alimosho or Ketu)"
     },
     {
       "code": "LND",
@@ -347,6 +347,186 @@
     {
       "code": "SKP",
       "name": "Ikwerre (Isiokpo) · Rivers"
+    },
+    {
+      "code": "AAB",
+      "name": "Abeokuta South · Ogun"
+    },
+    {
+      "code": "ABG",
+      "name": "Ogun Waterside (Abigi) · Ogun"
+    },
+    {
+      "code": "AKM",
+      "name": "Abeokuta North · Ogun"
+    },
+    {
+      "code": "AYE",
+      "name": "Yewa North (Ayetoro) · Ogun"
+    },
+    {
+      "code": "DED",
+      "name": "Odeda · Ogun"
+    },
+    {
+      "code": "DGB",
+      "name": "Odogbolu · Ogun"
+    },
+    {
+      "code": "FFF",
+      "name": "Ifo · Ogun"
+    },
+    {
+      "code": "GBE",
+      "name": "Ijebu East (Ogbere) · Ogun"
+    },
+    {
+      "code": "JBD",
+      "name": "Ijebu Ode · Ogun"
+    },
+    {
+      "code": "JGB",
+      "name": "Ijebu North (Ijebu Igbo) · Ogun"
+    },
+    {
+      "code": "KNN",
+      "name": "Ikenne · Ogun"
+    },
+    {
+      "code": "LAR",
+      "name": "Yewa South (Ilaro) · Ogun"
+    },
+    {
+      "code": "MEK",
+      "name": "Imeko Afon · Ogun"
+    },
+    {
+      "code": "PKA",
+      "name": "Ipokia · Ogun"
+    },
+    {
+      "code": "TRE",
+      "name": "Ewekoro (Itori) · Ogun"
+    },
+    {
+      "code": "WDE",
+      "name": "Obafemi Owode · Ogun"
+    },
+    {
+      "code": "AGG",
+      "name": "Ibadan North East · Oyo"
+    },
+    {
+      "code": "AJW",
+      "name": "Ogo Oluwa (Ajaawa) · Oyo"
+    },
+    {
+      "code": "AKN",
+      "name": "Ona Ara (Akanran) · Oyo"
+    },
+    {
+      "code": "AME",
+      "name": "Ogbomoso South · Oyo"
+    },
+    {
+      "code": "BDJ",
+      "name": "Ibadan North · Oyo"
+    },
+    {
+      "code": "DDA",
+      "name": "Ido · Oyo"
+    },
+    {
+      "code": "EGB",
+      "name": "Egbeda · Oyo"
+    },
+    {
+      "code": "FMT",
+      "name": "Atiba (Offa Meta) (Oyo) · Oyo"
+    },
+    {
+      "code": "GBH",
+      "name": "Orelope (Igboho) · Oyo"
+    },
+    {
+      "code": "GBY",
+      "name": "Olorunsogo (Igbeti) · Oyo"
+    },
+    {
+      "code": "GMD",
+      "name": "Saki East (Ago-Amodu) · Oyo"
+    },
+    {
+      "code": "JBL",
+      "name": "Afijio (Jobele) · Oyo"
+    },
+    {
+      "code": "JND",
+      "name": "Oyo West · Oyo"
+    },
+    {
+      "code": "KEH",
+      "name": "Kajola (Okeho) · Oyo"
+    },
+    {
+      "code": "KKY",
+      "name": "Ori Ire (Ikoyi-Ile) · Oyo"
+    },
+    {
+      "code": "KNH",
+      "name": "Ogbomoso North · Oyo"
+    },
+    {
+      "code": "KSH",
+      "name": "Irepo (Kishi) · Oyo"
+    },
+    {
+      "code": "LUY",
+      "name": "Ibadan South West · Oyo"
+    },
+    {
+      "code": "MAP",
+      "name": "Ibadan South East · Oyo"
+    },
+    {
+      "code": "MNY",
+      "name": "Akinyele (Moniya) · Oyo"
+    },
+    {
+      "code": "RSD",
+      "name": "Surulere (Iresa-Adu) · Oyo"
+    },
+    {
+      "code": "SEY",
+      "name": "Iseyin · Oyo"
+    },
+    {
+      "code": "SHK",
+      "name": "Saki West · Oyo"
+    },
+    {
+      "code": "TDE",
+      "name": "Atisbo (Tede) · Oyo"
+    },
+    {
+      "code": "TUT",
+      "name": "Itesiwaju (Otu) · Oyo"
+    },
+    {
+      "code": "WEL",
+      "name": "Iwajowa (Iwere Ile) · Oyo"
+    },
+    {
+      "code": "YNF",
+      "name": "Lagelu (Iyana-Offa) · Oyo"
+    },
+    {
+      "code": "YRE",
+      "name": "Oluyole (Idi-Ayunre) · Oyo"
+    },
+    {
+      "code": "YYY",
+      "name": "Oyo East · Oyo"
     }
   ],
   "groups": {
@@ -404,6 +584,55 @@
       "RUM",
       "SKN",
       "SKP"
+    ],
+    "OGUN": [
+      "AAB",
+      "ABG",
+      "AKM",
+      "AYE",
+      "DED",
+      "DGB",
+      "FFF",
+      "GBE",
+      "JBD",
+      "JGB",
+      "KNN",
+      "LAR",
+      "MEK",
+      "PKA",
+      "TRE",
+      "WDE"
+    ],
+    "OYO": [
+      "AGG",
+      "AJW",
+      "AKN",
+      "AME",
+      "BDJ",
+      "DDA",
+      "EGB",
+      "FMT",
+      "GBH",
+      "GBY",
+      "GMD",
+      "JBL",
+      "JND",
+      "KEH",
+      "KKY",
+      "KNH",
+      "KSH",
+      "LUY",
+      "MAP",
+      "MNY",
+      "RSD",
+      "SEY",
+      "SHK",
+      "TDE",
+      "TUT",
+      "WEL",
+      "YNF",
+      "YRE",
+      "YYY"
     ]
   }
 }

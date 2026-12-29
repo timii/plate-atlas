@@ -134,9 +134,14 @@ async function regions(key, features, identify, groups, scale, shapeIds = {}) {
     const name = code
       ? names.get(code)
       : f.properties.shapeName || f.properties.N03_004 || f.properties.name?.replaceAll('\0', '')
+    // Only the earlier Croatian schedule lists these municipalities under ŽU.
+    const related =
+      key === 'hr' && !code && ['Općina Gunja', 'Općina Vrbanja'].includes(name)
+        ? ['ŽU']
+        : undefined
     polygons.push({
       ...f,
-      properties: { id: shapeIds[code] ?? (code || id), name, codes: code ? [code] : [] },
+      properties: { id: shapeIds[code] ?? (code || id), name, codes: code ? [code] : [], related },
     })
   }
   if (byId.size) throw new Error('Unmatched municipality ' + [...byId.keys()][0])
@@ -146,6 +151,8 @@ async function regions(key, features, identify, groups, scale, shapeIds = {}) {
 function locations() {
   const world = JSON.parse(source('world.geojson')).features
   const iso = {
+    s: 'SWE',
+    bru: 'BRN',
     al: 'ALB',
     uk: 'GBR',
     n: 'NOR',
@@ -222,10 +229,11 @@ function localOutlines() {
   const places = config('child-places')
   const { features } = JSON.parse(source('NPL.geojson'))
   const layers = {}
-  // The 2020 survey uses a provisional name for Province 1.
+  // The survey uses the provisional names Biratnagar and Janakpur.
   for (const [prefix, province] of Object.entries({
     KOSHI: 'Biratnagar',
     BAGMATI: 'Bagmati',
+    MADHESH: 'Janakpur',
     SUDURPASHCHIM: 'Sudurpaschim',
   })) {
     const feature = features.find((f) => f.properties.shapeName === province)
@@ -251,7 +259,11 @@ async function localTowns() {
     'ZA-WC': ['za', 'WP', 0.84],
     'IN-MH': ['ind', 'MH', 0.94],
     'IN-DL': ['ind', 'DL', 0.88],
+    'IN-TN': ['ind', 'TN', 0.96],
+    'IN-RJ': ['ind', 'RJ', 0.96],
     'IN-KL': ['ind', 'KL', 0.98],
+    'NG-OG': ['wan', 'OGUN', 1],
+    'NG-OY': ['wan', 'OYO', 1],
     'NG-RI': ['wan', 'RIVERS', 1],
     'NG-LA': ['wan', 'LAGOS', 0.99],
     'NG-FC': ['wan', 'FEDERAL CAPITAL TERRITORY', 0.99],
@@ -282,6 +294,24 @@ async function localTowns() {
   for (const [key, local] of Object.entries(layers)) writeRegions(key, local)
 }
 
+const myanmarRegions = {
+  KCN: ['MMR.001'],
+  KYH: ['MMR.002'],
+  KYN: ['MMR.003'],
+  CHN: ['MMR.004'],
+  SGG: ['MMR.005'],
+  TNI: ['MMR.006'],
+  BGO: ['MMR.007', 'MMR.008'],
+  MGY: ['MMR.009'],
+  MDY: ['MMR.010'],
+  MON: ['MMR.011'],
+  RKE: ['MMR.012'],
+  YGN: ['MMR.013'],
+  SHN: ['MMR.014', 'MMR.015', 'MMR.016'],
+  AYY: ['MMR.017'],
+  NPW: ['MMR.018'],
+}
+
 function townships() {
   const file = 'mmr_admin3.geojson'
   const extract = unzipSync(source('mmr.zip'), { filter: (f) => f.name === file })
@@ -290,14 +320,25 @@ function townships() {
     ['MMR.013.002.011', 'YGN-13'],
     ['MMR.013.004.011', 'YGN-38'],
     ['MMR.010.001.007', 'MDY-17'],
+    ['MMR.017.001.001', 'AYY-5'],
+    ['MMR.007.002.001', 'BGO-2'],
+    ['MMR.004.003.001', 'CHN-9'],
+    ['MMR.001.001.001', 'KCN-16'],
+    ['MMR.002.001.001', 'KYH-7'],
+    ['MMR.003.001.001', 'KYN-4'],
+    ['MMR.010.001.006', 'MDY-18'],
+    ['MMR.009.001.001', 'MGY-12'],
+    ['MMR.011.001.001', 'MON-4'],
+    ['MMR.018.002.001', 'NPW-1'],
+    ['MMR.012.001.001', 'RKE-5'],
+    ['MMR.005.003.001', 'SGG-28'],
+    ['MMR.014.001.001', 'SHN-18'],
+    ['MMR.006.001.001', 'TNI-3'],
   ])
   const layers = {}
-  for (const [prefix, province] of [
-    ['YGN', 'MMR.013'],
-    ['MDY', 'MMR.010'],
-  ]) {
+  for (const [prefix, provinces] of Object.entries(myanmarRegions)) {
     // Keep the rest of the region as context without inferring any township numbers.
-    const features = districts.filter((f) => f.properties.adm1_pcode === province)
+    const features = districts.filter((f) => provinces.includes(f.properties.adm1_pcode))
     const { layer } = project(
       features.map((f) => {
         const { adm3_pcode: id, adm3_name: name } = f.properties
@@ -313,7 +354,7 @@ function townships() {
         throw new Error('Missing township ' + id)
       }
     }
-    // Outlying islands in the source would make the Yangon townships nearly invisible.
+    // Frame the documented townships so distant islands do not shrink the targets.
     const points = shapes.flatMap((s) => [...s.path.matchAll(/(\d+) (\d+)/g)])
     const xs = points.map((m) => Number(m[1]))
     const ys = points.map((m) => Number(m[2]))
@@ -336,23 +377,7 @@ async function capitals() {
     'mya',
     JSON.parse(new TextDecoder().decode(extract[file])).features,
     (p) => p.adm1_pcode,
-    {
-      KCN: ['MMR.001'],
-      KYH: ['MMR.002'],
-      KYN: ['MMR.003'],
-      CHN: ['MMR.004'],
-      SGG: ['MMR.005'],
-      TNI: ['MMR.006'],
-      BGO: ['MMR.007', 'MMR.008'],
-      MGY: ['MMR.009'],
-      MDY: ['MMR.010'],
-      MON: ['MMR.011'],
-      RKE: ['MMR.012'],
-      YGN: ['MMR.013'],
-      SHN: ['MMR.014', 'MMR.015', 'MMR.016'],
-      AYY: ['MMR.017'],
-      NPW: ['MMR.018'],
-    },
+    myanmarRegions,
     0.94,
     // Preserve the shape links from the earlier 14-region map.
     Object.fromEntries(
@@ -391,6 +416,7 @@ async function capitals() {
         ['Nkayi', 8521334, 13.2859, -4.18396, ['1']],
         ['Ouesso', 2255564, 16.05167, 1.61361, ['3']],
         ['Dolisie', 2258261, 12.66664, -4.19834, ['10']],
+        ['Mossendjo', 2256895, 12.70423, -2.94968, ['15']],
       ],
     ],
     PRK: [
@@ -504,6 +530,27 @@ if (process.argv[3] === '--districts') {
 } else if (process.argv[3] === '--boundaries') {
   const { boundaries } = await import('./boundaries.js')
   await boundaries(source, records, project, atlas, output)
+} else if (process.argv[3] === '--island-states') {
+  // Match printed state names directly. Hatohobei has no general passenger series.
+  for (const [key, iso] of [
+    ['fsm', 'FSM'],
+    ['pw', 'PLW'],
+  ]) {
+    const entries = new Map(atlas(key).map((entry) => [entry.code, entry]))
+    const states = []
+    for await (const f of records('ne.zip', 'ne_10m_admin_1_states_provinces')) {
+      if (f.properties.adm0_a3.replaceAll('\0', '') !== iso) continue
+      const id = f.properties.iso_3166_2.replaceAll('\0', '')
+      const code = f.properties.name.replaceAll('\0', '').toUpperCase()
+      const entry = entries.get(code)
+      if (!entry && id !== 'PW-050') throw new Error('Unmatched state ' + id)
+      const properties = entry
+        ? { id, name: entry.name, codes: [entry.code] }
+        : { id, name: 'Hatohobei', codes: [], noPassengerSeries: true }
+      states.push({ ...f, properties })
+    }
+    output(key, { ...project(states, 0.99).layer, islands: true })
+  }
 } else if (process.argv[3] === '--townships') {
   townships()
 } else if (process.argv[3] === '--towns') {

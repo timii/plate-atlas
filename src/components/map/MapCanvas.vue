@@ -11,6 +11,7 @@ export interface Viewpoint {
 }
 
 export interface MapShape {
+  noPassengerSeries?: boolean
   inset?: boolean
   city?: string
   related?: string[]
@@ -32,6 +33,7 @@ export interface MapLayer {
   height: number
   shapes: MapShape[]
   frame?: [number, number, number, number]
+  islands?: boolean
   outline?: string
   borders?: string
 }
@@ -48,6 +50,7 @@ const props = defineProps<{
   localCounts: Map<MapShape, number>
   selected?: MapShape
   selectedCode?: string
+  contextState?: string
   world: boolean
   viewId: string
   initialView?: Viewpoint
@@ -127,7 +130,9 @@ const features = computed(() =>
       : !item
         ? props.world
           ? ''
-          : name + (shape.related ? ' · Related codes in list' : ' · No verified code')
+          : shape.noPassengerSeries
+            ? name + ' · No general passenger series'
+            : name + (shape.related ? ' · Related codes in list' : ' · No verified code')
         : name +
           ' · ' +
           (isMarker(shape) && !shape.city
@@ -175,7 +180,7 @@ const visibleLabels = computed(() => {
       ? 3
       : isSelected(shape)
         ? 2
-        : shape.city || (isMarker(shape) && !props.layer.outline)
+        : props.layer.islands || shape.city || (isMarker(shape) && !props.layer.outline)
           ? 1
           : 0
   const candidates = features.value
@@ -305,6 +310,11 @@ function reset(animate = true) {
 function focusArea() {
   const shape = props.selected
   if (props.world || !canvas.value || !fit.value) return
+  if (props.contextState) {
+    beforeSelection ??= capture()
+    reset()
+    return
+  }
   if (!shape) {
     if (beforeSelection) moveTo(beforeSelection)
     beforeSelection = undefined
@@ -367,7 +377,7 @@ const observer = new ResizeObserver(([entry]) => {
     setPanLimits()
     if (props.initialView) moveTo(props.initialView, false)
     else reset(false)
-    if (props.selected) focusArea()
+    if (props.selected || props.contextState) focusArea()
     return
   }
 
@@ -392,7 +402,7 @@ onBeforeUnmount(() => {
   if (fit.value) emit('remember', props.viewId, beforeSelection ?? capture())
 })
 
-watch(() => [props.selected, props.selectedCode], focusArea, { flush: 'post' })
+watch(() => [props.selected, props.selectedCode, props.contextState], focusArea, { flush: 'post' })
 
 const cursor = shallowRef<MapShape>()
 const targets = computed(() => features.value.filter((f) => f.item || !props.world))
@@ -573,7 +583,12 @@ function isSelected(shape: MapShape) {
           <g
             v-for="({ shape, item, title }, i) in features"
             :key="i"
-            :class="{ active: isSelected(shape), available: item, unmatched: !item && !world }"
+            :class="{
+              active: isSelected(shape),
+              available: item,
+              unmatched: !item && !world,
+              'state-context': contextState && shape.state === contextState,
+            }"
             :style="{ '--fill': item?.tone }"
             :data-code="item && (shape.prefix ?? shape.codes[0])"
             :data-region="
@@ -604,7 +619,7 @@ function isSelected(shape: MapShape) {
             <path v-if="shape.path" :d="shape.path" />
             <circle
               v-if="
-                world &&
+                (world || layer.islands) &&
                 item &&
                 scale &&
                 shape.r * scale < 2.5 &&
@@ -744,6 +759,9 @@ circle {
   fill: color-mix(in oklab, var(--fill) 76%, #a1a1b3);
   stroke: #262334;
   stroke-width: 0.65;
+}
+.regional .state-context path {
+  fill: #a4e2d4;
 }
 .regional .unmatched path {
   fill: url(#no-code);

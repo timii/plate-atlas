@@ -106,18 +106,22 @@ function administrativeLayer(iso, key, longitudeScale, source, project, entries)
   }
 
   const previous = existing(key).shapes
-  // A COD district can have several prefixes, or no known series after a split.
-  const unassigned = {
-    gh: ['Western North', 'Ahafo', 'Northern East', 'Savannah', 'Oti'],
-    png: ['Enga Province', 'Western Highlands Province'],
+  // Predecessor and disputed series are lookup hints only. Use the COD source spellings.
+  const hints = {
+    gh: { 'Western North': 'WR', Ahafo: 'BA', 'Northern East': 'NR', Savannah: 'NR', Oti: 'VR' },
+    png: { 'Enga Province': 'H', 'Western Highlands Province': 'H' },
   }
+  const relatedById = new Map()
   for (const feature of features) {
     const { adm1_name: place, adm1_pcode: id } = feature.properties
     const suffix = ['gh', 'kg', 'wag'].includes(key) ? ' Region' : ''
     const area = spellings[key]?.[place] ?? place + suffix
     const codes = byName.get(normalize(area)) ?? []
-    if (!codes.length && !unassigned[key]?.includes(place))
-      throw new Error('Unmatched area ' + place)
+    if (!codes.length) {
+      const hint = hints[key]?.[place]
+      if (!hint) throw new Error('Unmatched area ' + place)
+      relatedById.set(id, [hint])
+    }
     const name = place === 'Northern East' ? 'North East' : place.replace(/ Province$/, '')
     // Both halves of Central River Region use CRR. Dissolve their common edge.
     feature.properties = { id: codes[0] ?? id, codes, name: codes.length ? undefined : name }
@@ -147,7 +151,10 @@ function administrativeLayer(iso, key, longitudeScale, source, project, entries)
   layer.shapes = layer.shapes.map((s) => {
     const old = previous[rank(s)]
     const { path, x, y, r, codes } = s
-    if (!codes.length) return { codes, path, x, y, r, id: old?.id ?? s.id, name: s.name }
+    if (!codes.length) {
+      const related = relatedById.get(s.id)
+      return { codes, path, x, y, r, id: old?.id ?? s.id, name: s.name, related }
+    }
     return {
       codes,
       path,

@@ -3,7 +3,11 @@
   "entries": [
     {
       "code": "京A",
-      "name": "Beijing urban area (北京市城区)"
+      "name": "Beijing (北京) · Includes passenger cars, buses and motorcycles"
+    },
+    {
+      "code": "京B",
+      "name": "Beijing (北京) · Taxis and eligible motorcycles"
     },
     {
       "code": "京C",
@@ -19,7 +23,7 @@
     },
     {
       "code": "京G",
-      "name": "Beijing urban area / suburbs (北京市城区 / 郊区)"
+      "name": "Beijing (北京) · Originally for suburban cars (郊区)"
     },
     {
       "code": "京H",
@@ -55,7 +59,7 @@
     },
     {
       "code": "京Y",
-      "name": "Beijing urban area / suburbs (北京市城区 / 郊区)"
+      "name": "Beijing (北京) · Originally for suburban cars (郊区)"
     },
     {
       "code": "渝A",
@@ -303,7 +307,8 @@
     },
     {
       "code": "闽K",
-      "name": "Pingtan / provincial-level agencies (平潭 / 省级机关)"
+      "name": "Pingtan / provincial-level agencies (平潭 / 省级机关)",
+      "alias": "Tancheng"
     },
     {
       "code": "甘A",
@@ -503,7 +508,7 @@
     },
     {
       "code": "琼E",
-      "name": "Yangpu Economic Development Zone (洋浦经济开发区)"
+      "name": "Yangpu Economic Development Zone (洋浦经济开发区) · Earlier plates also issued elsewhere in Hainan"
     },
     {
       "code": "琼F",
@@ -612,7 +617,8 @@
     },
     {
       "code": "黑P",
-      "name": "Daxing'anling (大兴安岭)"
+      "name": "Daxing'anling (大兴安岭) · Seat in Inner Mongolia",
+      "alias": "Jiagedaqi"
     },
     {
       "code": "黑R",
@@ -967,7 +973,8 @@
     },
     {
       "code": "吉K",
-      "name": "Changbai Mountain Protection Development Zone (长白山保护开发区)"
+      "name": "Changbai Mountain Protection Development Zone (长白山保护开发区)",
+      "alias": "Erdaobaihe"
     },
     {
       "code": "辽A",
@@ -1672,7 +1679,7 @@
     },
     {
       "code": "新R",
-      "name": "Hotan / Yecheng (和田 / 叶城)"
+      "name": "Hotan (和田) · Yecheng (叶城) unconfirmed"
     },
     {
       "code": "新S",
@@ -1963,6 +1970,7 @@
     ],
     "京": [
       "京A",
+      "京B",
       "京C",
       "京E",
       "京F",

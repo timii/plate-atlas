@@ -43,7 +43,8 @@
     },
     {
       "code": "11",
-      "name": "Al Shatii al Sharqi (الشاطئ الشرقي)"
+      "name": "Al Shatii al Sharqi (الشاطئ الشرقي)",
+      "alias": "Brak, براك"
     },
     {
       "code": "12",
@@ -131,7 +132,8 @@
     },
     {
       "code": "37",
-      "name": "Baten Al Jabal (بطن الجبل)"
+      "name": "Baten Al Jabal (بطن الجبل)",
+      "alias": "Tiji, تيجي"
     },
     {
       "code": "38",
@@ -159,7 +161,8 @@
     },
     {
       "code": "45",
-      "name": "Sahel El-Jebel (ساحل الجبل)"
+      "name": "Sahel El-Jebel (ساحل الجبل)",
+      "alias": "Jarjar Ummah, جرجار أمه"
     },
     {
       "code": "46",
@@ -199,7 +202,8 @@
     },
     {
       "code": "55",
-      "name": "Al Shatii al Gharbi (الشاطئ الغربي)"
+      "name": "Al Shatii al Gharbi (الشاطئ الغربي)",
+      "alias": "Tamsan, Tmisan, تمسان"
     },
     {
       "code": "56",

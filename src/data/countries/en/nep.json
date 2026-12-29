@@ -1,5 +1,5 @@
 {
-  "format": "The province and office appear together before or above the serial number. This directory covers six offices in Koshi (formerly Province 1), four in Sudurpashchim and the Bagmati motorcycle series registered at Gurjudhara.",
+  "format": "The province and office appear together before or above the serial number. This directory covers Koshi and Sudurpashchim offices and selected registrations in Bagmati and Madhesh.",
   "entries": [
     {
       "code": "KOSHI",
@@ -50,6 +50,11 @@
       "alias": "Sudurpashchim Province Kirtipur"
     },
     {
+      "code": "BAGMATI 01",
+      "name": "Ekantakuna vehicle office (Lalitpur)",
+      "alias": "Province 3-01 बागमती प्रदेश-०१ एकान्तकुना Patan"
+    },
+    {
       "code": "BAGMATI 02",
       "name": "Gurjudhara motorcycle office (Kathmandu)",
       "alias": "बागमती प्रदेश-०२"
@@ -83,6 +88,11 @@
       "code": "KOSHI 06",
       "name": "Dhankuta transport office (Debrebas)",
       "alias": "Province 1-06 प्रदेश १-०६ धनकुटा"
+    },
+    {
+      "code": "MADHESH 03",
+      "name": "Birgunj transport office (Parsa)",
+      "alias": "Province 2-03 मधेश प्रदेश-०३ वीरगञ्ज वीरगन्ज Birganj"
     }
   ],
   "groups": {
@@ -93,6 +103,7 @@
       "SUDURPASHCHIM 04"
     ],
     "BAGMATI": [
+      "BAGMATI 01",
       "BAGMATI 02"
     ],
     "KOSHI": [
@@ -102,6 +113,9 @@
       "KOSHI 04",
       "KOSHI 05",
       "KOSHI 06"
+    ],
+    "MADHESH": [
+      "MADHESH 03"
     ]
   }
 }

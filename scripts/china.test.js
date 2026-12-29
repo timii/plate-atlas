@@ -7,7 +7,21 @@ const layers = read('../src/data/subregions/cn.json')
 const offices = read('./maps/china-places.json')
 const { entries } = read('../src/data/countries/en/cn.json')
 const { shapes } = read('../src/data/maps/cn.json')
-const shared = ['琼C', '琼D', '新B', '新D', '新E', '新F', '新G', '新H', '新L', '新M', '新N', '新Q']
+const shared = [
+  '沪R',
+  '琼C',
+  '琼D',
+  '新B',
+  '新D',
+  '新E',
+  '新F',
+  '新G',
+  '新H',
+  '新L',
+  '新M',
+  '新N',
+  '新Q',
+]
 
 test('Chinese city markers match their parent, the atlas and the GeoNames extract', () => {
   const codes = new Set()
@@ -40,13 +54,14 @@ test('Chinese city markers match their parent, the atlas and the GeoNames extrac
       }
     }
   }
-  assert.equal(places.size, 369)
-  assert.equal(codes.size, 402)
-  assert.ok(codes.has('新S'))
-  for (const code of ['黑R', '京A', '京G', '沪C', '沪R', '闽K', '新R']) assert.ok(!codes.has(code))
+  assert.equal(places.size, 377)
+  assert.equal(codes.size, 411)
+  for (const code of ['新S', '新R', '琼E', '黑P', '沪R', '闽K', '吉K'])
+    assert.ok(codes.has(code), code)
+  for (const code of ['黑R', '沪C']) assert.ok(!codes.has(code))
 })
 
-test('shared Hainan and Xinjiang series identify every town, municipal codes share the city marker', () => {
+test('shared series identify each island or town, municipal codes share the city marker', () => {
   for (const code of shared) {
     const towns = layers[code[0]].shapes.filter((s) => s.codes.includes(code)).map((s) => s.name)
     const names = entries
@@ -56,13 +71,13 @@ test('shared Hainan and Xinjiang series identify every town, municipal codes sha
     assert.deepEqual(towns.sort(), names.sort())
   }
   for (const [prefix, city, count] of [
-    ['京', 'Beijing', 12],
+    ['京', 'Beijing', 15],
     ['沪', 'Shanghai', 12],
     ['渝', 'Chongqing', 7],
     ['津', 'Tianjin', 15],
   ]) {
     const { shapes } = layers[prefix]
-    assert.equal(shapes.length, 1)
+    assert.equal(shapes.length, prefix === '沪' ? 4 : 1)
     assert.equal(shapes[0].name, city)
     assert.equal(shapes[0].codes.length, count)
   }
@@ -70,6 +85,12 @@ test('shared Hainan and Xinjiang series identify every town, municipal codes sha
 
 test('Chinese namesakes stay in separate provinces and extra local series share a marker', () => {
   const city = (prefix, name) => layers[prefix].shapes.find((m) => m.name === name)
+  for (const code of ['京A', '京B', '京G']) assert.ok(city('京', 'Beijing').codes.includes(code))
+  assert.equal(city('闽', 'Pingtan').id, '1793478')
+  assert.equal(city('吉', 'Changbai Mountain Protection Development Zone').id, '2037511')
+  assert.equal(city('沪', 'Chongming').id, '1814914')
+  assert.equal(city('沪', 'Changxing').id, '1815496')
+  assert.equal(city('沪', 'Hengsha').id, '1808430')
   assert.equal(city('闽', 'Fuzhou').id, '1810821')
   assert.equal(city('赣', 'Fuzhou').id, '1810820')
   assert.deepEqual(city('粤', 'Shenzhen').codes, ['粤B'])

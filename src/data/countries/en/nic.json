@@ -64,6 +64,14 @@
     {
       "code": "RJ",
       "name": "Rio San Juan (Río San Juan, Departamento de Río San Juan)"
+    },
+    {
+      "code": "RN",
+      "name": "North Caribbean Coast (Atlántico Norte, RACCN)"
+    },
+    {
+      "code": "RS",
+      "name": "South Caribbean Coast (Atlántico Sur, RACCS)"
     }
   ]
 }

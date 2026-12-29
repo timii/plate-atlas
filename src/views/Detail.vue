@@ -289,13 +289,16 @@ watch(
     await nextTick()
     const state = window.history.state
     if (typeof state?.detailSearch === 'string') {
+      const row =
+        typeof state.detailArea === 'string'
+          ? document.getElementById('area-' + encodeURIComponent(state.detailArea))
+          : null
+      row?.closest('details')?.setAttribute('open', '')
       if (state.scroll) window.scrollTo(state.scroll.left, state.scroll.top)
       if (state.exampleLink) {
         document.getElementById(state.exampleLink)?.focus({ preventScroll: true })
-      } else if (typeof state.detailArea === 'string') {
-        document
-          .getElementById('area-' + encodeURIComponent(state.detailArea))
-          ?.focus({ preventScroll: true })
+      } else {
+        row?.focus({ preventScroll: true })
       }
     } else if (route.hash === '#plate-examples') {
       const code = route.query.area

@@ -1,6 +1,11 @@
 {
-  "format": "Example: B AB 1234 - The regional identifier is the first 1-3 letters at the beginning of the plate serial (Format: B AB 1234).",
+  "format": "The first one to three letters normally identify a registration district. Government and diplomatic plates use separate series. The individual plate 1-1 is reserved for the president of the Bundestag.",
   "entries": [
+    {
+      "code": "0",
+      "name": "Diplomatic missions and international organizations",
+      "kind": "special"
+    },
     {
       "code": "A",
       "name": "Augsburg City and District"
@@ -134,7 +139,7 @@
     },
     {
       "code": "B",
-      "name": "Berlin"
+      "name": "Berlin (also state authorities and diplomatic vehicles)"
     },
     {
       "code": "BA",
@@ -159,7 +164,8 @@
     {
       "code": "BBL",
       "name": "Brandenburg Government, Landtag, and Police",
-      "kind": "special"
+      "kind": "special",
+      "contextState": "BB"
     },
     {
       "code": "BC",
@@ -171,8 +177,9 @@
     },
     {
       "code": "BD",
-      "name": "German Bundestag, Bundesrat, Office of the Federal President, Federal Government and Ministries, Federal fiscal administration (incl. Federal Customs Service), and Federal Constitutional Court",
-      "kind": "special"
+      "name": "German Bundestag, Bundesrat, Office of the Federal President, Federal Government and Ministries, Federal fiscal administration (incl. Federal Customs Service), Federal Constitutional Court and Federal Criminal Police Office",
+      "kind": "special",
+      "alias": "Bundespräsident, Bundeskriminalamt"
     },
     {
       "code": "BE",
@@ -194,6 +201,11 @@
     {
       "code": "BF",
       "name": "Steinfurt District"
+    },
+    {
+      "code": "BG",
+      "name": "Federal Police · Still valid, no longer issued",
+      "kind": "special"
     },
     {
       "code": "BGD",
@@ -257,7 +269,7 @@
     },
     {
       "code": "BN",
-      "name": "Bonn City"
+      "name": "Bonn City (also diplomatic vehicles)"
     },
     {
       "code": "BNA",
@@ -372,12 +384,14 @@
     {
       "code": "BWL",
       "name": "Baden-Württemberg Government, Landtag, and Police",
-      "kind": "special"
+      "kind": "special",
+      "contextState": "BW"
     },
     {
       "code": "BYL",
       "name": "Bavaria Government and Landtag",
-      "kind": "special"
+      "kind": "special",
+      "contextState": "BY"
     },
     {
       "code": "BZ",
@@ -1004,7 +1018,7 @@
     },
     {
       "code": "HB",
-      "name": "Bremen and Bremerhaven"
+      "name": "Bremen and Bremerhaven (also Senate and Parliament)"
     },
     {
       "code": "HBN",
@@ -1054,7 +1068,8 @@
     {
       "code": "HEL",
       "name": "Hesse Government and Landtag",
-      "kind": "special"
+      "kind": "special",
+      "contextState": "HE"
     },
     {
       "code": "HER",
@@ -1083,7 +1098,7 @@
     },
     {
       "code": "HH",
-      "name": "Hamburg"
+      "name": "Hamburg (also Senate and Parliament)"
     },
     {
       "code": "HHM",
@@ -1519,12 +1534,14 @@
     {
       "code": "LSA",
       "name": "Saxony-Anhalt Government, Landtag, and Police",
-      "kind": "special"
+      "kind": "special",
+      "contextState": "ST"
     },
     {
       "code": "LSN",
-      "name": "Saxony Government and Landtag,",
-      "kind": "special"
+      "name": "Saxony Government and Landtag",
+      "kind": "special",
+      "contextState": "SN"
     },
     {
       "code": "LSZ",
@@ -1757,7 +1774,8 @@
     {
       "code": "MVL",
       "name": "Mecklenburg-Vorpommern Government, Landtag, and Police",
-      "kind": "special"
+      "kind": "special",
+      "contextState": "MV"
     },
     {
       "code": "MW",
@@ -1859,7 +1877,8 @@
     {
       "code": "NL",
       "name": "Lower Saxony Government and Landtag",
-      "kind": "special"
+      "kind": "special",
+      "contextState": "NI"
     },
     {
       "code": "NM",
@@ -1904,7 +1923,8 @@
     {
       "code": "NRW",
       "name": "North Rhine-Westphalia Government, Landtag, and State Police",
-      "kind": "special"
+      "kind": "special",
+      "contextState": "NW"
     },
     {
       "code": "NT",
@@ -2248,7 +2268,8 @@
     {
       "code": "RPL",
       "name": "Rhineland-Palatinate Government, Landtag, and State Police",
-      "kind": "special"
+      "kind": "special",
+      "contextState": "RP"
     },
     {
       "code": "RS",
@@ -2306,7 +2327,8 @@
     {
       "code": "SAL",
       "name": "Saarland Government, Landtag, and State Police",
-      "kind": "special"
+      "kind": "special",
+      "contextState": "SL"
     },
     {
       "code": "SAN",
@@ -2389,7 +2411,8 @@
     {
       "code": "SH",
       "name": "Schleswig-Holstein Government, Landtag, and Schleswig-Holstein Police",
-      "kind": "special"
+      "kind": "special",
+      "contextState": "SH"
     },
     {
       "code": "SHA",
@@ -2613,7 +2636,8 @@
     {
       "code": "THL",
       "name": "Thuringia Government and Landtag",
-      "kind": "special"
+      "kind": "special",
+      "contextState": "TH"
     },
     {
       "code": "THW",

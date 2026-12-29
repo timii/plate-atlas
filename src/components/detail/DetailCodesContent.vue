@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import MapIcon from '@/assets/icons/MapIcon.vue'
+import CodeResults from '@/components/shared/CodeResults.vue'
 import CodeChip from '@/components/shared/CodeChip.vue'
 import Dropdown from '@/components/shared/Dropdown.vue'
 import EmptyState from '@/components/shared/EmptyState.vue'
@@ -105,22 +106,24 @@ function onSortToggle(nextOpen: boolean) {
       :class="{ 'rows--long-codes': hasLongCodes }"
       aria-label="regional code rows"
     >
-      <RouterLink
-        v-for="detail in mappedDetails"
-        :key="detail.code"
-        :id="'area-' + encodeURIComponent(detail.code)"
-        class="row"
-        :to="{
-          name: 'map',
-          params: { code: $route.params.code },
-          query: { area: detail.code, continent: $route.query.continent },
-        }"
-        :aria-label="(detail.short ?? detail.code) + ' · ' + detail.name + ' · Open in map lookup'"
-      >
-        <CodeChip :text="detail.short ?? detail.code" accented :multiline="hasLongCodes" />
-        <span class="name">{{ detail.name }}</span>
-        <MapIcon />
-      </RouterLink>
+      <CodeResults :entries="mappedDetails" :query="searchTerm" v-slot="{ entry: detail }">
+        <RouterLink
+          :id="'area-' + encodeURIComponent(detail.code)"
+          class="row"
+          :to="{
+            name: 'map',
+            params: { code: $route.params.code },
+            query: { area: detail.code, continent: $route.query.continent },
+          }"
+          :aria-label="
+            (detail.short ?? detail.code) + ' · ' + detail.name + ' · Open in map lookup'
+          "
+        >
+          <CodeChip :text="detail.short ?? detail.code" accented :multiline="hasLongCodes" />
+          <span class="name">{{ detail.name }}</span>
+          <MapIcon />
+        </RouterLink>
+      </CodeResults>
     </section>
 
     <EmptyState
@@ -180,7 +183,8 @@ function onSortToggle(nextOpen: boolean) {
   text-underline-offset: 0.25em;
 }
 
-.rows {
+.rows,
+.rows :deep(.extra-series[open]) {
   display: grid;
   gap: var(--atlas-spacing-xs);
 }

@@ -12,7 +12,7 @@
     },
     {
       "code": "B",
-      "name": "Bregenz, Burgenland official"
+      "name": "Bregenz (also Burgenland state officials)"
     },
     {
       "code": "BA",
@@ -87,7 +87,10 @@
     {
       "code": "FB",
       "name": "Feldbach",
-      "kind": "historical"
+      "kind": "historical",
+      "successors": [
+        "SO"
+      ]
     },
     {
       "code": "FE",
@@ -96,7 +99,10 @@
     {
       "code": "FF",
       "name": "Fürstenfeld",
-      "kind": "historical"
+      "kind": "historical",
+      "successors": [
+        "HF"
+      ]
     },
     {
       "code": "FK",
@@ -127,7 +133,7 @@
     },
     {
       "code": "GD",
-      "name": "Gmünd"
+      "name": "Gmünd (also diplomatic corps in Graz, Styria)"
     },
     {
       "code": "GF",
@@ -135,7 +141,7 @@
     },
     {
       "code": "GK",
-      "name": "Consular corps in Styria",
+      "name": "Consular corps in Graz, Styria",
       "kind": "special"
     },
     {
@@ -161,7 +167,10 @@
     {
       "code": "HB",
       "name": "Hartberg",
-      "kind": "historical"
+      "kind": "historical",
+      "successors": [
+        "HF"
+      ]
     },
     {
       "code": "HE",
@@ -202,7 +211,10 @@
     {
       "code": "JU",
       "name": "Judenburg",
-      "kind": "historical"
+      "kind": "historical",
+      "successors": [
+        "MT"
+      ]
     },
     {
       "code": "JW",
@@ -211,7 +223,7 @@
     },
     {
       "code": "K",
-      "name": "Klagenfurt"
+      "name": "Klagenfurt (also Carinthia state officials)"
     },
     {
       "code": "KB",
@@ -228,7 +240,10 @@
     {
       "code": "KF",
       "name": "Knittelfeld",
-      "kind": "historical"
+      "kind": "historical",
+      "successors": [
+        "MT"
+      ]
     },
     {
       "code": "KK",
@@ -318,7 +333,10 @@
     {
       "code": "MZ",
       "name": "Mürzzuschlag",
-      "kind": "historical"
+      "kind": "historical",
+      "successors": [
+        "BM"
+      ]
     },
     {
       "code": "N",
@@ -366,7 +384,10 @@
     {
       "code": "RA",
       "name": "Bad Radkersburg",
-      "kind": "historical"
+      "kind": "historical",
+      "successors": [
+        "SO"
+      ]
     },
     {
       "code": "RE",
@@ -382,7 +403,7 @@
     },
     {
       "code": "S",
-      "name": "Salzburg City and official"
+      "name": "Salzburg City (also Salzburg state officials)"
     },
     {
       "code": "SB",
@@ -493,7 +514,7 @@
     },
     {
       "code": "W",
-      "name": "Vienna (Wien)"
+      "name": "Vienna (Wien, also Vienna state officials)"
     },
     {
       "code": "WB",
@@ -532,7 +553,13 @@
     {
       "code": "WU",
       "name": "Wien-Umgebung",
-      "kind": "historical"
+      "kind": "historical",
+      "successors": [
+        "BL",
+        "KO",
+        "PL",
+        "TU"
+      ]
     },
     {
       "code": "WY",

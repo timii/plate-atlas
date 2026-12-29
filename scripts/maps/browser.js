@@ -75,6 +75,8 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 })
   for (const [key, code] of [
+    ['s', 'AA'],
+    ['bru', 'KH'],
     ['al', 'KO'],
     ['e', 'GE'],
     ['g', 'G1'],
@@ -95,10 +97,52 @@ try {
   }
   for (const [country, code, name, markers] of [
     ['cn', '甘P', 'Hezuo', 1],
+    ['cn', '黑P', 'Jiagedaqi', 1],
+    ['cn', '琼E', 'Yangpu', 1],
+    ['cn', '京A', 'passenger cars', 1],
+    ['cn', '京B', 'Taxis', 1],
+    ['cn', '京G', 'Originally for suburban cars', 1],
+    ['cn', '沪R', 'Islands · Chongming · Changxing · Hengsha', 3],
+    ['cn', '闽K', 'Tancheng', 1],
+    ['cn', '吉K', 'Erdaobaihe', 1],
+    ['rus', '82', 'Crimea, Ukraine', 0],
+    ['rus', '92', 'Sevastopol, Ukraine', 0],
+    ['lar', '11', 'Brak', 1],
+    ['lar', '37', 'Tiji', 1],
+    ['lar', '45', 'Jarjar Ummah', 1],
+    ['lar', '55', 'Tamsan', 1],
+    ['cn', '新R', 'Hotan', 1],
+    ['eth', 'SP', 'Historical series', 0],
+    ['rcb', '15', 'Mossendjo', 1],
+    ['rcb', '16', 'Cuvette-Ouest', 0],
+    ['rca', 'NM', 'Historical series', 0],
+    ['nic', 'RN', 'North Caribbean', 0],
+    ['nic', 'RS', 'South Caribbean', 0],
+    ['mw', 'NN', 'Neno District', 0],
+    ['s', 'B', 'Stockholm County', 1],
+    ['bru', 'BG', 'Government vehicles', 0],
+    ['bru', 'B', 'No confirmed town', 0],
+    ['a', 'GD', 'diplomatic corps in Graz', 0],
+    ['d', 'BN', 'diplomatic vehicles', 0],
+    ['d', 'HH', 'Senate and Parliament', 0],
     ['mya', 'MDY-17', 'Patheingyi', 0],
+    ['mya', 'MDY-18', 'Amarapura', 0],
+    ['mya', 'SHN-18', 'Taunggyi', 0],
+    ['mya', 'BGO-2', 'Taungoo', 0],
+    ['sn', 'KF', 'Kaffrine', 0],
+    ['sn', 'KA', 'Directory variant', 0],
     ['mya', 'YGN-22', 'Township unconfirmed', 0],
     ['wan', 'PHC', 'Port Harcourt', 1],
     ['ind', 'KL-86', 'Payyannur', 1],
+    ['ind', 'TN-02', 'Chennai North West', 1],
+    ['ind', 'RJ-51', 'Bhilwara', 1],
+    ['ind', 'RJ-52', 'Jaipur', 1],
+    ['fsm', 'CHUUK', 'Chuuk State', 0],
+    ['pw', 'KOROR', 'Koror State', 0],
+    ['wan', 'AGG', 'Ibadan North East', 1],
+    ['wan', 'AAB', 'Abeokuta South', 1],
+    ['nep', 'BAGMATI 01', 'Ekantakuna', 1],
+    ['nep', 'MADHESH 03', 'Birgunj', 1],
     ['nep', 'KOSHI 01', 'Birtamod', 1],
     ['nep', 'SUDURPASHCHIM 03', 'Dipayal', 1],
     ['ps', 'M', 'Dura', 1],
@@ -141,10 +185,12 @@ try {
     // The selection can render before ResizeObserver sets the scale for labels and markers.
     await map.locator('.labels').waitFor({ state: 'attached' })
     assert.equal(await map.locator('.active .marker').count(), markers, country + '/' + code)
+    if (country === 'a' || country === 'd')
+      assert.equal(await map.locator('.active path').count(), 1, code)
     if (country === 'az')
       assert.equal(await map.locator('.active path').count(), code === '85' ? 8 : 1)
-    if (country === 'mya')
-      assert.equal(await map.locator('.active path').count(), code === 'YGN-22' ? 0 : 1)
+    if (country === 'mya' || country === 'sn')
+      assert.equal(await map.locator('.active path').count(), code === 'YGN-22' ? 0 : 1, code)
     if (markers > 1) {
       const bounds = await map.boundingBox()
       for (const point of await map.locator('.active .marker').all()) {
@@ -154,6 +200,83 @@ try {
       }
     }
   }
+  await page.goto('/map/pw?shape=PW-050')
+  await page
+    .locator('.selection')
+    .getByText(/No general passenger plates/)
+    .waitFor()
+  await page.goto('/map/uk?area=NF')
+  await page
+    .locator('.selection')
+    .getByText(/Reference only/)
+    .waitFor()
+  assert.equal(await map.locator('.active .marker').count(), 0)
+  await page.goto('/map/fsm')
+  await page.locator('.labels').getByText('YAP', { exact: true }).click()
+  await page
+    .locator('.selection')
+    .getByText(/Yap State/)
+    .first()
+    .waitFor()
+  await page.goto('/map/ind?region=KL')
+  const special = page.locator('.areas [data-area="KL-15"]')
+  await special.waitFor({ state: 'attached' })
+  assert.equal(await special.isVisible(), false)
+  await page.locator('.extra-series summary').click()
+  assert.equal(await special.isVisible(), true)
+  await page.getByRole('textbox', { name: 'Search in Kerala' }).fill('KL15')
+  await special.click()
+  await page
+    .locator('.selection')
+    .getByText(/Nationalised sector/)
+    .first()
+    .waitFor()
+  await page.goto('/overview/ind')
+  const rareRow = page.locator('#area-KL-15')
+  await rareRow.waitFor({ state: 'attached' })
+  assert.equal(await rareRow.isVisible(), false)
+  await page.locator('.extra-series summary').click()
+  await rareRow.click()
+  await page.waitForURL((url) => url.searchParams.get('area') === 'KL-15')
+  await page.goBack()
+  await rareRow.waitFor()
+  await page.locator('#detail-codes-search-input').fill('KL 15')
+  assert.equal(await page.locator('.detail-codes .row').count(), 1)
+  await page.goto('/map/nep')
+  await page.getByRole('textbox', { name: 'Search area codes' }).fill('बागमती प्रदेश-०१')
+  await page.locator('.areas [data-area="BAGMATI 01"]').waitFor()
+  await page.goto('/map/mya')
+  const myanmarSearch = page.getByRole('textbox', { name: 'Search area codes' })
+  for (const [query, code] of [
+    ['AYY 5', 'AYY-5'],
+    ['YGN44', 'YGN-44'],
+    ['YGN ၄၄', 'YGN-44'],
+    ['MDY၁၇', 'MDY-17'],
+    ['YGN 44', 'YGN-44'],
+  ]) {
+    await myanmarSearch.fill(query)
+    assert.equal(await page.locator('.areas button').first().getAttribute('data-area'), code)
+  }
+  await page.locator('.areas [data-area="YGN-44"]').click()
+  await page
+    .locator('.selection')
+    .getByText(/Township unconfirmed/)
+    .waitFor()
+  assert.equal(await map.locator('.active path').count(), 0)
+
+  for (const number of ['01', '04']) {
+    await page.goto('/map/sn')
+    await page.getByRole('textbox', { name: 'Search area codes' }).fill('DK' + number)
+    await page.locator('.areas [data-area="DK ' + number + '"]').click()
+    await page.locator('.region-outline svg').waitFor()
+    assert.ok(
+      (await page.locator('.selection').innerText()).includes(
+        'Department ' + number + ' unconfirmed',
+      ),
+    )
+    assert.equal(await map.count(), 0)
+  }
+
   // Use real pointer coordinates so overlapping transparent hit circles participate.
   await page.setViewportSize({ width: 375, height: 667 })
   for (const code of ['BVO', 'SE', 'SI']) {
@@ -241,18 +364,55 @@ try {
       .waitFor({ state: 'attached' })
   }
   for (const [path, category, count] of [
-    ['ind', 'Place markers', 148],
+    ['ind', 'Place markers', 299],
     ['f', 'Area codes', 101],
     ['nep?region=KOSHI', 'Place markers', 6],
     ['a', 'Historical', 8],
     ['n', 'Special series', 23],
-    ['lar', 'Unresolved', 4],
+    ['lar', 'Place markers', 61],
+    ['ma', 'Unresolved', 1],
   ]) {
     await page.goto('/map/' + path)
     await page.locator('.areas button').first().waitFor({ state: 'attached' })
     await page.locator('.settings summary').click()
     const label = page.locator('.coverage').getByText(category, { exact: true })
     assert.equal(await label.evaluate((el) => Number(el.nextElementSibling.textContent)), count)
+  }
+
+  for (const [country, id, code] of [
+    ['gh', 'GHA.015', 'VR'],
+    ['hr', '41942358B31216963896423', 'ŽU'],
+  ]) {
+    await page.goto('/map/' + country + '?shape=' + id)
+    assert.match(await page.locator('.selection').innerText(), /unconfirmed/)
+    assert.equal(await page.locator('.selection .plate').count(), 0)
+    await page.locator('.selection .choices').getByText(code, { exact: true }).click()
+    await page.waitForURL((url) => url.searchParams.get('area') === code)
+  }
+
+  await page.goto('/map/a?area=FB')
+  await page.locator('.selection .choices').getByText('SO', { exact: true }).click()
+  await page.waitForURL((url) => url.searchParams.get('area') === 'SO')
+  await map.locator('.active path').first().waitFor({ state: 'attached' })
+
+  await page.goto('/map/d?area=BBL')
+  await page.locator('.state-context').first().waitFor({ state: 'attached' })
+  assert.equal(await map.locator('.active path').count(), 0)
+  assert.match(await page.locator('.selection').innerText(), /Brandenburg highlighted for context/)
+  await page.locator('.areas [data-area="B"]').click()
+  await page.waitForURL((url) => url.searchParams.get('area') === 'B')
+  await map.locator('.active path').first().waitFor({ state: 'attached' })
+  assert.equal(await map.locator('.state-context').count(), 0)
+  assert.match(await page.locator('.selection').innerText(), /diplomatic vehicles/)
+
+  for (const [country, term, code] of [
+    ['rcb', 'Nyari', '9'],
+    ['rcb', 'Sanga', '13'],
+    ['png', 'Highlands Region', 'H'],
+  ]) {
+    await page.goto('/map/' + country)
+    await page.getByRole('textbox', { name: 'Search area codes' }).fill(term)
+    await page.locator('.areas [data-area="' + code + '"]').waitFor()
   }
 
   await page.goto('/map/gr')

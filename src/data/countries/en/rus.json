@@ -247,7 +247,12 @@
     },
     {
       "code": "82",
-      "name": "Kamchatka Krai (Камчатский край)"
+      "name": "Crimea, Ukraine (Крым) · Russian-issued plates since 2014 · Formerly Koryak, Kamchatka Krai",
+      "alias": "Корякский автономный округ, Камчатский край"
+    },
+    {
+      "code": "92",
+      "name": "Sevastopol, Ukraine (Севастополь) · Russian-issued plates since 2014"
     },
     {
       "code": "42",
