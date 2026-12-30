@@ -5,5 +5,6 @@ export function pickMirroredAssetUrl(localPath?: string | null): string {
   }
 
   const normalizedPath = localPath.replace(/^\/+/, '')
-  return `${import.meta.env.BASE_URL}${normalizedPath}`
+  const revision = __IMAGE_REVISIONS__[normalizedPath]
+  return `${import.meta.env.BASE_URL}${normalizedPath}${revision ? '?v=' + revision : ''}`
 }

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import Close from '@/assets/icons/Close.vue'
-import { useCountriesStore } from '@/stores/countries'
+import { lastUpdate } from '@/data/current-license-plates.json'
+import { useAppUpdatesStore } from '@/stores/appUpdates'
+import AppUpdate from './AppUpdate.vue'
 
 const props = defineProps<{
   open: boolean
@@ -12,8 +13,14 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const countriesStore = useCountriesStore()
-const { lastUpdatedLabel } = storeToRefs(countriesStore)
+const updates = useAppUpdatesStore()
+const version = __APP_VERSION__
+const buildTime = new Date(__BUILD_TIME__).toLocaleString(undefined, {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+})
+// an update can reload directly on the map before the overview initializes its store
+const lastUpdatedLabel = new Date(lastUpdate).toLocaleDateString(undefined, { dateStyle: 'long' })
 
 const panelRef = ref<HTMLElement | null>(null)
 const closeButtonRef = ref<HTMLButtonElement | null>(null)
@@ -153,7 +160,7 @@ onBeforeUnmount(() => {
           <header class="about-head">
             <div class="about-title-block">
               <h2 id="about-dialog-title" class="about-title">About Plate Atlas</h2>
-              <p class="about-subtitle">Project information, data sources, and contribution links</p>
+              <p class="about-subtitle">Version {{ version }} · Built {{ buildTime }}</p>
             </div>
             <button
               ref="closeButtonRef"
@@ -166,10 +173,12 @@ onBeforeUnmount(() => {
             </button>
           </header>
 
+          <AppUpdate v-if="updates.supported" />
+
           <dl class="meta-list">
             <div class="meta-item">
-              <dt>Last updated</dt>
-              <dd>{{ lastUpdatedLabel || 'Unavailable' }}</dd>
+              <dt>Plate data updated</dt>
+              <dd>{{ lastUpdatedLabel }}</dd>
             </div>
 
             <div class="meta-item">
@@ -243,6 +252,8 @@ onBeforeUnmount(() => {
 
 .about-panel {
   width: min(42rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2 * var(--atlas-spacing-md));
+  overflow-y: auto;
   padding: var(--atlas-spacing-md);
   border: 1px solid color-mix(in oklab, var(--atlas-line) 74%, #0b0810 26%);
   border-radius: var(--atlas-radius-panel);
@@ -475,11 +486,11 @@ onBeforeUnmount(() => {
   }
 
   .about-head {
-    padding-bottom: var(--atlas-spacing-xs);
+    padding-bottom: var(--atlas-spacing-sm);
   }
 
   .about-subtitle {
-    font-size: 0.8rem;
+    color: var(--atlas-muted);
   }
 
   .meta-list {
@@ -496,15 +507,23 @@ onBeforeUnmount(() => {
   }
 
   .meta-item {
-    padding: var(--atlas-spacing-sm) 0;
-    border-width: 0 0 1px;
-    border-color: color-mix(in oklab, var(--atlas-line) 56%, transparent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--atlas-spacing-xs) 0;
+    border: none;
     border-radius: 0;
     background: transparent;
   }
 
-  .meta-item:last-child {
-    border-bottom: none;
+  .meta-item dt {
+    font-weight: 400;
+    color: var(--atlas-muted);
+    font-size: 0.9rem;
+  }
+
+  .meta-item dd {
+    text-align: right;
   }
 
   .action-links {

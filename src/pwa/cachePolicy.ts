@@ -1,8 +1,6 @@
 import type { ManifestOptions } from 'vite-plugin-pwa'
 import type { RuntimeCaching } from 'workbox-build'
 
-const imageCacheMaxAgeSeconds = 60 * 60 * 24 * 30
-
 export const pwaStaticAssetPatterns: string[] = [
   '**/*.{js,css,html,ico,png,svg,webmanifest,woff,woff2,ttf}',
   // precache overview flags because they are core list context
@@ -23,9 +21,9 @@ export const pwaRuntimeCaching: RuntimeCaching[] = [
     handler: 'CacheFirst',
     options: {
       cacheName: 'plate-atlas-detail-images',
+      // photo URLs change with their contents, so unchanged downloads need no time limit
       expiration: {
         maxEntries: 800,
-        maxAgeSeconds: imageCacheMaxAgeSeconds,
       },
       cacheableResponse: {
         statuses: [0, 200],

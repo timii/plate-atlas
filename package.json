@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test",
     "test:map-browser": "node scripts/maps/browser.js",
+    "test:pwa-browser": "node scripts/pwa-browser.js",
     "coverage:map": "node scripts/maps/coverage.js",
     "start": "vite",
     "prebuild": "node scripts/generate-sitemap.js",
@@ -42,6 +43,7 @@
     "gh-pages": "^6.3.0",
     "jiti": "^2.4.2",
     "npm-run-all2": "^7.0.2",
+    "playwright": "^1.66.1",
     "prettier": "^3.5.3",
     "prettier-plugin-tailwindcss": "^0.6.11",
     "typescript": "~5.8.0",

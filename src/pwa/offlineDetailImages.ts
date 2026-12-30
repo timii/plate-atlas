@@ -66,7 +66,10 @@ export async function getCachedDetailImageObjectUrl(url: string): Promise<string
   }
 
   const cache = await caches.open(detailImageCacheName)
-  const cachedResponse = await cache.match(absoluteUrl(url))
+  const key = absoluteUrl(url)
+
+  // on a network failure an older photo is still useful offline
+  const cachedResponse = (await cache.match(key)) ?? (await cache.match(key, { ignoreSearch: true }))
 
   if (!cachedResponse) {
     return ''
@@ -76,15 +79,34 @@ export async function getCachedDetailImageObjectUrl(url: string): Promise<string
   return URL.createObjectURL(blob)
 }
 
-async function missingUrlsFromCache(cache: Cache, urls: string[]): Promise<string[]> {
+async function migrateLegacyImage(cache: Cache, url: string) {
+  // reuse pre-versioning downloads only if the bytes match this release
+  const original = new URL(url)
+  const revision = original.searchParams.get('v')
+  if (!revision) return false
+  original.search = ''
+  const legacy = await cache.match(original)
+  if (!legacy) return false
+
+  const digest = await crypto.subtle.digest('SHA-256', await legacy.clone().arrayBuffer())
+  const hash = Array.from(new Uint8Array(digest).slice(0, 8), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('')
+  if (hash !== revision) return false
+
+  await cache.put(url, legacy)
+  await cache.delete(original)
+  return true
+}
+
+async function missingUrlsFromCache(cache: Cache, cachedUrls: Set<string>, urls: string[]) {
   const missingUrls: string[] = []
 
   for (const url of urls) {
-    const cachedResponse = await cache.match(url)
-
-    if (!cachedResponse) {
-      missingUrls.push(url)
-    }
+    if (cachedUrls.has(url)) continue
+    const [original] = url.split('?')
+    if (cachedUrls.has(original) && (await migrateLegacyImage(cache, url))) continue
+    missingUrls.push(url)
   }
 
   return missingUrls
@@ -103,6 +125,8 @@ export async function getOfflineImageSummary(countries: ICountry[]): Promise<IOf
   }
 
   const cache = await caches.open(detailImageCacheName)
+  // compare keys once instead of opening every photo on each mobile launch
+  const cachedUrls = new Set((await cache.keys()).map((request) => request.url))
   const statuses: ICountryOfflineImageStatus[] = []
 
   for (const country of countries) {
@@ -116,7 +140,7 @@ export async function getOfflineImageSummary(countries: ICountry[]): Promise<IOf
       code: country.code,
       country: country.country,
       imageUrls,
-      missingUrls: await missingUrlsFromCache(cache, imageUrls),
+      missingUrls: await missingUrlsFromCache(cache, cachedUrls, imageUrls),
     })
   }
 
@@ -144,9 +168,7 @@ export async function cacheDetailImageUrls(
   let downloadedCount = 0
 
   for (const url of uniqueUrls(urls)) {
-    const existingResponse = await cache.match(url)
-
-    if (existingResponse) {
+    if ((await cache.match(url)) || (await migrateLegacyImage(cache, url))) {
       continue
     }
 

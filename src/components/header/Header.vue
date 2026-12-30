@@ -12,14 +12,17 @@ import type { ICountryData } from '@/models/country.model'
 import type { IOfflineImageSummary } from '@/pwa/offlineDetailImages'
 import { downloadableDetailImageCountries, getOfflineImageSummary } from '@/pwa/offlineDetailImages'
 import { useCountriesStore } from '@/stores/countries'
+import { useAppUpdatesStore } from '@/stores/appUpdates'
 import logo from '@/assets/logo.svg'
 import AboutDialog from './AboutDialog.vue'
+import AppUpdate from './AppUpdate.vue'
 import OfflineImagesDialog from './OfflineImagesDialog.vue'
 
 type OfflineImageStatus = 'checking' | 'complete' | 'missing' | 'unavailable'
 
 const route = useRoute()
 const countriesStore = useCountriesStore()
+const updates = useAppUpdatesStore()
 const { countries } = storeToRefs(countriesStore)
 const isAboutOpen = ref(false)
 const isOfflineImagesOpen = ref(false)
@@ -192,9 +195,37 @@ onBeforeUnmount(() => {
     @updated="onOfflineImagesUpdated"
   />
   <AboutDialog :open="isAboutOpen" @close="closeAbout" />
+
+  <aside
+    v-if="updates.ready && !updates.dismissed && !isAboutOpen && !isOfflineImagesOpen"
+    class="update-notice"
+    aria-label="App update"
+  >
+    <AppUpdate notice />
+  </aside>
 </template>
 
 <style scoped>
+.update-notice {
+  position: fixed;
+  z-index: 60;
+  inset-inline: var(--atlas-page-gutter);
+  bottom: var(--atlas-spacing-md);
+  margin-inline: auto;
+  max-width: 34rem;
+  padding: var(--atlas-spacing-md);
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-panel);
+  background: var(--atlas-bg-2);
+  box-shadow: var(--atlas-dialog-shadow);
+}
+
+@media (max-width: 760px) {
+  .update-notice {
+    bottom: calc(var(--atlas-mobile-nav-height) + var(--atlas-spacing-sm));
+  }
+}
+
 .header {
   position: static;
   z-index: 50;

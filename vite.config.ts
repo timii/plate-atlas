@@ -1,5 +1,8 @@
 import { fileURLToPath, URL } from 'node:url'
+import { createHash } from 'node:crypto'
+import { join, relative } from 'node:path'
 import { readFileSync, readdirSync } from 'node:fs'
+import { version } from './package.json'
 import type { Plugin } from 'vite'
 import type { ICountryDetailCode } from './src/models/country.model'
 
@@ -55,6 +58,21 @@ function plateIndex(): Plugin {
   }
 }
 
+// give each offline photo a stable URL until its contents change
+function detailImageRevisions() {
+  const directory = fileURLToPath(new URL('./public/images/detail/', import.meta.url))
+  const revisions: Record<string, string> = {}
+
+  for (const file of readdirSync(directory, { recursive: true, withFileTypes: true })) {
+    if (!file.isFile()) continue
+    const path = join(file.parentPath, file.name)
+    const key = 'images/detail/' + relative(directory, path).replaceAll('\\', '/')
+    revisions[key] = createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16)
+  }
+
+  return revisions
+}
+
 // keep local dev at root while production builds target GitHub Pages repo path
 // https://vite.dev/config/
 export default defineConfig(({ command }) => {
@@ -62,15 +80,25 @@ export default defineConfig(({ command }) => {
 
   return {
     base,
+    define: {
+      __APP_VERSION__: JSON.stringify(version),
+      __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+      __IMAGE_REVISIONS__: command === 'build' ? detailImageRevisions() : {},
+    },
     plugins: [
       plateIndex(),
       vue(),
       vueDevTools(),
       tailwindcss(),
       VitePWA({
-        registerType: 'autoUpdate',
+        // the app controls when a downloaded update takes over
+        registerType: 'prompt',
+        injectRegister: false,
         manifest: pwaManifest,
         workbox: {
+          // register the update message handler synchronously when a waiting worker wakes
+          inlineWorkboxRuntime: true,
+          clientsClaim: true,
           cleanupOutdatedCaches: true,
           globIgnores: pwaStaticAssetIgnores,
           globPatterns: pwaStaticAssetPatterns,
