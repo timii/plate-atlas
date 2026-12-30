@@ -149,7 +149,8 @@ body {
     background 160ms ease;
 }
 
-.atlas-row:hover {
+/* split rows handle hover on each link separately */
+.atlas-row:any-link:hover {
   border-color: var(
     --atlas-row-hover-line,
     color-mix(in oklab, var(--tone, #97a0b5) 52%, var(--line))

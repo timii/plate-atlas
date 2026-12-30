@@ -8,15 +8,22 @@ import {
   saveFavoriteCodes,
 } from '@/utils/favoriteStorage'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
+import { normalize } from '@/utils/countryCode'
+import type { AreaHit } from '@/components/map/lookup'
 
 export type CountrySortMode = 'country' | 'code'
 export type CountryGroupBy = 'none' | 'letter' | 'continent'
 
-interface ICountryGroup {
+interface ResultRow {
+  country: ICountry
+  area?: AreaHit
+}
+
+interface ResultGroup {
   key: string
   label: string
-  rows: ICountry[]
+  rows: ResultRow[]
 }
 
 const continentOrder = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania'] as const
@@ -98,68 +105,121 @@ export const useCountriesStore = defineStore('countries', () => {
     return items
   })
 
-  // list pipeline order:
-  // 1) countriesWithDetails -> base source
-  // 2) filteredCountries -> search + continent filter + favorites filter
-  // 3) orderedCountries -> sort mode
-  // 4) groupedCountries -> group projection of sorted rows
-  const filteredCountries = computed(() => {
-    const normalizedSearch = searchTerm.value.toLowerCase().trim()
+  // keep the worldwide index out of the initial country list download
+  const lookup = shallowRef<typeof import('@/components/map/lookup')>()
+  const lookupFailed = ref(false)
+  const query = computed(() => normalize(searchTerm.value).replace(/\*$/, '?'))
+  const searching = computed(() => Boolean(query.value))
+  const loadingAreas = computed(() => searching.value && !lookup.value && !lookupFailed.value)
 
-    // apply search and continent filters first so sort/group operate on the same subset
-    return countriesWithDetails.value.filter((country) => {
-      const continentMatch =
-        selectedContinent.value === 'all' || selectedContinent.value === country.continent
-      const favoriteMatch =
-        !favoritesOnly.value || favoriteCodeSet.value.has(normalizeFavoriteCode(country.code))
-      const target = `${country.country} ${country.code} ${country.continent}`.toLowerCase()
-      return continentMatch && favoriteMatch && target.includes(normalizedSearch)
-    })
-  })
-
-  const orderedCountries = computed(() => {
-    // sort only after filtering so sort cost and results are tied to visible rows
-    return [...filteredCountries.value].sort((a, b) => {
-      if (sortMode.value === 'code') {
-        return a.code.localeCompare(b.code)
-      }
-
-      return a.country.localeCompare(b.country)
-    })
-  })
-
-  const groupedCountries = computed<ICountryGroup[]>(() => {
-    // group is the final projection and always uses already sorted rows
-    if (groupBy.value === 'none') {
-      return [{ key: 'all', label: 'all', rows: orderedCountries.value }]
+  async function loadAreas() {
+    lookupFailed.value = false
+    try {
+      lookup.value = await import('@/components/map/lookup')
+    } catch {
+      lookupFailed.value = true
     }
+  }
 
-    // collect rows once and project by active grouping mode
-    const groups = new Map<string, ICountry[]>()
-    orderedCountries.value.forEach((country) => {
+  watch(searching, (active) => {
+    if (active && !lookup.value) loadAreas()
+  })
+
+  const scopedCountries = computed(() =>
+    countriesWithDetails.value.filter(
+      (country) =>
+        (selectedContinent.value === 'all' || selectedContinent.value === country.continent) &&
+        (!favoritesOnly.value || isFavorite(country.code)),
+    ),
+  )
+
+  const matchingCountries = computed(() =>
+    scopedCountries.value.filter(
+      (country) =>
+        !query.value ||
+        normalize([country.country, country.code, country.continent].join(' ')).includes(
+          query.value,
+        ),
+    ),
+  )
+
+  const matchingAreas = computed(() => {
+    if (!searching.value || !lookup.value) return { exact: [], partial: [] }
+
+    const allowed = new Set(scopedCountries.value.map((country) => country.code))
+    const included = (hit: AreaHit) => allowed.has(hit.country.code)
+    const { exact, partial } = lookup.value.areaMatches(searchTerm.value)
+    return { exact: exact.filter(included), partial: partial.filter(included) }
+  })
+
+  const areaCount = computed(
+    () => matchingAreas.value.exact.length + matchingAreas.value.partial.length,
+  )
+  const hasResults = computed(() => matchingCountries.value.length + areaCount.value > 0)
+
+  function groupsFor(label: string, rows: ResultRow[]): ResultGroup[] {
+    if (!rows.length) return []
+
+    const name = (row: ResultRow) => row.area?.label ?? row.country.country
+    const code = (row: ResultRow) => row.area?.code ?? row.country.code
+    const field = sortMode.value === 'code' ? code : name
+    // keep the international identifier above local codes with the same spelling
+    rows.sort((a, b) => Number(!!a.area) - Number(!!b.area) || field(a).localeCompare(field(b)))
+
+    if (groupBy.value === 'none') return [{ key: label, label, rows }]
+
+    const groups = new Map<string, ResultRow[]>()
+    for (const row of rows) {
       const key =
-        groupBy.value === 'letter' ? country.country[0]?.toUpperCase() || '#' : country.continent
+        groupBy.value === 'letter' ? name(row)[0]?.toUpperCase() || '#' : row.country.continent
       const items = groups.get(key) ?? []
-      items.push(country)
+      items.push(row)
       groups.set(key, items)
-    })
-
-    if (groupBy.value === 'continent') {
-      return continentOrder
-        .filter((continent) => groups.has(continent))
-        .map((continent) => ({
-          key: continent,
-          label: continent,
-          rows: groups.get(continent) ?? [],
-        }))
     }
 
     return [...groups.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([key, rows]) => ({ key, label: key, rows }))
+      .map(([key, rows]) => ({ key: label + key, label: label ? label + ' · ' + key : key, rows }))
+  }
+
+  const groups = computed(() => {
+    const exact: ResultRow[] = []
+    const rest: ResultRow[] = []
+    const countryKey = normalizeFavoriteCode(query.value)
+    for (const country of matchingCountries.value) {
+      const direct =
+        normalizeFavoriteCode(country.code) === countryKey ||
+        normalize(country.country) === query.value
+      if (direct) exact.push({ country })
+      else rest.push({ country })
+    }
+
+    const areaRow = (area: AreaHit) => ({ country: area.country, area })
+    const { exact: codes, partial } = matchingAreas.value
+    const direct = [...exact, ...codes.map(areaRow)]
+    return [
+      ...groupsFor(direct.length === 1 ? 'Exact match' : 'Exact matches', direct),
+      ...groupsFor(searching.value ? 'Countries and territories' : '', rest),
+      ...groupsFor('Areas', partial.map(areaRow)),
+    ]
   })
 
-  const hasResults = computed(() => orderedCountries.value.length > 0)
+  // preserve expanded groups when returning from a map or detail page
+  const limits = ref<Record<string, number>>({})
+  watch([query, groupBy, sortMode, selectedContinent, favoritesOnly], () => {
+    limits.value = {}
+  })
+
+  const resultGroups = computed(() =>
+    groups.value.map(({ key, label, rows }) => {
+      const limit = rows.some((row) => row.area) ? (limits.value[key] ?? 20) : rows.length
+      return { key, label, total: rows.length, rows: rows.slice(0, limit) }
+    }),
+  )
+
+  function showMore(key: string, shown: number) {
+    limits.value[key] = shown + 40
+  }
 
   // keep store writes and storage writes coupled so favorites never drift
   function setFavoriteCodes(nextFavoriteCodes: string[]) {
@@ -218,8 +278,14 @@ export const useCountriesStore = defineStore('countries', () => {
     sortDropdownItems,
     groupDropdownItems,
     continentDropdownItems,
-    orderedCountries,
-    groupedCountries,
+    matchingCountries,
+    resultGroups,
+    showMore,
+    areaCount,
+    searching,
+    loadingAreas,
+    lookupFailed,
+    loadAreas,
     hasResults,
     isFavorite,
     toggleFavorite,

@@ -25,11 +25,16 @@ const regions = directory.flatMap(({ key, country }) =>
     country,
     area: entry.code,
     code: entry.short || entry.code,
+    kind: entry.kind,
+    label: entry.name,
+    series: seriesKey(entry.short || entry.code),
+    identifier: seriesKey(entry.code),
     name: entry.alias ? entry.name + ' · ' + entry.alias : entry.name,
     search: normalize([entry.code, entry.short, entry.alias, entry.name, entry.local].join(' ')),
   })),
 )
 export type Hit = (typeof directory)[number]
+export type AreaHit = (typeof regions)[number]
 export const hitId = (row: Hit) => row.key + '/' + row.area
 const byId = new Map([...directory, ...regions].map((row) => [hitId(row), row]))
 
@@ -69,6 +74,30 @@ export function remember(id?: string) {
   recent.value = id ? [id, ...recent.value.filter((x) => x !== id)].slice(0, 5) : []
   persist(recentKey, recent.value)
 }
+
+export function areaMatches(text: string) {
+  const q = normalize(text)
+  const series = seriesKey(text)
+  // allow a spaced prefix while the last digit of a code like KL 01 is still missing
+  const prefix = series.replace(/^([a-z]{2,3})[ -](?=\d)/, '$1')
+  const transliteration = q.replace(/([aou])e/g, '$1')
+  const exact: AreaHit[] = []
+  const partial: AreaHit[] = []
+
+  // compare the printed code and the stable map identifier separately
+  for (const row of regions) {
+    if (row.series === series || row.identifier === series) exact.push(row)
+    else if (
+      row.search.includes(q) ||
+      row.series.startsWith(prefix) ||
+      (row.key === 'd' && row.search.includes(transliteration))
+    ) {
+      partial.push(row)
+    }
+  }
+  return { exact, partial }
+}
+
 export function resultsFor(text: string) {
   const q = normalize(text).replace(/\*$/, '?')
   const rows = (ids: string[]) => ids.flatMap((id) => byId.get(id) ?? [])
@@ -78,21 +107,13 @@ export function resultsFor(text: string) {
       { title: 'Recent', rows: rows(recent.value.filter((id) => !saved.value.includes(id))) },
       { title: 'Countries and territories', rows: directory },
     ]
-  const exact = seriesKey(text)
-  const areaCode = (hit: Hit) => seriesKey(hit.code) === exact || seriesKey(hit.area) === exact
-  const transliteration = q.replace(/([aou])e/g, '$1')
   const countryHits = directory.filter((row) => row.search.includes(q))
-  const regionHits = regions.filter(
-    (row) =>
-      row.search.includes(q) ||
-      areaCode(row) ||
-      (row.key === 'd' && row.search.includes(transliteration)),
-  )
+  const { exact, partial } = areaMatches(text)
   const countryCode = (hit: Hit) => hit.key === normalizeCountryCode(q)
   return [
     { title: 'Exact country code', rows: countryHits.filter(countryCode) },
-    { title: 'Exact area codes', rows: regionHits.filter(areaCode) },
+    { title: 'Exact area codes', rows: exact },
     { title: 'Countries and territories', rows: countryHits.filter((hit) => !countryCode(hit)) },
-    { title: 'Areas', rows: regionHits.filter((hit) => !areaCode(hit)) },
+    { title: 'Areas', rows: partial },
   ]
 }

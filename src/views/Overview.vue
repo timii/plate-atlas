@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { RouterLink, useRoute } from 'vue-router'
 import countriesJson from '@/data/current-license-plates.json'
 import { countryCodeLabel } from '@/utils/countryCode'
 import type { ICountry } from '@/models/country.model'
 import type { IDropdownItem } from '@/models/dropdown.model'
+import MapIcon from '@/assets/icons/MapIcon.vue'
 import StarFilled from '@/assets/icons/StarFilled.vue'
 import CodeChip from '@/components/shared/CodeChip.vue'
 import Dropdown from '@/components/shared/Dropdown.vue'
@@ -35,8 +36,12 @@ const {
   sortDropdownItems,
   groupDropdownItems,
   continentDropdownItems,
-  orderedCountries,
-  groupedCountries,
+  matchingCountries,
+  resultGroups,
+  areaCount,
+  searching,
+  loadingAreas,
+  lookupFailed,
   hasResults,
 } = storeToRefs(countriesStore)
 
@@ -44,7 +49,31 @@ const headerMeta = computed(() => {
   return lastUpdatedLabel.value ? `Updated ${lastUpdatedLabel.value}` : ''
 })
 
+const results = ref<HTMLElement>()
+const filtered = computed(() => favoritesOnly.value || selectedContinent.value !== 'all')
+const seriesLabels = { historical: 'Historical', special: 'Special', reference: 'Reference' }
+
+function focusFirstResult(event: KeyboardEvent) {
+  if (!searching.value || event.isComposing || !results.value) return
+  event.preventDefault()
+  results.value.querySelector('a')?.focus()
+}
+
+async function showMore(event: MouseEvent, key: string, shown: number) {
+  const rows = (event.currentTarget as HTMLButtonElement).parentElement
+  countriesStore.showMore(key, shown)
+  await nextTick()
+  rows?.children[shown]?.querySelector('a')?.focus()
+}
+
+function searchWorldwide() {
+  favoritesOnly.value = false
+  selectedContinent.value = 'all'
+}
+
 const emptyStateTitle = computed(() => {
+  if (searching.value) return 'No matching countries or areas'
+
   if (favoritesOnly.value && favoriteCount.value === 0) {
     return 'No favorite countries or territories yet'
   }
@@ -57,6 +86,12 @@ const emptyStateTitle = computed(() => {
 })
 
 const emptyStateMessage = computed(() => {
+  if (searching.value) {
+    return filtered.value
+      ? 'Try searching across all continents and countries.'
+      : 'Try a shorter area code, a place name or a country code.'
+  }
+
   if (favoritesOnly.value && favoriteCount.value === 0) {
     return 'Open a country or territory detail page and use the star button to add it to favorites'
   }
@@ -126,10 +161,6 @@ function rowStyle(continent: string): Record<string, string> {
   return getToneStyle(continent)
 }
 
-function detailPath(code: string): string {
-  return `/overview/${normalizeCountryCode(code)}`
-}
-
 function onCountryIntent(code: string) {
   // hover, focus, and touch already preload the next detail file
   // if navigation happens next the detail page can await the already running request
@@ -185,7 +216,7 @@ function rowId(country: ICountry) {
 
 if (
   countriesJson.countries.some((country) => rowId(country) === target.value) &&
-  !orderedCountries.value.some((country) => rowId(country) === target.value)
+  !matchingCountries.value.some((country) => rowId(country) === target.value)
 ) {
   selectedContinent.value = 'all'
   favoritesOnly.value = false
@@ -208,9 +239,9 @@ if (
             class="search"
             v-model:text="searchTerm"
             input-id="overview-search-input"
-            placeholder="Name, code or continent"
+            placeholder="Country, area or plate code"
+            @keydown.down="focusFirstResult"
             aria-labelledby="overview-search-label"
-            aria-label="search countries and territories by name, code, or continent"
           />
         </div>
         <div
@@ -242,16 +273,27 @@ if (
         </div>
         <template #footer>
           <div class="footer-bar">
-            <p class="count">
+            <p v-if="searching" class="count search-count" role="status" aria-atomic="true">
+              <span v-if="matchingCountries.length"
+                >{{ matchingCountries.length }}
+                {{ matchingCountries.length === 1 ? 'country' : 'countries' }}</span
+              >
+              <span v-if="loadingAreas">Searching areas…</span>
+              <span v-else-if="areaCount"
+                >{{ areaCount.toLocaleString() }} {{ areaCount === 1 ? 'area' : 'areas' }}</span
+              >
+              <span v-else-if="!hasResults && !lookupFailed">No results</span>
+            </p>
+            <p v-else class="count">
               <span class="count-desktop">
-                Showing <span class="count-value">{{ orderedCountries.length }}</span> out of
+                Showing <span class="count-value">{{ matchingCountries.length }}</span> out of
                 <span class="count-value">{{ allCountriesLength }}</span> countries and territories
                 <span class="count-separator">-</span>
                 <span class="count-value">{{ favoriteCount }}</span> {{ favoritesCountLabel }}
               </span>
               <span class="count-mobile">
                 <span>
-                  <span class="count-value">{{ orderedCountries.length }}</span> of
+                  <span class="count-value">{{ matchingCountries.length }}</span> of
                   <span class="count-value">{{ allCountriesLength }}</span>
                 </span>
                 <span
@@ -290,62 +332,131 @@ if (
         </template>
       </FilterPanel>
 
-      <section v-if="hasResults" class="groups" aria-label="country and territory rows">
-        <article v-for="group in groupedCountries" :key="group.key" class="group-block">
-          <header v-if="groupBy !== 'none'" class="group-header">
+      <p v-if="searching && lookupFailed" role="alert" class="search-error">
+        Area search is unavailable.
+        <button type="button" @click="countriesStore.loadAreas">Retry</button>
+      </p>
+
+      <section
+        v-if="hasResults"
+        ref="results"
+        class="groups"
+        :class="{ 'search-results': searching }"
+        aria-label="Countries and areas"
+      >
+        <article v-for="group in resultGroups" :key="group.key" class="group-block">
+          <header v-if="groupBy !== 'none' || resultGroups.length > 1" class="group-header">
             <h2 class="group-title">{{ group.label }}</h2>
-            <p class="group-count">{{ group.rows.length }}</p>
+            <p class="group-count">{{ group.total.toLocaleString() }}</p>
           </header>
 
           <div class="rows">
-            <RouterLink
-              v-for="country in group.rows"
-              :key="country.code"
-              :id="rowId(country)"
-              :class="{ 'linked-row': target === rowId(country) }"
-              :to="detailPath(country.code)"
-              class="row atlas-row"
-              :style="rowStyle(country.continent)"
-              @mouseenter="onCountryIntent(country.code)"
-              @focus="onCountryIntent(country.code)"
-              @touchstart.passive="onCountryIntent(country.code)"
+            <template
+              v-for="{ country, area: hit } in group.rows"
+              :key="country.code + '/' + (hit?.area ?? '')"
             >
-              <CodeChip :text="countryCodeLabel(country.code)" :title="countryCodeTitle(country)" />
-              <span class="meta">
-                <span class="name">{{ country.country }}</span>
-                <span class="continent">{{ country.continent }}</span>
-                <span v-if="isFavoriteCountry(country.code)" class="sr-only"
-                  >Favorite country or territory</span
+              <div v-if="hit" class="area-row atlas-row" :style="rowStyle(country.continent)">
+                <RouterLink
+                  class="area-detail"
+                  :to="{ name: 'detail', params: { code: hit.key }, query: { area: hit.area } }"
+                  @mouseenter="onCountryIntent(country.code)"
+                  @focus="onCountryIntent(country.code)"
                 >
-              </span>
-              <span class="end">
-                <StarFilled
-                  v-if="isFavoriteCountry(country.code)"
-                  class="favorite-marker"
-                  aria-hidden="true"
+                  <CodeChip :text="hit.code" accented :multiline="hit.code.length > 6" />
+                  <span class="meta">
+                    <span class="name">{{ hit.label }}</span>
+                    <span class="area-country">
+                      <img
+                        v-if="hasFlagThumb(country)"
+                        :src="flagThumbSrc(country)"
+                        alt=""
+                        loading="lazy"
+                        @error="onFlagError(country.code)"
+                      />
+                      {{ country.country }}
+                      <span v-if="hit.kind">· {{ seriesLabels[hit.kind] }}</span>
+                    </span>
+                  </span>
+                  <span class="sr-only">Plate details</span>
+                </RouterLink>
+                <RouterLink
+                  class="area-map"
+                  :to="{ name: 'map', params: { code: hit.key }, query: { area: hit.area } }"
+                >
+                  <MapIcon />
+                  <span class="map-label">Show on map</span>
+                  <span class="map-label-short">Map</span>
+                  <span class="sr-only">{{ hit.code }} in {{ country.country }}</span>
+                </RouterLink>
+              </div>
+              <RouterLink
+                v-else
+                :id="rowId(country)"
+                :class="{ 'linked-row': target === rowId(country) }"
+                :to="{ name: 'detail', params: { code: normalizeCountryCode(country.code) } }"
+                class="row atlas-row"
+                :style="rowStyle(country.continent)"
+                @mouseenter="onCountryIntent(country.code)"
+                @focus="onCountryIntent(country.code)"
+                @touchstart.passive="onCountryIntent(country.code)"
+              >
+                <CodeChip
+                  :text="countryCodeLabel(country.code)"
+                  :title="countryCodeTitle(country)"
                 />
-                <img
-                  v-if="hasFlagThumb(country)"
-                  class="flag-thumb"
-                  :class="{ 'flag-thumb--nepal': isNepalFlag(country.code) }"
-                  :src="flagThumbSrc(country)"
-                  :alt="`${country.country} flag`"
-                  loading="lazy"
-                  @error="onFlagError(country.code)"
-                />
-                <span v-else class="flag-fallback" aria-hidden="true"></span>
-              </span>
-            </RouterLink>
+                <span class="meta">
+                  <span class="name">{{ country.country }}</span>
+                  <span class="continent">{{ country.continent }}</span>
+                  <span v-if="isFavoriteCountry(country.code)" class="sr-only"
+                    >Favorite country or territory</span
+                  >
+                </span>
+                <span class="end">
+                  <StarFilled
+                    v-if="isFavoriteCountry(country.code)"
+                    class="favorite-marker"
+                    aria-hidden="true"
+                  />
+                  <img
+                    v-if="hasFlagThumb(country)"
+                    class="flag-thumb"
+                    :class="{ 'flag-thumb--nepal': isNepalFlag(country.code) }"
+                    :src="flagThumbSrc(country)"
+                    :alt="`${country.country} flag`"
+                    loading="lazy"
+                    @error="onFlagError(country.code)"
+                  />
+                  <span v-else class="flag-fallback" aria-hidden="true"></span>
+                </span>
+              </RouterLink>
+            </template>
+            <button
+              v-if="group.total > group.rows.length"
+              type="button"
+              class="show-more"
+              @click="showMore($event, group.key, group.rows.length)"
+            >
+              Show more areas
+            </button>
           </div>
         </article>
       </section>
 
-      <EmptyState
-        v-else
-        class="empty-state--overview"
-        :title="emptyStateTitle"
-        :message="emptyStateMessage"
-      />
+      <template v-else-if="!loadingAreas && !(searching && lookupFailed)">
+        <EmptyState
+          class="empty-state--overview"
+          :title="emptyStateTitle"
+          :message="emptyStateMessage"
+        />
+        <button
+          v-if="searching && filtered"
+          type="button"
+          class="show-more"
+          @click="searchWorldwide"
+        >
+          Search worldwide
+        </button>
+      </template>
     </div>
   </section>
 </template>
@@ -563,7 +674,8 @@ if (
   gap: var(--atlas-spacing-xs);
 }
 
-.row {
+.row,
+.area-row {
   --atlas-row-accent-width: 0.25rem;
   --atlas-row-line: color-mix(in oklab, var(--line) 70%, #0c0910 30%);
   --atlas-row-bg: color-mix(in oklab, var(--surface) 92%, #18131e 8%);
@@ -577,14 +689,124 @@ if (
   --row-flag-height: 1.04rem;
   --row-flag-outline: color-mix(in oklab, var(--line) 72%, #09070d 28%);
   display: grid;
-  grid-template-columns: var(--code-chip-width) minmax(0, 1fr) auto;
-  padding: 0.38rem 0.52rem;
   border-radius: var(--atlas-radius-row);
   border-left: var(--atlas-row-accent-width) solid color-mix(in oklab, var(--tone) 72%, #ffffff 8%);
 }
 
-.row:focus-visible {
+.row {
+  grid-template-columns: var(--code-chip-width) minmax(0, 1fr) auto;
+  padding: 0.38rem 0.52rem;
+}
+
+.search-count,
+.area-country,
+.area-map,
+.area-detail {
+  display: flex;
+  align-items: center;
+  gap: var(--atlas-spacing-sm);
+}
+
+.search-count {
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.search-count span + span {
+  border-left: 1px solid var(--line);
+  padding-left: var(--atlas-spacing-sm);
+}
+
+.search-results {
+  --code-chip-width: 4.3rem;
+}
+
+.area-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0;
+}
+
+.area-detail {
+  padding: 0.52rem;
+}
+
+.area-detail,
+.area-map {
+  align-self: stretch;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.area-detail .name {
+  overflow-wrap: anywhere;
+}
+
+.area-country {
+  flex-wrap: wrap;
+  gap: 0.08rem 0.36rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.area-country img {
+  width: 1.08rem;
+  height: 0.8rem;
+  object-fit: contain;
+}
+
+.area-map {
+  min-height: var(--atlas-touch-target);
+  gap: 0.4rem;
+  padding-inline: 1rem;
+  color: var(--muted);
+  font-size: var(--atlas-text-md);
+  border-left: 1px solid var(--atlas-row-line);
+  border-radius: 0 var(--atlas-radius-row) var(--atlas-radius-row) 0;
+}
+
+.map-label-short {
+  display: none;
+}
+
+.area-map svg {
+  width: 1.08rem;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.area-detail:hover,
+.area-map:hover,
+.area-map:focus-visible,
+.show-more:hover {
+  color: var(--text);
+  background: var(--atlas-control-hover);
+}
+
+.show-more,
+.search-error {
+  min-height: var(--atlas-touch-target);
+  color: var(--muted);
+  font-size: var(--atlas-text-md);
+}
+
+.show-more,
+.search-error button {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.22rem;
+}
+
+.row:focus-visible,
+.area-detail:focus-visible,
+.area-map:focus-visible {
   outline: 2px solid color-mix(in oklab, var(--tone) 70%, #ffffff);
+  outline-offset: -2px;
+}
+
+.row:focus-visible {
   outline-offset: 2px;
 }
 
@@ -668,6 +890,31 @@ if (
 }
 
 @media (max-width: 760px) {
+  .map-label {
+    display: none;
+  }
+
+  .map-label-short {
+    display: inline;
+  }
+
+  .area-map {
+    padding-inline: 0.7rem;
+  }
+
+  .area-detail {
+    gap: 0.5rem;
+  }
+
+  .search-count.count {
+    gap: 0.08rem;
+  }
+
+  .search-count span + span {
+    padding-left: 0;
+    border: 0;
+  }
+
   .overview-page {
     padding-top: 0;
   }
@@ -724,6 +971,24 @@ if (
   /* surface the compact filter trigger once the advanced controls collapse */
   .filters-toggle {
     display: inline-flex;
+  }
+}
+
+/* give long place names the whole line on narrow phones */
+@media (max-width: 380px) {
+  .area-detail {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.32rem;
+  }
+
+  .area-detail .meta {
+    display: contents;
+  }
+
+  .area-detail .name {
+    grid-row: 1;
+    grid-column: 1 / -1;
   }
 }
 
