@@ -1,0 +1,1 @@
+const e=[{category:"Commercial vehicle plate",images:[{url:"https://commons.wikimedia.org/wiki/Special:FilePath/Eritrea_vehicle_registration_plate.jpg",title:"Class 3 commercial plate illustration",thumbLocal:"images/detail/er/er-01-01.jpg",fullSizeLocal:"images/detail/er/er-01-01.jpg"}]}];export{e as default};

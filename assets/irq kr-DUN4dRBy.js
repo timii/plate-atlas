@@ -1,0 +1,1 @@
+const e="The first two digits identify the governorate. A letter and up to five serial digits follow. Kurdistan Region plates show KR below IRQ.",o=[{code:"21",name:"Sulaymaniyah (السليمانية)"},{code:"22",name:"Erbil (أربيل)"},{code:"23",name:"Halabja (حلبجة)"},{code:"24",name:"Duhok (دهوك)"}],t={format:e,entries:o};export{t as default,o as entries,e as format};

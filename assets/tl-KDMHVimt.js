@@ -1,0 +1,1 @@
+const t=[{category:"Earlier passenger plates",format:"The 2026 series adds two letters for the registration area before the five digits and shows TL below.",images:[{url:"https://www.plateshack.com/y2k/East_Timor/easttimor.jpg",title:"Five-digit plate with TLS below",thumbLocal:"images/detail/tl/tl-01-01.jpg",fullSizeLocal:"images/detail/tl/tl-01-01.jpg"}]}];export{t as default};
