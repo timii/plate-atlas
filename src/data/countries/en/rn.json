@@ -3,35 +3,43 @@
   "entries": [
     {
       "code": "1",
-      "name": "Agadez Region (Région d'Agadez)"
+      "name": "Agadez Region (Région d'Agadez)",
+      "kind": "historical"
     },
     {
       "code": "2",
-      "name": "Diffa Region (Région de Diffa)"
+      "name": "Diffa Region (Région de Diffa)",
+      "kind": "historical"
     },
     {
       "code": "3",
-      "name": "Dosso Region (Région de Dosso)"
+      "name": "Dosso Region (Région de Dosso)",
+      "kind": "historical"
     },
     {
       "code": "4",
-      "name": "Maradi Region (Région de Maradi)"
+      "name": "Maradi Region (Région de Maradi)",
+      "kind": "historical"
     },
     {
       "code": "5",
-      "name": "Tahoua Region (Région de Tahoua)"
+      "name": "Tahoua Region (Région de Tahoua)",
+      "kind": "historical"
     },
     {
       "code": "6",
-      "name": "Tillaberi Region (Région de Tillabéri)"
+      "name": "Tillaberi Region (Région de Tillabéri)",
+      "kind": "historical"
     },
     {
       "code": "7",
-      "name": "Zinder Region (Région de Zinder)"
+      "name": "Zinder Region (Région de Zinder)",
+      "kind": "historical"
     },
     {
       "code": "8",
-      "name": "Niamey (Ville de Niamey)"
+      "name": "Niamey (Ville de Niamey)",
+      "kind": "historical"
     }
   ]
 }

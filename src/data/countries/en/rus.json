@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the 2-3 digit number at the end of the plate, inside a separate box. The box also includes the international code 'RUS' and optionally the Russian flag.",
+  "format": "The box on the right shows a two- or three-digit region code and RUS. New standard plates require the Russian flag since 2025. Older plates may omit it.",
   "entries": [
     {
       "code": "01",

@@ -125,6 +125,7 @@ function onSortToggle(nextOpen: boolean) {
 
 <style scoped>
 .detail-codes {
+  container-type: inline-size;
   --surface: var(--atlas-surface);
   --text: var(--atlas-text);
   --muted: var(--atlas-muted);
@@ -227,7 +228,27 @@ function onSortToggle(nextOpen: boolean) {
 }
 
 .rows--long-codes {
-  --code-chip-width: 7rem;
+  --code-chip-width: min(7rem, 36cqw);
+}
+
+/* stack the controls when enlarged text would leave no room to type */
+@container (width < 17rem) {
+  .detail-codes :deep(.control-row) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (width < 14rem) {
+  .row {
+    --code-chip-width: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--atlas-spacing-xs);
+  }
+
+  .name {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 @media (min-width: 980px) {

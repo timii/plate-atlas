@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial (Format: AA 123 CD).",
+  "format": "The final two letters identify the prefecture. On DB 756 BG, BG indicates Bangui.",
   "entries": [
     {
       "code": "BB",

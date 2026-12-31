@@ -1,6 +1,6 @@
 [
   {
-    "category": "Current standard license plates (since 2009 car buyers have been able to choose between a license plate with or without an EU strip)",
+    "category": "Danish passenger, military and royal plates",
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Denmark_europlates.jpg",
@@ -29,20 +29,22 @@
     ]
   },
   {
-    "category": "Current standard license plates (Faroe Islands)",
+    "category": "Faroe Islands · Separate FO series",
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/BG_339_Faroer_license_plate_seen_in_Vaduz_FL.jpg",
+        "title": "BG 339 · Faroese plate with FO strip",
         "thumbLocal": "images/detail/dk/dk-02-01.jpg",
         "fullSizeLocal": "images/detail/dk/dk-02-01.jpg"
       }
     ]
   },
   {
-    "category": "Current standard license plates (Greenland)",
+    "category": "Greenland · GR series",
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Greenland_license_plate.jpg",
+        "title": "GR 35 383 · Greenland plate",
         "thumbLocal": "images/detail/dk/dk-03-01.jpg",
         "fullSizeLocal": "images/detail/dk/dk-03-01.jpg"
       }

@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial (Format: A(B) 123 CDE).",
+  "format": "The initial letters identify the county. Counties use two digits before the final three letters. Bucharest uses B followed by two or three digits.",
   "entries": [
     {
       "code": "B",

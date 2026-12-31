@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading two-digit governorate code at the beginning of the plate (Format: GG X ####, including Kurdistan-region codes).",
+  "format": "The first two digits identify the governorate. A letter and up to five serial digits follow. Kurdistan Region plates show KR below IRQ.",
   "entries": [
     {
       "code": "21",

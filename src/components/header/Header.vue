@@ -367,12 +367,23 @@ nav svg {
 /* expand the touch target without changing the desktop icon proportions */
 @media (hover: none), (pointer: coarse) {
   .icon-link {
-    width: var(--atlas-touch-target);
-    height: var(--atlas-touch-target);
+    width: min(var(--atlas-touch-target), 18vw);
+    height: min(var(--atlas-touch-target), 18vw);
   }
 }
 
 @media (max-width: 760px) {
+  .brand-link {
+    flex: 1;
+    container-type: inline-size;
+  }
+
+  @container (width < 7.5rem) {
+    .title {
+      display: none;
+    }
+  }
+
   .header {
     border-bottom: none;
   }
@@ -413,8 +424,8 @@ nav svg {
   }
 
   .logo {
-    width: 1.78rem;
-    height: 1.78rem;
+    width: min(1.78rem, 100%);
+    height: auto;
   }
 
   .title {
@@ -425,11 +436,6 @@ nav svg {
 @media (max-width: 520px) {
   .header-inner {
     gap: var(--atlas-spacing-sm);
-  }
-
-  .logo {
-    width: 1.68rem;
-    height: 1.68rem;
   }
 
   .title {

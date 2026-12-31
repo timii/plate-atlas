@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import Close from '@/assets/icons/Close.vue'
-import { lastUpdate } from '@/data/current-license-plates.json'
+import { countries, lastUpdate } from '@/data/current-license-plates.json'
 import { useAppUpdatesStore } from '@/stores/appUpdates'
 import AppUpdate from './AppUpdate.vue'
 
@@ -20,7 +20,10 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString(undefined, {
   timeStyle: 'short',
 })
 // an update can reload directly on the map before the overview initializes its store
-const lastUpdatedLabel = new Date(lastUpdate).toLocaleDateString(undefined, { dateStyle: 'long' })
+const lastUpdatedLabel = new Date(lastUpdate).toLocaleDateString(undefined, {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+})
 
 const panelRef = ref<HTMLElement | null>(null)
 const closeButtonRef = ref<HTMLButtonElement | null>(null)
@@ -199,6 +202,8 @@ onBeforeUnmount(() => {
           <section class="about-section">
             <h3>Sources</h3>
             <p class="section-copy">
+              {{ countries.length }} countries and territories. Illustrations simplify plate designs.
+              A country example may show a different region from your selection.
               Images and reference data remain subject to their original source terms.
               <a :href="noticeUrl" class="inline-link" target="_blank" rel="noreferrer">
                 View asset notice
@@ -251,6 +256,9 @@ onBeforeUnmount(() => {
 }
 
 .about-panel {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   width: min(42rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2 * var(--atlas-spacing-md));
   overflow-y: auto;
@@ -332,8 +340,8 @@ onBeforeUnmount(() => {
 
 @media (hover: none), (pointer: coarse) {
   .close-button {
-    width: 2.35rem;
-    height: 2.35rem;
+    width: min(var(--atlas-touch-target), 18vw);
+    height: min(var(--atlas-touch-target), 18vw);
     margin: -0.16rem -0.16rem 0 0;
   }
 }
@@ -531,8 +539,19 @@ onBeforeUnmount(() => {
   }
 
   .action-link {
-    min-height: 1.9rem;
+    min-height: var(--atlas-touch-target);
     padding: 0.14rem 0;
+  }
+}
+
+@container (width < 10rem) {
+  .meta-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .meta-item dd {
+    text-align: left;
   }
 }
 </style>

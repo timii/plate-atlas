@@ -1,16 +1,16 @@
 [
   {
-    "category": "Current standard license plates (2008-present)",
+    "category": "Private and commercial plates",
     "images": [
       {
         "url": "https://www.plateshack.com/y2k/Togo/togo7365AR-2021.jpg",
-        "title": "Current private plate example (2008)",
+        "title": "Private plate (black on white)",
         "thumbLocal": "images/detail/tg/tg-01-01.jpg",
         "fullSizeLocal": "images/detail/tg/tg-01-01.jpg"
       },
       {
         "url": "https://www.plateshack.com/y2k/Togo/togo8373AN-2021.jpg",
-        "title": "Current commercial plate example (2008)",
+        "title": "Commercial plate (red on yellow)",
         "thumbLocal": "images/detail/tg/tg-01-02.jpg",
         "fullSizeLocal": "images/detail/tg/tg-01-02.jpg"
       }

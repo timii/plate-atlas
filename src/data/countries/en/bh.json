@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial.",
+  "format": "Look for the place name or local abbreviation on the plate. On a plate marked BELIZE CITY, the C before the digits identifies a private vehicle.",
   "entries": [
     {
       "code": "BC",

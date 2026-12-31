@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial.",
+  "format": "The first two letters identify the registration area. The red panel repeats the letter groups in Cyrillic.",
   "entries": [
     {
       "code": "BE",

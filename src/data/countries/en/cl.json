@@ -1,41 +1,50 @@
 {
-  "format": "In the two-letter regional system, the regional identifier is the two-letter province code below the emblem on the left side of the plate, separate from the serial letters and digits.",
+  "format": "Earlier plates show a two-letter province code below the emblem on the left. New plates omit the province code. Ordinary passenger plates are white at the front and yellow at the rear.",
   "entries": [
     {
       "code": "CP",
-      "name": "Central Province (මධ්‍යම පළාත)"
+      "name": "Central Province (මධ්‍යම පළාත)",
+      "kind": "historical"
     },
     {
       "code": "EP",
-      "name": "Eastern Province (නැගෙනහිර පළාත)"
+      "name": "Eastern Province (නැගෙනහිර පළාත)",
+      "kind": "historical"
     },
     {
       "code": "NC",
-      "name": "North Central Province (උතුරු මැද පළාත)"
+      "name": "North Central Province (උතුරු මැද පළාත)",
+      "kind": "historical"
     },
     {
       "code": "NP",
-      "name": "Northern Province (උතුරු පළාත)"
+      "name": "Northern Province (උතුරු පළාත)",
+      "kind": "historical"
     },
     {
       "code": "NW",
-      "name": "North Western Province (වයඹ පළාත)"
+      "name": "North Western Province (වයඹ පළාත)",
+      "kind": "historical"
     },
     {
       "code": "SG",
-      "name": "Sabaragamuwa Province (සබරගමුව පළාත)"
+      "name": "Sabaragamuwa Province (සබරගමුව පළාත)",
+      "kind": "historical"
     },
     {
       "code": "SP",
-      "name": "Southern Province (දකුණු පළාත)"
+      "name": "Southern Province (දකුණු පළාත)",
+      "kind": "historical"
     },
     {
       "code": "UP",
-      "name": "Uva Province (ඌව පළාත)"
+      "name": "Uva Province (ඌව පළාත)",
+      "kind": "historical"
     },
     {
       "code": "WP",
-      "name": "Western Province (බස්නාහිර පළාත)"
+      "name": "Western Province (බස්නාහිර පළාත)",
+      "kind": "historical"
     }
   ]
 }

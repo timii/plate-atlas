@@ -1,5 +1,5 @@
 {
-  "format": "The first three letters identify the province or municipality. The left strip shows the Angolan flag and AO.",
+  "format": "The first three letters are the province or municipality codes defined in 2016. Luanda (LDA) also issues numbers for vehicles elsewhere. The left strip shows the Angolan flag and AO.",
   "entries": [
     {
       "code": "BGO",

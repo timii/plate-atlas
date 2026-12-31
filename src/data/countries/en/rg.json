@@ -1,33 +1,33 @@
 {
-  "format": "Current Guinean standard plates commonly use a two-digit regional suffix at the end, separate from the serial number.",
+  "format": "On the 2021 series, the two digits after the serial identify the region. For example, 02 indicates Conakry.",
   "entries": [
     {
       "code": "01",
-      "name": "Conakry Region (Région de Conakry)"
-    },
-    {
-      "code": "02",
-      "name": "Kindia Region (Région de Kindia)"
-    },
-    {
-      "code": "03",
       "name": "Boke Region (Région de Boké)"
     },
     {
-      "code": "04",
-      "name": "Mamou Region (Région de Mamou)"
+      "code": "02",
+      "name": "Conakry Region (Région de Conakry)"
     },
     {
-      "code": "05",
-      "name": "Labe Region (Région de Labé)"
-    },
-    {
-      "code": "06",
+      "code": "03",
       "name": "Faranah Region (Région de Faranah)"
     },
     {
-      "code": "07",
+      "code": "04",
       "name": "Kankan Region (Région de Kankan)"
+    },
+    {
+      "code": "05",
+      "name": "Kindia Region (Région de Kindia)"
+    },
+    {
+      "code": "06",
+      "name": "Labe Region (Région de Labé)"
+    },
+    {
+      "code": "07",
+      "name": "Mamou Region (Région de Mamou)"
     },
     {
       "code": "08",

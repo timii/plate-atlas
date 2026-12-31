@@ -20,7 +20,10 @@ export interface StandardPlate {
   topColor?: string
   topPaper?: string
   bottom?: string
+  bottomPaper?: string
+  bottomColor?: string
   line?: string
+  // a fixed regional design can identify its area without allowing substitutions
   area?: string
   pattern?: string
 }
@@ -66,5 +69,8 @@ export function standardPlate(country: string, match?: ICountryDetailCode): Stan
   // german plates allow at most eight characters including the district
   if (country === 'd' && match.code.length === 3) result.serial = match.code + ' AB 123'
   if (country === 'pl' && match.code.length === 3) result.serial = match.code + ' 1A23'
+  // Santiago switched to letters before digits while the other islands retained the old order
+  if (country === 'cv') result.serial = match.code + '-24-AB'
+  if (country === 'vi' && match.code === 'J') result.serial = 'J AY 123'
   return result
 }

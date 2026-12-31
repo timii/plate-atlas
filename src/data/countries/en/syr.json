@@ -1,61 +1,75 @@
 {
-  "format": "On the earlier regional series, the governorate name appears in Arabic in a separate panel. The national series uses a numeric registration.",
+  "format": "Earlier plates show the governorate in Arabic in a separate panel. The current seven-digit national series does not identify a governorate.",
   "entries": [
     {
       "code": "حلب",
-      "name": "Aleppo (حلب)"
+      "name": "Aleppo (حلب)",
+      "kind": "historical"
     },
     {
       "code": "دمشق",
-      "name": "Damascus (دمشق)"
+      "name": "Damascus (دمشق)",
+      "kind": "historical"
     },
     {
       "code": "درعا",
-      "name": "Daraa (درعا)"
+      "name": "Daraa (درعا)",
+      "kind": "historical"
     },
     {
       "code": "دير الزور",
-      "name": "Deir ez-Zor (دير الزور)"
+      "name": "Deir ez-Zor (دير الزور)",
+      "kind": "historical"
     },
     {
       "code": "حماة",
-      "name": "Hama (حماة)"
+      "name": "Hama (حماة)",
+      "kind": "historical"
     },
     {
       "code": "الحسكة",
-      "name": "Hasakah (الحسكة)"
+      "name": "Hasakah (الحسكة)",
+      "kind": "historical"
     },
     {
       "code": "حمص",
-      "name": "Homs (حمص)"
+      "name": "Homs (حمص)",
+      "kind": "historical"
     },
     {
       "code": "ادلب",
-      "name": "Idlib (ادلب)"
+      "name": "Idlib (ادلب)",
+      "kind": "historical"
     },
     {
       "code": "اللاذقية",
-      "name": "Latakia (اللاذقية)"
+      "name": "Latakia (اللاذقية)",
+      "kind": "historical"
     },
     {
       "code": "القنيطرة",
-      "name": "Quneitra (القنيطرة)"
+      "name": "Quneitra (القنيطرة)",
+      "kind": "historical"
     },
     {
       "code": "الرقة",
-      "name": "Raqqa (الرقة)"
+      "name": "Raqqa (الرقة)",
+      "kind": "historical"
     },
     {
       "code": "ريف دمشق",
-      "name": "Rif Dimashq (ريف دمشق)"
+      "name": "Rif Dimashq (ريف دمشق)",
+      "kind": "historical"
     },
     {
       "code": "السويداء",
-      "name": "As-Suwayda (السويداء)"
+      "name": "As-Suwayda (السويداء)",
+      "kind": "historical"
     },
     {
       "code": "طرطوس",
-      "name": "Tartus (طرطوس)"
+      "name": "Tartus (طرطوس)",
+      "kind": "historical"
     }
   ]
 }

@@ -1,6 +1,6 @@
 [
   {
-    "category": "Current standard license plates (1990s-present)",
+    "category": "Private and goods vehicle plates",
     "images": [
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/License_plate_of_Trinidad_and_Tobago_06.jpg",
@@ -10,24 +10,24 @@
       },
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/TRINIDAD_and_TOBAGO_commercial_-_Flickr_-_woody1778a.jpg",
-        "title": "Current commercial series example",
+        "title": "Goods vehicle plate (T prefix)",
         "thumbLocal": "images/detail/tt/tt-01-02.jpg",
         "fullSizeLocal": "images/detail/tt/tt-01-02.jpg"
       }
     ]
   },
   {
-    "category": "Previous standard series examples (1980s)",
+    "category": "Earlier private plates",
     "images": [
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/TRINIDAD_and_TOBAGO_1980%27S_passenger_-_Flickr_-_woody1778a.jpg",
-        "title": "Passenger plate in an older series",
+        "title": "PAB series",
         "thumbLocal": "images/detail/tt/tt-02-01.jpg",
         "fullSizeLocal": "images/detail/tt/tt-02-01.jpg"
       },
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/License_Plate_Trinidad_%26_Tobago.png",
-        "title": "Older private series sample",
+        "title": "PBJ series",
         "thumbLocal": "images/detail/tt/tt-02-02.png",
         "fullSizeLocal": "images/detail/tt/tt-02-02.png"
       }

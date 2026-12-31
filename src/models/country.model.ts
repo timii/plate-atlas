@@ -13,7 +13,7 @@ export interface ICountry {
 }
 
 export interface ICountryData {
-  lastUpdate: string // date and time of last time data was updated
+  lastUpdate: string // calendar date of the last dataset change
   countries: ICountry[] // list of countries
 }
 

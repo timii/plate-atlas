@@ -64,11 +64,11 @@
   ],
   "examples": [
     {
-      "category": "Current Aimeliik State license plates",
+      "category": "Aimeliik State license plates",
       "images": [
         {
           "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palau%20license%20plate%20Aimeliik%202020%20b.png",
-          "title": "Current Aimeliik State plate example",
+          "title": "Aimeliik State plate example",
           "thumbLocal": "images/detail/pw/pw-01-01.png",
           "fullSizeLocal": "images/detail/pw/pw-01-01.png",
           "areaCode": "AIMELIIK"
@@ -76,11 +76,11 @@
       ]
     },
     {
-      "category": "Current Airai State license plates",
+      "category": "Airai State license plates",
       "images": [
         {
           "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palau%20license%20plate%20Airai%202020%20b.png",
-          "title": "Current Airai State plate example",
+          "title": "Airai State plate example",
           "thumbLocal": "images/detail/pw/pw-02-01.png",
           "fullSizeLocal": "images/detail/pw/pw-02-01.png",
           "areaCode": "AIRAI"
@@ -88,11 +88,11 @@
       ]
     },
     {
-      "category": "Current Angaur State license plates",
+      "category": "Angaur State license plates",
       "images": [
         {
           "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palau%20license%20plate%20Angaur%202020%20b.png",
-          "title": "Current Angaur State plate example",
+          "title": "Angaur State plate example",
           "thumbLocal": "images/detail/pw/pw-03-01.png",
           "fullSizeLocal": "images/detail/pw/pw-03-01.png",
           "areaCode": "ANGAUR"
@@ -100,11 +100,11 @@
       ]
     },
     {
-      "category": "Current Kayangel State license plates",
+      "category": "Kayangel State license plates",
       "images": [
         {
           "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palau%20license%20plate%20Kayangel%202020%20b.png",
-          "title": "Current Kayangel State plate example",
+          "title": "Kayangel State plate example",
           "thumbLocal": "images/detail/pw/pw-04-01.png",
           "fullSizeLocal": "images/detail/pw/pw-04-01.png",
           "areaCode": "KAYANGEL"
@@ -112,11 +112,11 @@
       ]
     },
     {
-      "category": "Current Koror State license plates",
+      "category": "Koror State license plates",
       "images": [
         {
           "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palau%20license%20plate%20Koror%202020%20b.png",
-          "title": "Current Koror State plate example",
+          "title": "Koror State plate example",
           "thumbLocal": "images/detail/pw/pw-05-01.png",
           "fullSizeLocal": "images/detail/pw/pw-05-01.png",
           "areaCode": "KOROR"
@@ -124,11 +124,11 @@
       ]
     },
     {
-      "category": "Current Melekeok State license plates",
+      "category": "Melekeok State license plates",
       "images": [
         {
           "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palau%20license%20plate%20Melekeok%202019%20b.png",
-          "title": "Current Melekeok State plate example",
+          "title": "Melekeok State plate example",
           "thumbLocal": "images/detail/pw/pw-06-01.png",
           "fullSizeLocal": "images/detail/pw/pw-06-01.png",
           "areaCode": "MELEKEOK"
@@ -136,11 +136,11 @@
       ]
     },
     {
-      "category": "Current Ngaraard State license plates",
+      "category": "Ngaraard State license plates",
       "images": [
         {
           "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palau%20license%20plate%20Ngaraard%2020XX%20b.png",
-          "title": "Current Ngaraard State plate example",
+          "title": "Ngaraard State plate example",
           "thumbLocal": "images/detail/pw/pw-07-01.png",
           "fullSizeLocal": "images/detail/pw/pw-07-01.png",
           "areaCode": "NGARAARD"
@@ -148,11 +148,11 @@
       ]
     },
     {
-      "category": "Current Ngarchelong State license plates",
+      "category": "Ngarchelong State license plates",
       "images": [
         {
           "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palau%20license%20plate%20Ngarchelong%202020%20b.png",
-          "title": "Current Ngarchelong State plate example",
+          "title": "Ngarchelong State plate example",
           "thumbLocal": "images/detail/pw/pw-08-01.png",
           "fullSizeLocal": "images/detail/pw/pw-08-01.png",
           "areaCode": "NGARCHELONG"
@@ -160,11 +160,11 @@
       ]
     },
     {
-      "category": "Current Ngardmau State license plates",
+      "category": "Ngardmau State license plates",
       "images": [
         {
           "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palau%20license%20plate%20Ngardmau%202009.png",
-          "title": "Current Ngardmau State plate example",
+          "title": "Ngardmau State plate example",
           "thumbLocal": "images/detail/pw/pw-09-01.png",
           "fullSizeLocal": "images/detail/pw/pw-09-01.png",
           "areaCode": "NGARDMAU"
@@ -172,11 +172,11 @@
       ]
     },
     {
-      "category": "Current Ngatpang State license plates",
+      "category": "Ngatpang State license plates",
       "images": [
         {
           "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palau%20license%20plate%20Ngatpang%202020%20b.png",
-          "title": "Current Ngatpang State plate example",
+          "title": "Ngatpang State plate example",
           "thumbLocal": "images/detail/pw/pw-10-01.png",
           "fullSizeLocal": "images/detail/pw/pw-10-01.png",
           "areaCode": "NGATPANG"
@@ -184,11 +184,11 @@
       ]
     },
     {
-      "category": "Current Ngchesar State license plates",
+      "category": "Ngchesar State license plates",
       "images": [
         {
           "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palau%20license%20plate%20Ngchesar%202019%20b.png",
-          "title": "Current Ngchesar State plate example",
+          "title": "Ngchesar State plate example",
           "thumbLocal": "images/detail/pw/pw-11-01.png",
           "fullSizeLocal": "images/detail/pw/pw-11-01.png",
           "areaCode": "NGCHESAR"
@@ -196,11 +196,11 @@
       ]
     },
     {
-      "category": "Current Ngeremlengui State license plates",
+      "category": "Ngeremlengui State license plates",
       "images": [
         {
           "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palau%20license%20plate%20Ngeremlengui%2020XX%20b.png",
-          "title": "Current Ngeremlengui State plate example",
+          "title": "Ngeremlengui State plate example",
           "thumbLocal": "images/detail/pw/pw-12-01.png",
           "fullSizeLocal": "images/detail/pw/pw-12-01.png",
           "areaCode": "NGEREMLENGUI"
@@ -208,11 +208,11 @@
       ]
     },
     {
-      "category": "Current Ngiwal State license plates",
+      "category": "Ngiwal State license plates",
       "images": [
         {
           "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Palau_licence_plate_Ngiwal_2020_b.png/330px-Palau_licence_plate_Ngiwal_2020_b.png",
-          "title": "Current Ngiwal State plate example",
+          "title": "Ngiwal State plate example",
           "thumbLocal": "images/detail/pw/pw-13-01.png",
           "fullSizeLocal": "images/detail/pw/pw-13-01.png",
           "areaCode": "NGIWAL"
@@ -220,11 +220,11 @@
       ]
     },
     {
-      "category": "Current Peleliu State license plates",
+      "category": "Peleliu State license plates",
       "images": [
         {
           "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Palau_license_plate_Peleliu_2020_b.png/960px-Palau_license_plate_Peleliu_2020_b.png",
-          "title": "Current Peleliu State plate example",
+          "title": "Peleliu State plate example",
           "thumbLocal": "images/detail/pw/pw-14-01.png",
           "fullSizeLocal": "images/detail/pw/pw-14-01.png",
           "areaCode": "PELELIU"

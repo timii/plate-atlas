@@ -3,7 +3,8 @@
   "entries": [
     {
       "code": "A",
-      "name": "Ilocos Region (Rehiyong Ilocos, motorcycles only)"
+      "name": "Ilocos Region (Rehiyong Ilocos, motorcycles only)",
+      "kind": "special"
     },
     {
       "code": "B",

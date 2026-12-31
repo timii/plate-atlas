@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading two-digit governorate code at the beginning of the plate (Format: GG X ####).",
+  "format": "The first two digits identify the governorate. A letter and up to five serial digits follow. The white panel marks a private car.",
   "entries": [
     {
       "code": "11",

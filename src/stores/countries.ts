@@ -58,6 +58,7 @@ export const useCountriesStore = defineStore('countries', () => {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
+      timeZone: 'UTC',
     }
     return date.toLocaleDateString(undefined, options)
   })

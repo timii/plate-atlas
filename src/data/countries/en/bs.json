@@ -1,23 +1,23 @@
 [
   {
-    "category": "Current standard license plates (1997-present)",
+    "category": "Earlier Bahamas plates",
     "images": [
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bahamas%20vehicle%20registration%20plate%201997.jpg",
-        "title": "Standard private plate",
+        "title": "Nassau passenger plate (1997 series)",
         "thumbLocal": "images/detail/bs/bs-01-01.jpg",
         "fullSizeLocal": "images/detail/bs/bs-01-01.jpg"
       },
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bahamas%20vehicle%20registration%20plate%202012.jpg",
-        "title": "Later issue in the same series",
+        "title": "Abaco plate with a 1991 sticker",
         "thumbLocal": "images/detail/bs/bs-01-02.jpg",
         "fullSizeLocal": "images/detail/bs/bs-01-02.jpg"
       }
     ]
   },
   {
-    "category": "Previous standard and special license plates (1977-1996)",
+    "category": "Historic passenger and truck plates",
     "images": [
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bahamas%20license%20plate%201987%20graphic.png",

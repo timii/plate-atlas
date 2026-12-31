@@ -1,6 +1,6 @@
 [
   {
-    "category": "Current standard license plates (2006-present)",
+    "category": "Private and special plates",
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Saudi_Arabia_-_License_Plate_-_Private.png/250px-Saudi_Arabia_-_License_Plate_-_Private.png",
@@ -16,13 +16,13 @@
       },
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Saudi_Arabia_License_Plate_-_Commercial.png/250px-Saudi_Arabia_License_Plate_-_Commercial.png",
-        "title": "Commercial vehicle",
+        "title": "Truck or utility vehicle",
         "thumbLocal": "images/detail/ksa/ksa-01-03.png",
         "fullSizeLocal": "images/detail/ksa/ksa-01-03.png"
       },
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Saudi_Arabia_KSA_-_License_Plate_-_Commercial_-_550x110mm.png",
-        "title": "Commercial vehicle (EU size)",
+        "title": "Truck or utility vehicle (EU size)",
         "thumbLocal": "images/detail/ksa/ksa-01-04.png",
         "fullSizeLocal": "images/detail/ksa/ksa-01-04.png"
       },

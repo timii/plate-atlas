@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial (Format: AB 123-CD).",
+  "format": "The first two letters identify the registration area. The Croatian coat of arms separates them from three or four digits and a letter suffix.",
   "entries": [
     {
       "code": "BJ",

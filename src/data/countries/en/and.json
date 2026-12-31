@@ -4,6 +4,7 @@
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Andorra-front2014.jpg",
+        "title": "L3705 · Front plate with the AND identifier",
         "thumbLocal": "images/detail/and/and-01-01.jpg",
         "fullSizeLocal": "images/detail/and/and-01-01.jpg"
       }
@@ -14,6 +15,7 @@
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Andorra_passenger_license_plate_1970s.jpg",
+        "title": "10944 · Earlier all-numeric plate",
         "thumbLocal": "images/detail/and/and-02-01.jpg",
         "fullSizeLocal": "images/detail/and/and-02-01.jpg"
       }

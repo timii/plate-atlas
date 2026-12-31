@@ -16,9 +16,13 @@ const props = defineProps<{
 }>()
 const store = useDetailsStore()
 const plate = computed(() => standardPlate(props.country, props.area))
-const fullLabel = computed(() =>
-  props.area && props.area.code === plate.value.area ? props.area.name : plate.value.label,
+const matchesArea = computed(
+  () => props.area && !props.area.kind && props.area.code === plate.value.area,
 )
+const heading = computed(() => {
+  if (matchesArea.value) return 'Area match'
+  return store.details.length ? 'Country example' : 'Standard plate'
+})
 const compactLabel = computed(() => {
   const label = plate.value.label.replace(/\s+\([^()]+\)$/, '')
   return props.country === 'ang' ? label.replace(/ (Province|Municipality)$/, '') : label
@@ -74,13 +78,14 @@ function showGallery() {
       class="plate-toggle"
       type="button"
       :aria-expanded="expanded"
+      :aria-haspopup="mobile ? 'dialog' : undefined"
       @click="expanded = !expanded"
     >
       <span class="thumbnail" :class="{ short, long: !plate.shape }">
         <PlateIllustration :plate="plate" :country="country" :flag="flag" :expanded="false" />
       </span>
-      <span class="caption">
-        <strong>Standard plate</strong>
+      <span class="caption" aria-live="polite" aria-atomic="true">
+        <strong>{{ heading }}</strong>
         <span>{{ compactLabel }}</span>
       </span>
       <span class="action">{{ expanded ? 'Hide details' : 'View details' }}</span>
@@ -97,7 +102,7 @@ function showGallery() {
     >
       <div class="detail-body">
         <header>
-          <h2>Standard plate</h2>
+          <h2>{{ heading }}</h2>
           <IconButton label="Close plate details" @click="close"><Close /></IconButton>
         </header>
         <div class="artwork" :class="{ short }">
@@ -105,8 +110,12 @@ function showGallery() {
         </div>
         <div class="description">
           <p class="identification">
-            <template v-if="plate.area">{{ plate.area }} · </template>
-            {{ fullLabel }} <span>· Illustration</span>
+            <template v-if="plate.pattern">{{ plate.area }} · </template>
+            {{ plate.label }} <span>· Illustration</span>
+          </p>
+          <p v-if="area && !matchesArea" class="fallback">
+            No matching illustration for <bdi>{{ area.name }}</bdi
+            >.
           </p>
           <p v-if="format">{{ format }}</p>
           <button
@@ -151,12 +160,12 @@ function showGallery() {
 .thumbnail {
   display: grid;
   place-items: center;
-  width: 6.5rem;
+  width: min(6.5rem, 38%);
   flex: none;
 }
 .thumbnail.long {
   /* reserve space for the label and chevron on narrow screens */
-  width: clamp(104px, min(37vw, 100% - 9rem), 160px);
+  width: min(40%, 160px);
 }
 .thumbnail.short :deep(svg) {
   max-width: 5rem;
@@ -171,11 +180,10 @@ function showGallery() {
   line-height: 1.45;
 }
 .caption span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .caption strong {
+  overflow-wrap: anywhere;
   font-size: 0.9rem;
   color: var(--text);
   font-weight: 520;
@@ -228,6 +236,9 @@ header {
   font-size: 0.9rem;
   overflow-wrap: anywhere;
 }
+.fallback {
+  margin-bottom: 0.5rem;
+}
 .identification {
   color: var(--text);
   font-weight: 500;
@@ -249,8 +260,8 @@ header {
 }
 @media (max-width: 760px) {
   .plate-toggle {
-    gap: 0.7rem;
-    padding: 0.5rem 0.65rem;
+    gap: min(0.7rem, 2.5vw);
+    padding: 0.5rem min(0.65rem, 3vw);
   }
   .action {
     display: none;

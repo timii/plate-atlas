@@ -1,7 +1,7 @@
 [
   {
     "category": "Current vehicle type prefixes",
-    "format": "Current plates use white characters on black. Current observed vehicle type prefixes include PA and PB for private and commercial vehicles, P in earlier series, T and TA for taxi, R and RA for rental, and G for government.",
+    "format": "On Saint Kitts, private plates have white characters on black. Look for P, PA, PB or PC. Taxi plates use T or TA, rental plates R or RA, and government plates G.",
     "images": [
       {
         "url": "https://www.plateshack.com/y2k/St_Kitts/stkittsgroup.jpg",
@@ -12,33 +12,33 @@
     ]
   },
   {
-    "category": "Current passenger license plates",
+    "category": "Earlier passenger series",
     "images": [
       {
         "url": "https://www.plateshack.com/y2k/St_Kitts/stkittspass.jpeg",
-        "title": "Current passenger plate format example",
+        "title": "Private plate with the earlier P prefix",
         "thumbLocal": "images/detail/kan/kan-02-01.jpeg",
         "fullSizeLocal": "images/detail/kan/kan-02-01.jpeg"
       }
     ]
   },
   {
-    "category": "Current taxi license plates",
+    "category": "Taxi plates",
     "images": [
       {
         "url": "https://www.plateshack.com/y2k/St_Kitts/stkittstaxi.jpeg",
-        "title": "Current taxi plate format example",
+        "title": "Taxi plate with TA prefix",
         "thumbLocal": "images/detail/kan/kan-03-01.jpeg",
         "fullSizeLocal": "images/detail/kan/kan-03-01.jpeg"
       }
     ]
   },
   {
-    "category": "Current rental license plates",
+    "category": "Rental plates",
     "images": [
       {
         "url": "https://www.plateshack.com/y2k/St_Kitts/stkittsrental.jpeg",
-        "title": "Current rental plate format example",
+        "title": "Rental plate with RA prefix",
         "thumbLocal": "images/detail/kan/kan-04-01.jpeg",
         "fullSizeLocal": "images/detail/kan/kan-04-01.jpeg"
       }

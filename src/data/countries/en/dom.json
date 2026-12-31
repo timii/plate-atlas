@@ -1,27 +1,27 @@
 [
   {
-    "category": "Current standard and special license plates (2017-present)",
+    "category": "Government and temporary plates",
     "images": [
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dominican%20Republic%20hybrid%20vehicle%20registration%20plate%202017.jpg",
-        "title": "Hybrid vehicle plate",
+        "title": "Tax-exempt government car (EA)",
         "thumbLocal": "images/detail/dom/dom-01-01.jpg",
         "fullSizeLocal": "images/detail/dom/dom-01-01.jpg"
       },
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dominican%20Republic%202018%20Temporary%20Plate.png",
-        "title": "Temporary plate",
+        "title": "Temporary exhibition plate (2018)",
         "thumbLocal": "images/detail/dom/dom-01-02.png",
         "fullSizeLocal": "images/detail/dom/dom-01-02.png"
       }
     ]
   },
   {
-    "category": "Previous standard license plates (1996-2016)",
+    "category": "Earlier plates (1996–2003 series)",
     "images": [
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dominican%20Republic%20vehicle%20registration%20plate%201996-2003.jpg",
-        "title": "Standard plate format used from 1996 onward",
+        "title": "1996–2003 design",
         "thumbLocal": "images/detail/dom/dom-02-01.jpg",
         "fullSizeLocal": "images/detail/dom/dom-02-01.jpg"
       }

@@ -4,6 +4,7 @@
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Registarske_tablice_Bosne_i_Hercegovine.svg/250px-Registarske_tablice_Bosne_i_Hercegovine.svg.png",
+        "title": "A12-A-345 · National series with BIH strip",
         "thumbLocal": "images/detail/bih/bih-01-01.png",
         "fullSizeLocal": "images/detail/bih/bih-01-01.png"
       }
@@ -14,6 +15,7 @@
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Stare_registarske_tablice_Bosne_i_Hercegovine.svg/330px-Stare_registarske_tablice_Bosne_i_Hercegovine.svg.png",
+        "title": "012-A-345 · Earlier national series",
         "thumbLocal": "images/detail/bih/bih-02-01.png",
         "fullSizeLocal": "images/detail/bih/bih-02-01.png"
       }

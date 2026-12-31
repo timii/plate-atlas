@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier corresponds to the city/district of registration; on current plates it is shown as district or city text on the top line, while the serial number is shown separately.",
+  "format": "Read the city or district name in Bengali on the top line. The two-digit codes in this directory identify districts for lookup. The digits on the lower line are part of the registration number.",
   "entries": [
     {
       "code": "01",

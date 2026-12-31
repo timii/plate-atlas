@@ -1,5 +1,5 @@
 {
-  "format": "The governorate identifier is encoded in the letter suffix; Example: 1234 A - here the identifier is 'A' at the end of the plate.",
+  "format": "Cairo commonly uses three digits and three letters, and Giza four digits and two letters. On other four-digit plates, look for one or two fixed letters in the three-letter group.",
   "entries": [
     {
       "code": "No suffix (4 digits + 2 letters)",

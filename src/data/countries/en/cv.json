@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading two-letter island code at the start of the plate serial (Format: ST-12-AB).",
+  "format": "The first two letters identify the island. Santiago switched from ST-12-AB to ST-AB-12 after the first series ran out. Other islands use the earlier order.",
   "entries": [
     {
       "code": "BR",

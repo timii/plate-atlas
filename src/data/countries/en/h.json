@@ -4,6 +4,7 @@
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/HU_normal_AABP022.jpg",
+        "title": "AA BP-022 · Four letters with the Hungarian coat of arms",
         "thumbLocal": "images/detail/h/h-01-01.jpg",
         "fullSizeLocal": "images/detail/h/h-01-01.jpg"
       }
@@ -14,6 +15,7 @@
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Lic_plate_hun.jpg",
+        "title": "LRS-776 · Three letters with EU strip",
         "thumbLocal": "images/detail/h/h-02-01.jpg",
         "fullSizeLocal": "images/detail/h/h-02-01.jpg"
       },
@@ -30,6 +32,7 @@
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/HUNGARY_c.2000_passenger_plate_-_Flickr_-_woody1778a.jpg",
+        "title": "CJU-784 · Hungarian flag and H",
         "thumbLocal": "images/detail/h/h-03-01.jpg",
         "fullSizeLocal": "images/detail/h/h-03-01.jpg"
       }
@@ -40,6 +43,7 @@
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Hungarian_license_plate_before_1990.jpg",
+        "title": "GR 11-52 · Earlier two-letter series",
         "thumbLocal": "images/detail/h/h-04-01.jpg",
         "fullSizeLocal": "images/detail/h/h-04-01.jpg"
       }

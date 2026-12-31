@@ -174,11 +174,11 @@
   ],
   "examples": [
     {
-      "category": "Current standard license plates (2009-present)",
+      "category": "Private and diplomatic plates",
       "images": [
         {
           "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Brunei_car_plate_%28cropped%29.JPG",
-          "title": "Standard plate (black background, white characters)",
+          "title": "Private plate (two-letter KN series)",
           "thumbLocal": "images/detail/bru/bru-01-01.jpg",
           "fullSizeLocal": "images/detail/bru/bru-01-01.jpg"
         },
@@ -197,11 +197,11 @@
       ]
     },
     {
-      "category": "Previous standard license plates (pre-2009)",
+      "category": "Earlier private plates",
       "images": [
         {
           "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Old_license_plate_of_Brunei.jpg",
-          "title": "Older plate style",
+          "title": "KA series",
           "thumbLocal": "images/detail/bru/bru-02-01.jpg",
           "fullSizeLocal": "images/detail/bru/bru-02-01.jpg"
         }

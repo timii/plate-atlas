@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the issuing state name printed on the plate (typically at the top), while the serial number is separate.",
+  "format": "Look for the issuing state or district name on the plate. California began issuing 123ABC4 plates in 2026. The earlier 1ABC234 format is still in use.",
   "entries": [
     {
       "code": "ALABAMA",

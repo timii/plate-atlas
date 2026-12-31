@@ -358,7 +358,11 @@ onBeforeUnmount(() => {
                   query: { area: imageObj.areaCode, continent: $route.query.continent },
                 }"
               >
-                <CodeChip :text="imageObj.areaCode" accented />
+                <CodeChip
+                  :text="imageObj.areaCode"
+                  accented
+                  :multiline="imageObj.areaCode.length > 6"
+                />
                 <span>{{ areaNames.get(imageObj.areaCode) }}</span>
                 <span class="map-action"><MapIcon /> Show on map</span>
               </RouterLink>
@@ -497,6 +501,8 @@ onBeforeUnmount(() => {
   gap: var(--atlas-spacing-xs);
 }
 .example-map {
+  --code-chip-width: auto;
+  overflow-wrap: anywhere;
   min-height: var(--atlas-touch-target);
   color: var(--text);
   flex-wrap: wrap;
@@ -517,6 +523,7 @@ onBeforeUnmount(() => {
 }
 
 .group-head {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -650,13 +657,10 @@ onBeforeUnmount(() => {
 }
 
 .sample-caption {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: block;
   min-height: 2.15rem;
   padding: calc(var(--atlas-spacing-xs) + 0.22rem) 0 0.02rem;
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   line-height: 1.38;
   color: color-mix(in oklab, var(--text) 56%, var(--muted));
   overflow-wrap: anywhere;
@@ -856,7 +860,7 @@ onBeforeUnmount(() => {
 
   .group-count {
     margin-left: 0;
-    font-size: var(--atlas-text-xxs);
+    font-size: var(--atlas-text-sm);
   }
 
   .samples {

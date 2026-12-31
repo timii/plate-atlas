@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the first two letters (local memory tag or area code), and the two-digit age identifier changes on 1 March and 1 September: March-August uses the year digits (for example 18), September-February uses year plus 50 (for example 68) (Format: AB12 CDE).",
+  "format": "The first two letters are the local memory tag. The age code uses the last two digits of the year from March to August and adds 50 from September to February. Front plates are white and rear plates are yellow.",
   "entries": [
     {
       "code": "AA",

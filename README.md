@@ -22,9 +22,13 @@
 
 Plate Atlas is a free, open-source reference for international vehicle registration codes and license plate examples.
 
-The goal is to help you browse countries, inspect plate details and compare regional formats. You can search by name, code, or continent. Each detail page gives you more info about the plate format and either lists area- or region-based identifiers or shows example images of plates from different periods.
+Search by country, territory, area name or code, filter by continent, save favorites and explore the map. Open an illustration for a larger view and a description of the format where available. Photo galleries include older and special plates. Images can be downloaded for offline use.
 
-The current dataset in this repository includes 185 countries and the country data was last updated on May 24, 2026.
+The [dataset](./src/data/current-license-plates.json) was updated on **December 31, 2026**. It covers **211 countries and territories**, each with an illustration. There are 114 regional directories with 6,602 entries, including historical series and special codes. The 107 galleries contain 345 images.
+
+An **Area match** means the illustration represents the selected area. In 69 directories the example can change with a supported code. Another 28 have an illustration for one specific area. A **Country example** may show another region, including California when looking up Texas. Illustrations simplify lettering, emblems and proportions. Example numbers do not establish that a specific registration was issued.
+
+The [country audit](./docs/audit/README.md) records evidence and outstanding questions for each entry.
 
 ## Contributing
 
@@ -34,6 +38,8 @@ Corrections and improvements are welcome. If you notice inaccurate plate data, m
 - [Open a pull request](https://github.com/timii/plate-atlas/pulls)
 
 > When working on the dataset, rerun `npm run sync-images` if you add or update remote image references so the local mirrors stay in sync.
+
+When changing plate data, update `lastUpdate` in the dataset using the calendar date (YYYY-MM-DD) and refresh the counts above if coverage changes. Code-only releases keep the previous data date.
 
 ## Data Sources and References
 

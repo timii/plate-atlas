@@ -3,375 +3,468 @@
   "entries": [
     {
       "code": "BA",
-      "name": "Bratislava (okres Bratislava)"
+      "name": "Bratislava (okres Bratislava)",
+      "kind": "historical"
     },
     {
       "code": "BD",
-      "name": "Bratislava (okres Bratislava)"
+      "name": "Bratislava (okres Bratislava)",
+      "kind": "historical"
     },
     {
       "code": "BE",
-      "name": "Bratislava (okres Bratislava)"
+      "name": "Bratislava (okres Bratislava)",
+      "kind": "historical"
     },
     {
       "code": "BI",
-      "name": "Bratislava (okres Bratislava)"
+      "name": "Bratislava (okres Bratislava)",
+      "kind": "historical"
     },
     {
       "code": "BL",
-      "name": "Bratislava (okres Bratislava)"
+      "name": "Bratislava (okres Bratislava)",
+      "kind": "historical"
     },
     {
       "code": "BT",
-      "name": "Bratislava (okres Bratislava)"
+      "name": "Bratislava (okres Bratislava)",
+      "kind": "historical"
     },
     {
       "code": "BB",
-      "name": "Banská Bystrica (okres Banská Bystrica)"
+      "name": "Banská Bystrica (okres Banská Bystrica)",
+      "kind": "historical"
     },
     {
       "code": "BC",
-      "name": "Banská Bystrica (okres Banská Bystrica)"
+      "name": "Banská Bystrica (okres Banská Bystrica)",
+      "kind": "historical"
     },
     {
       "code": "BK",
-      "name": "Banská Bystrica (okres Banská Bystrica)"
+      "name": "Banská Bystrica (okres Banská Bystrica)",
+      "kind": "historical"
     },
     {
       "code": "BJ",
-      "name": "Bardejov (okres Bardejov)"
+      "name": "Bardejov (okres Bardejov)",
+      "kind": "historical"
     },
     {
       "code": "BN",
-      "name": "Bánovce nad Bebravou (okres Bánovce nad Bebravou)"
+      "name": "Bánovce nad Bebravou (okres Bánovce nad Bebravou)",
+      "kind": "historical"
     },
     {
       "code": "BR",
-      "name": "Brezno (okres Brezno)"
+      "name": "Brezno (okres Brezno)",
+      "kind": "historical"
     },
     {
       "code": "BS",
-      "name": "Banská Štiavnica (okres Banská Štiavnica)"
+      "name": "Banská Štiavnica (okres Banská Štiavnica)",
+      "kind": "historical"
     },
     {
       "code": "BY",
-      "name": "Bytča (okres Bytča)"
+      "name": "Bytča (okres Bytča)",
+      "kind": "historical"
     },
     {
       "code": "CA",
-      "name": "Čadca (okres Čadca)"
+      "name": "Čadca (okres Čadca)",
+      "kind": "historical"
     },
     {
       "code": "DK",
-      "name": "Dolný Kubín (okres Dolný Kubín)"
+      "name": "Dolný Kubín (okres Dolný Kubín)",
+      "kind": "historical"
     },
     {
       "code": "DS",
-      "name": "Dunajská Streda (okres Dunajská Streda)"
+      "name": "Dunajská Streda (okres Dunajská Streda)",
+      "kind": "historical"
     },
     {
       "code": "DT",
-      "name": "Detva (okres Detva)"
+      "name": "Detva (okres Detva)",
+      "kind": "historical"
     },
     {
       "code": "GA",
-      "name": "Galanta (okres Galanta)"
+      "name": "Galanta (okres Galanta)",
+      "kind": "historical"
     },
     {
       "code": "GL",
-      "name": "Gelnica (okres Gelnica)"
+      "name": "Gelnica (okres Gelnica)",
+      "kind": "historical"
     },
     {
       "code": "HC",
-      "name": "Hlohovec (okres Hlohovec)"
+      "name": "Hlohovec (okres Hlohovec)",
+      "kind": "historical"
     },
     {
       "code": "HE",
-      "name": "Humenné (okres Humenné)"
+      "name": "Humenné (okres Humenné)",
+      "kind": "historical"
     },
     {
       "code": "IL",
-      "name": "Ilava (okres Ilava)"
+      "name": "Ilava (okres Ilava)",
+      "kind": "historical"
     },
     {
       "code": "KA",
-      "name": "Krupina (okres Krupina)"
+      "name": "Krupina (okres Krupina)",
+      "kind": "historical"
     },
     {
       "code": "KE",
-      "name": "Košice (okres Košice)"
+      "name": "Košice (okres Košice)",
+      "kind": "historical"
     },
     {
       "code": "KC",
-      "name": "Košice (okres Košice)"
+      "name": "Košice (okres Košice)",
+      "kind": "historical"
     },
     {
       "code": "KI",
-      "name": "Košice (okres Košice)"
+      "name": "Košice (okres Košice)",
+      "kind": "historical"
     },
     {
       "code": "KK",
-      "name": "Kežmarok (okres Kežmarok)"
+      "name": "Kežmarok (okres Kežmarok)",
+      "kind": "historical"
     },
     {
       "code": "KM",
-      "name": "Kysucké Nové Mesto (okres Kysucké Nové Mesto)"
+      "name": "Kysucké Nové Mesto (okres Kysucké Nové Mesto)",
+      "kind": "historical"
     },
     {
       "code": "KN",
-      "name": "Komárno (okres Komárno)"
+      "name": "Komárno (okres Komárno)",
+      "kind": "historical"
     },
     {
       "code": "KS",
-      "name": "Košice-okolie (okres Košice-okolie)"
+      "name": "Košice-okolie (okres Košice-okolie)",
+      "kind": "historical"
     },
     {
       "code": "LC",
-      "name": "Lučenec (okres Lučenec)"
+      "name": "Lučenec (okres Lučenec)",
+      "kind": "historical"
     },
     {
       "code": "LE",
-      "name": "Levoča (okres Levoča)"
+      "name": "Levoča (okres Levoča)",
+      "kind": "historical"
     },
     {
       "code": "LM",
-      "name": "Liptovský Mikuláš (okres Liptovský Mikuláš)"
+      "name": "Liptovský Mikuláš (okres Liptovský Mikuláš)",
+      "kind": "historical"
     },
     {
       "code": "LV",
-      "name": "Levice (okres Levice)"
+      "name": "Levice (okres Levice)",
+      "kind": "historical"
     },
     {
       "code": "LL",
-      "name": "Levice (okres Levice)"
+      "name": "Levice (okres Levice)",
+      "kind": "historical"
     },
     {
       "code": "MA",
-      "name": "Malacky (okres Malacky)"
+      "name": "Malacky (okres Malacky)",
+      "kind": "historical"
     },
     {
       "code": "MI",
-      "name": "Michalovce (okres Michalovce)"
+      "name": "Michalovce (okres Michalovce)",
+      "kind": "historical"
     },
     {
       "code": "ML",
-      "name": "Medzilaborce (okres Medzilaborce)"
+      "name": "Medzilaborce (okres Medzilaborce)",
+      "kind": "historical"
     },
     {
       "code": "MT",
-      "name": "Martin (okres Martin)"
+      "name": "Martin (okres Martin)",
+      "kind": "historical"
     },
     {
       "code": "MY",
-      "name": "Myjava (okres Myjava)"
+      "name": "Myjava (okres Myjava)",
+      "kind": "historical"
     },
     {
       "code": "NR",
-      "name": "Nitra (okres Nitra)"
+      "name": "Nitra (okres Nitra)",
+      "kind": "historical"
     },
     {
       "code": "NI",
-      "name": "Nitra (okres Nitra)"
+      "name": "Nitra (okres Nitra)",
+      "kind": "historical"
     },
     {
       "code": "NT",
-      "name": "Nitra (okres Nitra)"
+      "name": "Nitra (okres Nitra)",
+      "kind": "historical"
     },
     {
       "code": "NM",
-      "name": "Nové Mesto nad Váhom (okres Nové Mesto nad Váhom)"
+      "name": "Nové Mesto nad Váhom (okres Nové Mesto nad Váhom)",
+      "kind": "historical"
     },
     {
       "code": "NO",
-      "name": "Námestovo (okres Námestovo)"
+      "name": "Námestovo (okres Námestovo)",
+      "kind": "historical"
     },
     {
       "code": "NZ",
-      "name": "Nové Zámky (okres Nové Zámky)"
+      "name": "Nové Zámky (okres Nové Zámky)",
+      "kind": "historical"
     },
     {
       "code": "NC",
-      "name": "Nové Zámky (okres Nové Zámky)"
+      "name": "Nové Zámky (okres Nové Zámky)",
+      "kind": "historical"
     },
     {
       "code": "PB",
-      "name": "Považská Bystrica (okres Považská Bystrica)"
+      "name": "Považská Bystrica (okres Považská Bystrica)",
+      "kind": "historical"
     },
     {
       "code": "PD",
-      "name": "Prievidza (okres Prievidza)"
+      "name": "Prievidza (okres Prievidza)",
+      "kind": "historical"
     },
     {
       "code": "PE",
-      "name": "Partizánske (okres Partizánske)"
+      "name": "Partizánske (okres Partizánske)",
+      "kind": "historical"
     },
     {
       "code": "PK",
-      "name": "Pezinok (okres Pezinok)"
+      "name": "Pezinok (okres Pezinok)",
+      "kind": "historical"
     },
     {
       "code": "PN",
-      "name": "Piešťany (okres Piešťany)"
+      "name": "Piešťany (okres Piešťany)",
+      "kind": "historical"
     },
     {
       "code": "PO",
-      "name": "Prešov (okres Prešov)"
+      "name": "Prešov (okres Prešov)",
+      "kind": "historical"
     },
     {
       "code": "PV",
-      "name": "Prešov (okres Prešov)"
+      "name": "Prešov (okres Prešov)",
+      "kind": "historical"
     },
     {
       "code": "PS",
-      "name": "Prešov (okres Prešov)"
+      "name": "Prešov (okres Prešov)",
+      "kind": "historical"
     },
     {
       "code": "PP",
-      "name": "Poprad (okres Poprad)"
+      "name": "Poprad (okres Poprad)",
+      "kind": "historical"
     },
     {
       "code": "PT",
-      "name": "Poltár (okres Poltár)"
+      "name": "Poltár (okres Poltár)",
+      "kind": "historical"
     },
     {
       "code": "PU",
-      "name": "Púchov (okres Púchov)"
+      "name": "Púchov (okres Púchov)",
+      "kind": "historical"
     },
     {
       "code": "RA",
-      "name": "Revúca (okres Revúca)"
+      "name": "Revúca (okres Revúca)",
+      "kind": "historical"
     },
     {
       "code": "RK",
-      "name": "Ružomberok (okres Ružomberok)"
+      "name": "Ružomberok (okres Ružomberok)",
+      "kind": "historical"
     },
     {
       "code": "RS",
-      "name": "Rimavská Sobota (okres Rimavská Sobota)"
+      "name": "Rimavská Sobota (okres Rimavská Sobota)",
+      "kind": "historical"
     },
     {
       "code": "RV",
-      "name": "Rožňava (okres Rožňava)"
+      "name": "Rožňava (okres Rožňava)",
+      "kind": "historical"
     },
     {
       "code": "SA",
-      "name": "Šaľa (okres Šaľa)"
+      "name": "Šaľa (okres Šaľa)",
+      "kind": "historical"
     },
     {
       "code": "SB",
-      "name": "Sabinov (okres Sabinov)"
+      "name": "Sabinov (okres Sabinov)",
+      "kind": "historical"
     },
     {
       "code": "SC",
-      "name": "Senec (okres Senec)"
+      "name": "Senec (okres Senec)",
+      "kind": "historical"
     },
     {
       "code": "SE",
-      "name": "Senica (okres Senica)"
+      "name": "Senica (okres Senica)",
+      "kind": "historical"
     },
     {
       "code": "SI",
-      "name": "Skalica (okres Skalica)"
+      "name": "Skalica (okres Skalica)",
+      "kind": "historical"
     },
     {
       "code": "SK",
-      "name": "Svidník (okres Svidník)"
+      "name": "Svidník (okres Svidník)",
+      "kind": "historical"
     },
     {
       "code": "SL",
-      "name": "Stará Ľubovňa (okres Stará Ľubovňa)"
+      "name": "Stará Ľubovňa (okres Stará Ľubovňa)",
+      "kind": "historical"
     },
     {
       "code": "SN",
-      "name": "Spišská Nová Ves (okres Spišská Nová Ves)"
+      "name": "Spišská Nová Ves (okres Spišská Nová Ves)",
+      "kind": "historical"
     },
     {
       "code": "SO",
-      "name": "Sobrance (okres Sobrance)"
+      "name": "Sobrance (okres Sobrance)",
+      "kind": "historical"
     },
     {
       "code": "SP",
-      "name": "Stropkov (okres Stropkov)"
+      "name": "Stropkov (okres Stropkov)",
+      "kind": "historical"
     },
     {
       "code": "SV",
-      "name": "Snina (okres Snina)"
+      "name": "Snina (okres Snina)",
+      "kind": "historical"
     },
     {
       "code": "TT",
-      "name": "Trnava (okres Trnava)"
+      "name": "Trnava (okres Trnava)",
+      "kind": "historical"
     },
     {
       "code": "TA",
-      "name": "Trnava (okres Trnava)"
+      "name": "Trnava (okres Trnava)",
+      "kind": "historical"
     },
     {
       "code": "TB",
-      "name": "Trnava (okres Trnava)"
+      "name": "Trnava (okres Trnava)",
+      "kind": "historical"
     },
     {
       "code": "TN",
-      "name": "Trenčín (okres Trenčín)"
+      "name": "Trenčín (okres Trenčín)",
+      "kind": "historical"
     },
     {
       "code": "TC",
-      "name": "Trenčín (okres Trenčín)"
+      "name": "Trenčín (okres Trenčín)",
+      "kind": "historical"
     },
     {
       "code": "TE",
-      "name": "Trenčín (okres Trenčín)"
+      "name": "Trenčín (okres Trenčín)",
+      "kind": "historical"
     },
     {
       "code": "TO",
-      "name": "Topoľčany (okres Topoľčany)"
+      "name": "Topoľčany (okres Topoľčany)",
+      "kind": "historical"
     },
     {
       "code": "TR",
-      "name": "Turčianske Teplice (okres Turčianske Teplice)"
+      "name": "Turčianske Teplice (okres Turčianske Teplice)",
+      "kind": "historical"
     },
     {
       "code": "TS",
-      "name": "Tvrdošín (okres Tvrdošín)"
+      "name": "Tvrdošín (okres Tvrdošín)",
+      "kind": "historical"
     },
     {
       "code": "TV",
-      "name": "Trebišov (okres Trebišov)"
+      "name": "Trebišov (okres Trebišov)",
+      "kind": "historical"
     },
     {
       "code": "VK",
-      "name": "Veľký Krtíš (okres Veľký Krtíš)"
+      "name": "Veľký Krtíš (okres Veľký Krtíš)",
+      "kind": "historical"
     },
     {
       "code": "VT",
-      "name": "Vranov nad Topľou (okres Vranov nad Topľou)"
+      "name": "Vranov nad Topľou (okres Vranov nad Topľou)",
+      "kind": "historical"
     },
     {
       "code": "ZA",
-      "name": "Žilina (okres Žilina)"
+      "name": "Žilina (okres Žilina)",
+      "kind": "historical"
     },
     {
       "code": "ZI",
-      "name": "Žilina (okres Žilina)"
+      "name": "Žilina (okres Žilina)",
+      "kind": "historical"
     },
     {
       "code": "ZL",
-      "name": "Žilina (okres Žilina)"
+      "name": "Žilina (okres Žilina)",
+      "kind": "historical"
     },
     {
       "code": "ZC",
-      "name": "Žarnovica (okres Žarnovica)"
+      "name": "Žarnovica (okres Žarnovica)",
+      "kind": "historical"
     },
     {
       "code": "ZH",
-      "name": "Žiar nad Hronom (okres Žiar nad Hronom)"
+      "name": "Žiar nad Hronom (okres Žiar nad Hronom)",
+      "kind": "historical"
     },
     {
       "code": "ZM",
-      "name": "Zlaté Moravce (okres Zlaté Moravce)"
+      "name": "Zlaté Moravce (okres Zlaté Moravce)",
+      "kind": "historical"
     },
     {
       "code": "ZV",
-      "name": "Zvolen (okres Zvolen)"
+      "name": "Zvolen (okres Zvolen)",
+      "kind": "historical"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading two-digit numeric prefix at the beginning of the plate (before the letters).",
+  "format": "The first two digits identify the registration office. New plates omit the hyphens between the groups. Earlier plates with hyphens remain valid.",
   "entries": [
     {
       "code": "01",

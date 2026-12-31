@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial, followed by a four-digit numeric and two-digit year code (Format: AB 1234-CD).",
+  "format": "On the year-coded series, a regional prefix comes before the serial number and the last two digits of the registration year (for example, GW 4326-24).",
   "entries": [
     {
       "code": "AC",

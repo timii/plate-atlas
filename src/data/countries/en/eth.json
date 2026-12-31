@@ -8,39 +8,48 @@
     },
     {
       "code": "AA (አአ)",
-      "name": "Addis Ababa (አዲስ አበባ)"
+      "name": "Addis Ababa (አዲስ አበባ)",
+      "kind": "historical"
     },
     {
       "code": "AF (አፋ)",
-      "name": "Afar (አፋር)"
+      "name": "Afar (አፋር)",
+      "kind": "historical"
     },
     {
       "code": "AM (አማ)",
-      "name": "Amhara (አማራ)"
+      "name": "Amhara (አማራ)",
+      "kind": "historical"
     },
     {
       "code": "BG (ቤጉ)",
-      "name": "Benishangul Gumuz (ቤኒሻንጉል ጉሙዝ)"
+      "name": "Benishangul Gumuz (ቤኒሻንጉል ጉሙዝ)",
+      "kind": "historical"
     },
     {
       "code": "DR (ድሬ)",
-      "name": "Dire Dawa (ድሬ ዳዋ)"
+      "name": "Dire Dawa (ድሬ ዳዋ)",
+      "kind": "historical"
     },
     {
       "code": "GM (ጋም)",
-      "name": "Gambela (ጋምቤላ)"
+      "name": "Gambela (ጋምቤላ)",
+      "kind": "historical"
     },
     {
       "code": "HR (ሐረ)",
-      "name": "Harar (ሐረሪ)"
+      "name": "Harar (ሐረሪ)",
+      "kind": "historical"
     },
     {
       "code": "OR (ኦሮ)",
-      "name": "Oromia (ኪሮሚያ)"
+      "name": "Oromia (ኦሮሚያ)",
+      "kind": "historical"
     },
     {
       "code": "SM (ሶማ)",
-      "name": "Somali (ሶማሌ)"
+      "name": "Somali (ሶማሌ)",
+      "kind": "historical"
     },
     {
       "code": "SP",
@@ -49,7 +58,8 @@
     },
     {
       "code": "TG (ትግ)",
-      "name": "Tigray (ትግራይ)"
+      "name": "Tigray (ትግራይ)",
+      "kind": "historical"
     }
   ]
 }

@@ -1,45 +1,55 @@
 {
-  "format": "The regional identifier was the leading two-letter state code at the start of the plate serial on the 2010-2015 state-based series (for example CE 3450). Later unified SSD plates dropped these state abbreviations.",
+  "format": "The former series began with a state code, such as CE for Central Equatoria. The national SSD series replaced state prefixes in 2017.",
   "entries": [
     {
       "code": "CE",
-      "name": "Central Equatoria State (Central Equatoria)"
+      "name": "Central Equatoria State (Central Equatoria)",
+      "kind": "historical"
     },
     {
       "code": "EE",
-      "name": "Eastern Equatoria State (Eastern Equatoria)"
+      "name": "Eastern Equatoria State (Eastern Equatoria)",
+      "kind": "historical"
     },
     {
       "code": "JO",
-      "name": "Jonglei State (Jonglei)"
+      "name": "Jonglei State (Jonglei)",
+      "kind": "historical"
     },
     {
       "code": "LA",
-      "name": "Lakes State (Lakes)"
+      "name": "Lakes State (Lakes)",
+      "kind": "historical"
     },
     {
       "code": "NB",
-      "name": "Northern Bahr el Ghazal State (Northern Bahr el Ghazal)"
+      "name": "Northern Bahr el Ghazal State (Northern Bahr el Ghazal)",
+      "kind": "historical"
     },
     {
       "code": "UN",
-      "name": "Upper Nile State (Upper Nile)"
+      "name": "Upper Nile State (Upper Nile)",
+      "kind": "historical"
     },
     {
       "code": "US",
-      "name": "Unity State (Unity)"
+      "name": "Unity State (Unity)",
+      "kind": "historical"
     },
     {
       "code": "WA",
-      "name": "Warrap State (Warrap)"
+      "name": "Warrap State (Warrap)",
+      "kind": "historical"
     },
     {
       "code": "WB",
-      "name": "Western Bahr el Ghazal State (Western Bahr el Ghazal)"
+      "name": "Western Bahr el Ghazal State (Western Bahr el Ghazal)",
+      "kind": "historical"
     },
     {
       "code": "WE",
-      "name": "Western Equatoria State (Western Equatoria)"
+      "name": "Western Equatoria State (Western Equatoria)",
+      "kind": "historical"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "format": "On standard private car plates, look for the three-letter region code alongside the main serial (AA 001 AA). The code is followed by an arrondissement number in Bamako or a cercle number elsewhere.",
+  "format": "On standard private car plates, look for the three-letter region code alongside the main serial (AA 001 AA). The region is followed by an arrondissement code in Bamako (A1–A7) or a cercle code elsewhere (C01–C20).",
   "entries": [
     {
       "code": "BKO",

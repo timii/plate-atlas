@@ -1,16 +1,16 @@
 [
   {
-    "category": "Current standard license plates (2014-present)",
+    "category": "Standard and temporary plates",
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/New_EU_style_vehicle_registration_plates_of_Georgia_%281%29.jpg",
-        "title": "EU-style standard plate",
+        "title": "Standard plate (2014 series)",
         "thumbLocal": "images/detail/ge/ge-01-01.jpg",
         "fullSizeLocal": "images/detail/ge/ge-01-01.jpg"
       },
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Georgia_2014_temporary_plate.jpg",
-        "title": "Temporary plate",
+        "title": "Temporary plate (red lettering)",
         "thumbLocal": "images/detail/ge/ge-01-02.jpg",
         "fullSizeLocal": "images/detail/ge/ge-01-02.jpg"
       }

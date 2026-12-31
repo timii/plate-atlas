@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the governorate code shown in the left numeric section of the plate, separate from the vehicle serial number on the right.",
+  "format": "On the numeric series, the governorate code appears to the left of the serial. Some governorates use different local designs.",
   "entries": [
     {
       "code": "1",

@@ -1,6 +1,6 @@
 [
   {
-    "category": "Standard passenger license plates",
+    "category": "Historic and modern passenger plates",
     "images": [
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/SURINAME_1963_license_plate_-_Flickr_-_woody1778a.jpg",
@@ -10,7 +10,7 @@
       },
       {
         "url": "https://ecaintlblog.wordpress.com/wp-content/uploads/2015/03/dscn1843.jpg?w=900",
-        "title": "Modern Suriname plate example",
+        "title": "Private plate (PB series)",
         "thumbLocal": "images/detail/sme/sme-01-02.jpg",
         "fullSizeLocal": "images/detail/sme/sme-01-02.jpg"
       }

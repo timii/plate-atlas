@@ -55,23 +55,28 @@
     },
     {
       "code": "P",
-      "name": "North Gaza / Jabalia (شمال غزة / جباليا)"
+      "name": "North Gaza / Jabalia (شمال غزة / جباليا)",
+      "kind": "special"
     },
     {
       "code": "Q",
-      "name": "Gaza (غزة)"
+      "name": "Gaza (غزة)",
+      "kind": "special"
     },
     {
       "code": "R",
-      "name": "Deir al-Balah (دير البلح)"
+      "name": "Deir al-Balah (دير البلح)",
+      "kind": "special"
     },
     {
       "code": "S",
-      "name": "Khan Yunis (خان يونس)"
+      "name": "Khan Yunis (خان يونس)",
+      "kind": "special"
     },
     {
       "code": "T",
-      "name": "Rafah (رفح)"
+      "name": "Rafah (رفح)",
+      "kind": "special"
     }
   ],
   "groups": {

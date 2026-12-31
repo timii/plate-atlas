@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial (Format: ABC-123).",
+  "format": "The first letter identifies the registration zone. Earlier Y plates also covered Ayacucho and Huancavelica. Zone II uses M before K.",
   "entries": [
     {
       "code": "A",
@@ -29,6 +29,11 @@
     {
       "code": "H",
       "name": "Ancash (Áncash, Departamento de Áncash)"
+    },
+    {
+      "code": "I",
+      "name": "Ayacucho (Zone XIV)",
+      "alias": "Huanta Pichari"
     },
     {
       "code": "K",
@@ -64,7 +69,8 @@
     },
     {
       "code": "W",
-      "name": "Huanuco / Junin / Pasco (Huánuco / Junín / Pasco, Departamentos de Huánuco / Junín / Pasco)"
+      "name": "Huancavelica / Huánuco / Junín / Pasco (Zone VIII)",
+      "alias": "Huancayo Cerro de Pasco Tarma Tingo María Satipo"
     },
     {
       "code": "X",
@@ -72,7 +78,8 @@
     },
     {
       "code": "Y",
-      "name": "Ayacucho / Huancavelica / Ica (Departamentos de Ayacucho / Huancavelica / Ica)"
+      "name": "Ica (Zone XI)",
+      "alias": "Chincha Pisco Nazca"
     },
     {
       "code": "Z",

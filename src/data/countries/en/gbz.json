@@ -11,7 +11,7 @@
     ]
   },
   {
-    "category": "Previous standard license plates (1998-2021)",
+    "category": "Earlier plates with EU stars",
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/G_3624_C_-_Gibraltar_plate_seen_in_FL.jpg",
@@ -21,16 +21,18 @@
       },
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/G_200_-_Gibraltar_plate_seen_in_FL.jpg",
+        "title": "G 200 · Rear plate with GBZ strip",
         "thumbLocal": "images/detail/gbz/gbz-02-02.jpg",
         "fullSizeLocal": "images/detail/gbz/gbz-02-02.jpg"
       }
     ]
   },
   {
-    "category": "Previous standard license plates (pre 1998)",
+    "category": "Earlier plate without a blue strip",
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Old_Gibraltar_license_plate.jpg",
+        "title": "G 19632 · Earlier numeric series",
         "thumbLocal": "images/detail/gbz/gbz-03-01.jpg",
         "fullSizeLocal": "images/detail/gbz/gbz-03-01.jpg"
       }

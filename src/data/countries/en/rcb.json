@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the final numeric suffix at the end of the plate (Format: 123AB4 or 123A45).",
+  "format": "The last one or two digits identify the registration area. For example, 4 in 287 FH 4 indicates Brazzaville.",
   "entries": [
     {
       "code": "1",

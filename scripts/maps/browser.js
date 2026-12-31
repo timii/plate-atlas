@@ -581,6 +581,7 @@ try {
   await toggle.click()
   assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
   const codeSearch = page.locator('#detail-codes-search-input')
+  const caption = toggle.locator('.caption')
   for (const [query, expected] of [
     ['BÜD', 'BÜD AB 123'],
     ['0', 'B AB 1234'],
@@ -589,7 +590,31 @@ try {
   ]) {
     await codeSearch.fill(query)
     await page.getByRole('img', { name: 'Illustration ' + expected, exact: true }).waitFor()
+    assert.match(
+      await caption.innerText(),
+      query && query !== '0' ? /Area match/ : /Country example/,
+    )
   }
+  // a fixed illustration must not steal the selected area's map link
+  await page.goto('/overview/usa?area=TEXAS')
+  assert.match(await caption.innerText(), /Country example\s+California/)
+  assert.equal(await page.locator('.map-link').getAttribute('href'), '/map/usa?area=TEXAS')
+  await toggle.click()
+  await page.getByText('No matching illustration for Texas.').waitFor()
+  await codeSearch.fill('CA')
+  assert.match(await caption.innerText(), /Area match\s+California/)
+  assert.equal(await page.locator('.fallback').count(), 0)
+  await codeSearch.fill('New')
+  assert.match(await caption.innerText(), /Country example/)
+  assert.equal(await page.locator('.map-link').getAttribute('href'), '/map/usa')
+  await codeSearch.press('Escape')
+  assert.equal(await codeSearch.inputValue(), '')
+  assert.match(await caption.innerText(), /Country example/)
+  await page.goto('/overview/e?area=B')
+  assert.match(await caption.innerText(), /Country example\s+National series/)
+  await toggle.click()
+  assert.match(await page.locator('.fallback').innerText(), /Barcelona/)
+
   for (const [route, expected] of [
     ['a?area=AM', 'AM 1234 A'],
     ['by?area=8', '1234 АВ-8'],

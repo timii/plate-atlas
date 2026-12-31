@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial.",
+  "format": "The registration authority code comes first, followed by the state coat of arms and the serial.",
   "entries": [
     {
       "code": "A",

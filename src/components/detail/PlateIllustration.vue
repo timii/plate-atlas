@@ -28,10 +28,27 @@ const eu = computed(() =>
     .split(' ')
     .includes(props.country),
 )
-const bandWidth = computed(() => (!props.plate.band ? 0 : height.value > 130 ? 70 : 44))
-const plainBand = computed(() => /^#f[af]/i.test(props.plate.bandColor ?? ''))
+const bandWidth = computed(() => {
+  if (!props.plate.band) return 0
+  if (props.country === 'hkj') return 96
+  return height.value > 130 ? 70 : 44
+})
+const plainBand = computed(
+  () => props.country === 'rh' || /^#f[af]/i.test(props.plate.bandColor ?? ''),
+)
+const stackedBand = computed(() => ['cu', 'rh', 'q', 'irq', 'kwt'].includes(props.country))
+// an emblem or a plain identifier strip should never acquire a national flag
+const flagBand = computed(() =>
+  'am az brn ge il ir kg kz nep tj tm uz by fo gbm is md n ua ang bf cgo dy eak eat eau eaz eth g gh gw lb mw rg rim rm rmm rn ru sn ssd tg wag wal'
+    .split(' ')
+    .includes(props.country),
+)
 const rightWidth = computed(() =>
-  ['rus', 'ir', 'kz'].includes(props.country) ? 100 : props.plate.side !== undefined ? 50 : 0,
+  ['rus', 'ir', 'kz', 'lar', 'rmm'].includes(props.country)
+    ? 100
+    : props.plate.side !== undefined
+      ? 50
+      : 0,
 )
 const center = computed(
   () => (520 - rightWidth.value + (props.plate.bandRight ? -1 : 1) * bandWidth.value) / 2,
@@ -95,16 +112,35 @@ const numberWidth = computed(() =>
         </g>
       </g>
       <image
-        v-else-if="
-          flag && !['tr', 'bih', 'rks', 'hkj', 'irq', 'irq kr', 'ps', 'kwt'].includes(country)
-        "
+        v-else-if="flag && flagBand"
         :href="flag"
         x="6"
         :y="height * (plate.band.trim() ? 0.18 : 0.38)"
         :width="bandWidth - 12"
         :height="bandWidth * 0.52"
       />
+      <g v-if="stackedBand" :fill="plainBand ? '#182638' : 'white'">
+        <text
+          v-for="(letter, i) in plate.band"
+          :key="i"
+          :x="bandWidth / 2"
+          :y="((i + 0.79) * (height - 4)) / plate.band.length"
+          :font-size="(height * 0.85) / plate.band.length"
+        >
+          {{ letter }}
+        </text>
+      </g>
+      <g v-else-if="country === 'hkj'" fill="#151617">
+        <text x="48" y="46" font-size="32">{{ plate.band }}</text>
+        <text x="48" y="80" font-size="19">JORDAN</text>
+        <path d="M95 0V106" stroke="currentColor" stroke-width="3" />
+      </g>
+      <g v-else-if="country === 'irq kr'" font-size="20">
+        <text x="22" y="45">IRQ</text>
+        <text x="22" y="75">KR</text>
+      </g>
       <text
+        v-else
         :x="bandWidth / 2"
         :y="height * 0.79"
         :font-size="Math.min(bandWidth * 0.62, ((bandWidth - 5) * 1.25) / plate.band.length)"
@@ -113,7 +149,27 @@ const numberWidth = computed(() =>
         {{ plate.band }}
       </text>
     </g>
-    <g v-if="country === 'kz'">
+    <g v-if="country === 'wal'" fill="white">
+      <rect x="468" y="2" width="50" height="106" fill="#141414" />
+      <text v-for="(letter, i) in plate.side" :key="i" x="493" :y="32 + i * 33" font-size="30">
+        {{ letter }}
+      </text>
+    </g>
+    <g v-else-if="country === 'lar'">
+      <text x="462" y="68" font-size="42">{{ plate.side }}</text>
+    </g>
+    <g v-else-if="country === 'rmm'">
+      <text
+        v-for="(part, i) in plate.side?.split(' ')"
+        :key="i"
+        x="465"
+        :y="45 + i * 43"
+        font-size="35"
+      >
+        {{ part }}
+      </text>
+    </g>
+    <g v-else-if="country === 'kz'">
       <path d="M420 2V108" stroke="currentColor" stroke-width="3" />
       <text x="468" y="81" font-size="75" textLength="76" lengthAdjust="spacingAndGlyphs">
         {{ plate.side }}
@@ -202,6 +258,15 @@ const numberWidth = computed(() =>
           rx="6"
           :fill="plate.topPaper"
         />
+        <rect
+          v-if="plate.bottomPaper"
+          x="4"
+          :y="height - footer - 4"
+          width="512"
+          :height="footer"
+          rx="6"
+          :fill="plate.bottomPaper"
+        />
         <image
           v-if="['br', 'py', 'ra', 'rou'].includes(country)"
           :href="flag"
@@ -212,7 +277,7 @@ const numberWidth = computed(() =>
         />
         <text
           v-if="plate.top"
-          :x="center"
+          :x="country === 'q' ? 474 : center"
           :y="header * 0.87"
           :font-size="header * 0.72"
           :fill="plate.topColor ?? 'currentColor'"
@@ -244,13 +309,14 @@ const numberWidth = computed(() =>
         </text>
         <text
           v-if="plate.bottom"
+          :fill="plate.bottomColor ?? 'currentColor'"
           :x="center"
           :y="height - footer * 0.33"
           :font-size="footer * 0.68"
           :textLength="Math.min(width, footer * 0.47 * plate.bottom.length)"
           lengthAdjust="spacingAndGlyphs"
         >
-          {{ plate.bottom }}
+          {{ country === 'vi' ? plate.bottom.toUpperCase() : plate.bottom }}
         </text>
       </g>
     </g>

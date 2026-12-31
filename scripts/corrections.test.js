@@ -6,6 +6,22 @@ const read = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), '
 const shapes = (key) => read('../src/data/maps/' + key + '.json').shapes
 const entries = (key) => read('../src/data/countries/en/' + key + '.json').entries
 
+test('Guinea and Peru keep the corrected passenger codes on the corresponding map regions', () => {
+  const place = (key, code) => entries(key).find((entry) => entry.code === code).name
+  assert.match(place('rg', '02'), /Conakry/)
+  assert.match(place('rg', '05'), /Kindia/)
+  // the capital occupies the small coastal enclave, separate from the surrounding Kindia region
+  const capital = shapes('rg').reduce((a, b) => (a.r < b.r ? a : b))
+  assert.deepEqual(capital.codes, ['02'])
+
+  assert.match(place('pe', 'I'), /Ayacucho/)
+  assert.match(place('pe', 'W'), /Huancavelica/)
+  assert.match(place('pe', 'Y'), /^Ica /)
+  const regions = shapes('pe')
+  const count = (code) => regions.filter((shape) => shape.codes.includes(code)).length
+  assert.deepEqual(['I', 'W', 'Y'].map(count), [1, 4, 1])
+})
+
 test('Vietnam groups all 80 local prefixes into the 34 post-merger jurisdictions', () => {
   const regions = shapes('vn')
   const codes = entries('vn')

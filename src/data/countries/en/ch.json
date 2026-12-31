@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial.",
+  "format": "The first two letters identify the canton. The smaller front plate omits the Swiss and cantonal shields seen on the rear.",
   "entries": [
     {
       "code": "AG",

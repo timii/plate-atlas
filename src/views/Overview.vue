@@ -485,6 +485,8 @@ if (
 }
 
 .content-shell {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
   width: min(var(--atlas-content-width), 100%);
   margin-inline: auto;
   display: grid;
@@ -738,10 +740,6 @@ if (
     color 160ms ease;
 }
 
-.area-detail .name {
-  overflow-wrap: anywhere;
-}
-
 .area-country {
   flex-wrap: wrap;
   gap: 0.08rem 0.36rem;
@@ -819,8 +817,7 @@ if (
 .name {
   display: block;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   font-size: 0.98rem;
   font-weight: 480;
   line-height: 1.2;
@@ -989,6 +986,31 @@ if (
   .area-detail .name {
     grid-row: 1;
     grid-column: 1 / -1;
+  }
+}
+
+@container (width < 16rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--atlas-spacing-xs);
+  }
+
+  .row .meta {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .area-row,
+  .area-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+
+  .area-map {
+    border-left: none;
+    border-top: 1px solid var(--atlas-row-line);
+    justify-content: center;
   }
 }
 

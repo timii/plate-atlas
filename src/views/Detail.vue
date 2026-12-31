@@ -430,6 +430,7 @@ watch(
 }
 
 .content-shell {
+  grid-template-columns: minmax(0, 1fr);
   width: min(78rem, 100%);
   margin-inline: auto;
   display: grid;

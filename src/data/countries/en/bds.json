@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial.",
+  "format": "The first letter identifies the parish on private plates. A second letter may follow. White on black is common. Reflective plates use black on white at the front and black on yellow at the rear.",
   "entries": [
     {
       "code": "A",

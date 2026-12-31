@@ -1,6 +1,6 @@
 [
   {
-    "category": "Current standard license plates",
+    "category": "Private and council plates",
     "format": "Current standard plates are owner-made and often handpainted. Public examples show white characters on black.",
     "images": [
       {
@@ -17,7 +17,7 @@
       },
       {
         "url": "https://www.plateshack.com/y2k/Tuvalu/tuvalu.jpg",
-        "title": "Current Funafuti Town Council plate example",
+        "title": "Funafuti Town Council plate (FTC)",
         "thumbLocal": "images/detail/tuv/tuv-01-03.jpg",
         "fullSizeLocal": "images/detail/tuv/tuv-01-03.jpg"
       }

@@ -58,6 +58,7 @@
       "images": [
         {
           "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Lietuvos_valstybinis_numeris_2023.jpg",
+          "title": "NFB 338 · Vytis shield next to the EU strip",
           "thumbLocal": "images/detail/lt/lt-01-01.jpg",
           "fullSizeLocal": "images/detail/lt/lt-01-01.jpg"
         }
@@ -68,6 +69,7 @@
       "images": [
         {
           "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Lithuania_licenseplate_EU.JPG",
+          "title": "ECK 649 · EU strip without the Vytis shield",
           "thumbLocal": "images/detail/lt/lt-02-01.jpg",
           "fullSizeLocal": "images/detail/lt/lt-02-01.jpg"
         }

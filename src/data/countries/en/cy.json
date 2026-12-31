@@ -4,6 +4,7 @@
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Cyprus_license_plate_2013_sample.svg/250px-Cyprus_license_plate_2013_sample.svg.png",
+        "title": "Illustration of the month and year between the letters and digits",
         "thumbLocal": "images/detail/cy/cy-01-01.png",
         "fullSizeLocal": "images/detail/cy/cy-01-01.png"
       }
@@ -47,6 +48,7 @@
     "images": [
       {
         "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Cyprus_1950s-1960s_license_plate_-_Flickr_-_woody1778a.svg/250px-Cyprus_1950s-1960s_license_plate_-_Flickr_-_woody1778a.svg.png",
+        "title": "BC 593 · White characters on black",
         "thumbLocal": "images/detail/cy/cy-05-01.png",
         "fullSizeLocal": "images/detail/cy/cy-05-01.png"
       }

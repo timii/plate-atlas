@@ -39,6 +39,7 @@ const props = defineProps<{
 }
 
 h1 {
+  overflow-wrap: anywhere;
   font-size: clamp(1.95rem, 4.8vw, 3.02rem);
   font-weight: 480;
   line-height: 1;

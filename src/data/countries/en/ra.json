@@ -11,7 +11,7 @@
     ]
   },
   {
-    "category": "Previous standard license plates (1995-2015)",
+    "category": "National passenger plates (1995–2016)",
     "images": [
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Matr%C3%ADcula_automovil%C3%ADstica_Argentina_1995_NVZ_087.jpg",
@@ -22,11 +22,11 @@
     ]
   },
   {
-    "category": "Legacy provincial-identifier plates (1972-1994)",
+    "category": "Earlier provincial series",
     "images": [
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Matr%C3%ADcula_automovil%C3%ADstica_Argentina_1972_C760915.jpg",
-        "title": "Legacy format with visible provincial letter code",
+        "title": "Capital Federal plate (C prefix)",
         "thumbLocal": "images/detail/ra/ra-03-01.jpg",
         "fullSizeLocal": "images/detail/ra/ra-03-01.jpg"
       }

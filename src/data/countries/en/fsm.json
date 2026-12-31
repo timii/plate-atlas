@@ -20,11 +20,11 @@
   ],
   "examples": [
     {
-      "category": "Current Chuuk State license plates",
+      "category": "Chuuk State plates",
       "images": [
         {
           "url": "https://www.plateshack.com/y2k/Micronesia/chuuk2013.jpg",
-          "title": "Chuuk State current license plate example",
+          "title": "Chuuk passenger plate (2013 sticker)",
           "thumbLocal": "images/detail/fsm/fsm-01-01.jpg",
           "fullSizeLocal": "images/detail/fsm/fsm-01-01.jpg",
           "areaCode": "CHUUK"
@@ -32,11 +32,11 @@
       ]
     },
     {
-      "category": "Current Kosrae State license plates",
+      "category": "Kosrae State plates",
       "images": [
         {
           "url": "https://www.plateshack.com/y2k/Micronesia/kosrae2008.jpg",
-          "title": "Kosrae State current license plate example",
+          "title": "Kosrae passenger plate (2008 sticker)",
           "thumbLocal": "images/detail/fsm/fsm-02-01.jpg",
           "fullSizeLocal": "images/detail/fsm/fsm-02-01.jpg",
           "areaCode": "KOSRAE"
@@ -44,11 +44,11 @@
       ]
     },
     {
-      "category": "Current Pohnpei State license plates",
+      "category": "Pohnpei State plates",
       "images": [
         {
           "url": "https://www.plateshack.com/y2k/Micronesia/pohnpei2016.jpg",
-          "title": "Pohnpei State current license plate example",
+          "title": "Pohnpei passenger plate (2016 sticker)",
           "thumbLocal": "images/detail/fsm/fsm-03-01.jpg",
           "fullSizeLocal": "images/detail/fsm/fsm-03-01.jpg",
           "areaCode": "POHNPEI"
@@ -56,11 +56,11 @@
       ]
     },
     {
-      "category": "Current Yap State license plates",
+      "category": "Yap State plates",
       "images": [
         {
           "url": "https://www.plateshack.com/y2k/Micronesia/yap2204.jpg",
-          "title": "Yap State current license plate example",
+          "title": "Yap passenger plate (2003–04 stickers)",
           "thumbLocal": "images/detail/fsm/fsm-04-01.jpg",
           "fullSizeLocal": "images/detail/fsm/fsm-04-01.jpg",
           "areaCode": "YAP"
