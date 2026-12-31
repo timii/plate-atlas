@@ -40,7 +40,8 @@
     },
     {
       "code": "AIB",
-      "name": "Munich District"
+      "name": "Munich and Rosenheim Districts",
+      "alias": "Bad Aibling"
     },
     {
       "code": "AIC",
@@ -217,7 +218,8 @@
     },
     {
       "code": "BH",
-      "name": "Ortenau District"
+      "name": "Ortenau and Rastatt Districts",
+      "alias": "Bühl"
     },
     {
       "code": "BI",
@@ -245,7 +247,8 @@
     },
     {
       "code": "BK",
-      "name": "Rems-Murr District"
+      "name": "Börde, Rems-Murr and Schwäbisch Hall Districts",
+      "alias": "Backnang"
     },
     {
       "code": "BKS",
@@ -360,7 +363,8 @@
     },
     {
       "code": "BUL",
-      "name": "Amberg-Sulzbach District"
+      "name": "Amberg-Sulzbach and Schwandorf Districts",
+      "alias": "Burglengenfeld"
     },
     {
       "code": "BÜR",
@@ -600,7 +604,8 @@
     },
     {
       "code": "EBS",
-      "name": "Kulmbach District"
+      "name": "Bayreuth, Forchheim and Kulmbach Districts",
+      "alias": "Ebermannstadt"
     },
     {
       "code": "ECK",
@@ -693,7 +698,8 @@
     },
     {
       "code": "ESB",
-      "name": "Bayreuth District"
+      "name": "Amberg-Sulzbach, Bayreuth, Neustadt an der Waldnaab and Nürnberger Land Districts",
+      "alias": "Eschenbach in der Oberpfalz"
     },
     {
       "code": "ESW",
@@ -855,7 +861,8 @@
     },
     {
       "code": "GEO",
-      "name": "Haßberge District"
+      "name": "Haßberge and Schweinfurt Districts",
+      "alias": "Gerolzhofen"
     },
     {
       "code": "GER",
@@ -1035,7 +1042,8 @@
     },
     {
       "code": "HCH",
-      "name": "Freudenstadt District"
+      "name": "Freudenstadt and Zollernalb Districts",
+      "alias": "Hechingen"
     },
     {
       "code": "HD",
@@ -1298,7 +1306,8 @@
     },
     {
       "code": "KEM",
-      "name": "Bayreuth District"
+      "name": "Bayreuth and Tirschenreuth Districts",
+      "alias": "Kemnath"
     },
     {
       "code": "KF",
@@ -1464,7 +1473,8 @@
     },
     {
       "code": "LF",
-      "name": "Altötting District"
+      "name": "Altötting, Berchtesgadener Land and Traunstein Districts",
+      "alias": "Laufen"
     },
     {
       "code": "LG",
@@ -1582,7 +1592,8 @@
     },
     {
       "code": "MAI",
-      "name": "Landshut District"
+      "name": "Kelheim and Landshut Districts",
+      "alias": "Mainburg"
     },
     {
       "code": "MAK",
@@ -1590,7 +1601,8 @@
     },
     {
       "code": "MAL",
-      "name": "Landshut District"
+      "name": "Landshut and Straubing-Bogen Districts",
+      "alias": "Mallersdorf"
     },
     {
       "code": "MB",
@@ -1754,7 +1766,8 @@
     },
     {
       "code": "MÜB",
-      "name": "Bayreuth District"
+      "name": "Bayreuth and Hof Districts",
+      "alias": "Münchberg"
     },
     {
       "code": "MUC",
@@ -1799,11 +1812,13 @@
     },
     {
       "code": "N",
-      "name": "Nuremberg City"
+      "name": "Nuremberg City and Nürnberger Land District",
+      "alias": "Nürnberg"
     },
     {
       "code": "NAB",
-      "name": "Schwandorf District"
+      "name": "Amberg-Sulzbach and Schwandorf Districts",
+      "alias": "Nabburg"
     },
     {
       "code": "NAI",
@@ -2084,7 +2099,8 @@
     },
     {
       "code": "PAR",
-      "name": "Kelheim District"
+      "name": "Kelheim and Neumarkt in der Oberpfalz Districts",
+      "alias": "Parsberg"
     },
     {
       "code": "PB",
@@ -2100,7 +2116,8 @@
     },
     {
       "code": "PEG",
-      "name": "Nürnberger Land District"
+      "name": "Bayreuth, Forchheim and Nürnberger Land Districts",
+      "alias": "Pegnitz"
     },
     {
       "code": "PF",
@@ -2190,7 +2207,8 @@
     },
     {
       "code": "REH",
-      "name": "Wunsiedel im Fichtelgebirge District"
+      "name": "Hof and Wunsiedel im Fichtelgebirge Districts",
+      "alias": "Rehau"
     },
     {
       "code": "REI",
@@ -2235,7 +2253,8 @@
     },
     {
       "code": "ROD",
-      "name": "Schwandorf District"
+      "name": "Cham and Schwandorf Districts",
+      "alias": "Roding"
     },
     {
       "code": "ROF",
@@ -2247,7 +2266,8 @@
     },
     {
       "code": "ROL",
-      "name": "Landshut District"
+      "name": "Kelheim and Landshut Districts",
+      "alias": "Rottenburg an der Laaber"
     },
     {
       "code": "ROS",
@@ -2332,7 +2352,8 @@
     },
     {
       "code": "SAN",
-      "name": "Kronach District"
+      "name": "Hof, Kronach and Kulmbach Districts",
+      "alias": "Stadtsteinach"
     },
     {
       "code": "SAW",
@@ -2460,7 +2481,8 @@
     },
     {
       "code": "SLG",
-      "name": "Ravensburg District"
+      "name": "Ravensburg and Sigmaringen Districts",
+      "alias": "Bad Saulgau"
     },
     {
       "code": "SLK",
@@ -2574,7 +2596,7 @@
     },
     {
       "code": "STO",
-      "name": "Sigmaringen District",
+      "name": "Konstanz (except Büsingen am Hochrhein) and Sigmaringen Districts",
       "alias": "Stockach"
     },
     {
@@ -2682,7 +2704,8 @@
     },
     {
       "code": "ÜB",
-      "name": "Sigmaringen District"
+      "name": "Bodenseekreis, Ravensburg and Sigmaringen Districts",
+      "alias": "Überlingen"
     },
     {
       "code": "UE",
@@ -2748,7 +2771,8 @@
     },
     {
       "code": "VIB",
-      "name": "Rottal-Inn District"
+      "name": "Landshut and Rottal-Inn Districts",
+      "alias": "Vilsbiburg"
     },
     {
       "code": "VIE",
@@ -2828,7 +2852,8 @@
     },
     {
       "code": "WER",
-      "name": "Augsburg District"
+      "name": "Augsburg and Dillingen an der Donau Districts",
+      "alias": "Wertingen"
     },
     {
       "code": "WES",
@@ -2910,11 +2935,13 @@
     },
     {
       "code": "WOL",
-      "name": "Freudenstadt District"
+      "name": "Freudenstadt and Ortenau Districts",
+      "alias": "Wolfach"
     },
     {
       "code": "WOR",
-      "name": "Munich District"
+      "name": "Bad Tölz-Wolfratshausen, Munich and Starnberg Districts",
+      "alias": "Wolfratshausen"
     },
     {
       "code": "WOS",
@@ -2931,7 +2958,8 @@
     },
     {
       "code": "WS",
-      "name": "Mühldorf am Inn District"
+      "name": "Mühldorf am Inn and Rosenheim Districts",
+      "alias": "Wasserburg am Inn"
     },
     {
       "code": "WSF",
@@ -3035,7 +3063,7 @@
     },
     {
       "code": "ZW",
-      "name": "Zweibrücken City"
+      "name": "Zweibrücken City and Südwestpfalz District"
     },
     {
       "code": "ZZ",

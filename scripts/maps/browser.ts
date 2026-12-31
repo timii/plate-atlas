@@ -455,6 +455,10 @@ try {
   await page.waitForURL((url) => url.searchParams.get('area') === 'SO')
   await map.locator('.active path').first().waitFor({ state: 'attached' })
 
+  await page.goto('/map/d?area=BK')
+  await page.locator('.selection').getByText('Baden-Württemberg · Sachsen-Anhalt').waitFor()
+  assert.equal(await map.locator('.active path').count(), 3)
+
   await page.goto('/map/d?area=BBL')
   await page.locator('.state-context').first().waitFor({ state: 'attached' })
   assert.equal(await map.locator('.active path').count(), 0)

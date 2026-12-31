@@ -58,6 +58,49 @@ test('German alternatives apply to current issuing districts and keep the primar
   }
 })
 
+test('German shared prefixes highlight every issuing district and exclude separate cities', () => {
+  const germany = shapes('d')
+  // see the federal notices and district sources in scripts/maps/series.md
+  const expected = {
+    AIB: ['09184', '09187'],
+    BH: ['08216', '08317'],
+    BK: ['08119', '08127', '15083'],
+    BUL: ['09371', '09376'],
+    EBS: ['09472', '09474', '09477'],
+    ESB: ['09371', '09374', '09472', '09574'],
+    FS: ['09178'],
+    GEO: ['09674', '09678'],
+    HCH: ['08237', '08417'],
+    KEM: ['09377', '09472'],
+    LF: ['09171', '09172', '09189'],
+    MAI: ['09273', '09274'],
+    MAL: ['09274', '09278'],
+    MÜB: ['09472', '09475'],
+    N: ['09564', '09574'],
+    NAB: ['09371', '09376'],
+    PAR: ['09273', '09373'],
+    PEG: ['09472', '09474', '09574'],
+    REH: ['09475', '09479'],
+    ROD: ['09372', '09376'],
+    ROL: ['09273', '09274'],
+    SAN: ['09475', '09476', '09477'],
+    SLG: ['08436', '08437'],
+    STO: ['08335', '08437'],
+    ÜB: ['08435', '08436', '08437'],
+    VIB: ['09274', '09277'],
+    WER: ['09772', '09773'],
+    WOL: ['08237', '08317'],
+    WOR: ['09173', '09184', '09188'],
+    WS: ['09183', '09187'],
+    ZW: ['07320', '07340'],
+  }
+
+  for (const [code, ids] of Object.entries(expected)) {
+    const matches = germany.filter((shape) => shape.codes.includes(code))
+    assert.deepEqual(matches.map((shape) => shape.id).sort(), ids, code)
+  }
+})
+
 test('Norwegian series support shared offices, national codes and Svalbard', () => {
   const entries = readDirectory('n').entries
   assert.equal(new Set(entries.filter((e) => e.kind !== 'historical').map((e) => e.code)).size, 414)

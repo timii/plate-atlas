@@ -43,6 +43,15 @@ const states: Record<string, string> = {
   ST: 'Sachsen-Anhalt',
   TH: 'Thüringen',
 }
+const stateNames = computed(() => {
+  if (props.country !== 'd') return ''
+  const areas = props.shared.length ? props.shared : [props.shape]
+  const names = new Set<string>()
+  for (const area of areas) {
+    if (area?.state) names.add(states[area.state])
+  }
+  return [...names].join(' · ')
+})
 const cityOverview = computed(() => !!props.shape?.city && !props.code)
 const sharedNames = computed(() =>
   props.shared
@@ -130,7 +139,7 @@ function favoriteCode() {
       </IconButton>
     </div>
     <p v-if="feedback" role="status">{{ feedback }}</p>
-    <small v-if="shape?.state && country === 'd'">{{ states[shape.state] }}</small>
+    <small v-if="stateNames">{{ stateNames }}</small>
     <h2 v-if="active">{{ name }}</h2>
     <p v-if="country === 'ua' && active === 'KK'">Older KK plates may refer to Crimea.</p>
     <p v-if="shape && entries[0]?.kind === 'historical' && coverage !== 'historical'">
