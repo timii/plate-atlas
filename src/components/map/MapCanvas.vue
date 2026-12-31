@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { select } from 'd3-selection'
+import type { MapLayer, MapShape } from './layers'
 import IconButton from '@/components/shared/IconButton.vue'
 import { zoom, zoomIdentity, type D3ZoomEvent } from 'd3-zoom'
 
@@ -8,34 +9,6 @@ export interface Viewpoint {
   x: number
   y: number
   k: number
-}
-
-export interface MapShape {
-  noPassengerSeries?: boolean
-  inset?: boolean
-  city?: string
-  related?: string[]
-  id?: string
-  primary?: string
-  state?: string
-  path?: string
-  x: number
-  y: number
-  r: number
-  codes: string[]
-  short?: string
-  prefix?: string
-  name?: string
-}
-
-export interface MapLayer {
-  width: number
-  height: number
-  shapes: MapShape[]
-  frame?: [number, number, number, number]
-  islands?: boolean
-  outline?: string
-  borders?: string
 }
 
 export interface MapItem {

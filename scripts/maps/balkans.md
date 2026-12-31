@@ -1,6 +1,6 @@
 # Registration areas in Slovenia, Serbia, North Macedonia and Croatia
 
-Run `node --max-old-space-size=4096 scripts/maps/generate.js path/to/extracts --balkans` at the repository root with the four files below. See [setup](README.md) and [boundary attribution](../../NOTICE.md). Run `node --test scripts/balkans.test.js` after rebuilding.
+Run `npm run generate:map -- path/to/extracts --balkans` at the repository root with the four files below. See [setup](README.md) and [boundary attribution](../../NOTICE.md). Run `npm test -- balkans.test.ts` after rebuilding.
 
 The four JSON files here group geographic source features by registration code. Shared edges inside an area are removed before rendering. If a source feature cannot be matched to the register, keep it separate. The English country tables include additional local names for search.
 

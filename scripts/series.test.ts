@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { test } from 'node:test'
+import { test } from 'vitest'
+import { readDirectory, readLayers, readMap, required } from './data'
+import { config } from './maps/config'
 
-const read = (file) => JSON.parse(readFileSync(new URL(file + '.json', import.meta.url), 'utf8'))
-const detail = (key) => read('../src/data/countries/en/' + key)
-const shapes = (key) => read('../src/data/maps/' + key).shapes
+const shapes = (key: string) => readMap(key).shapes
 
 test('Polish cities and counties include the amended series in the correct TERYT areas', () => {
-  const assignments = read('./maps/powiats')
-  const regions = read('../src/data/subregions/pl')
-  const entries = detail('pl').entries
+  const assignments = config('powiats')
+  const regions = readLayers('pl')
+  const entries = readDirectory('pl').entries
   for (const layer of Object.values(regions)) {
     for (const shape of layer.shapes) {
-      assert.deepEqual(shape.codes, assignments[shape.id])
+      assert.deepEqual(shape.codes, assignments[required(shape.id)])
       assert.ok(shape.codes.length, shape.id)
     }
   }
@@ -30,7 +29,7 @@ test('Polish cities and counties include the amended series in the correct TERYT
   })) {
     assert.deepEqual(assignments[id], codes)
   }
-  assert.equal(entries.find((e) => e.code === 'STY').kind, 'historical')
+  assert.equal(entries.find((e) => e.code === 'STY')?.kind, 'historical')
 })
 
 test('German alternatives apply to current issuing districts and keep the primary label', () => {
@@ -48,7 +47,7 @@ test('German alternatives apply to current issuing districts and keep the primar
     12072: ['TF', 'JB', 'LUK', 'ZS'],
     13075: ['VG', 'OVP', 'UER'],
   })) {
-    assert.equal(areas.find((s) => s.id === id).primary, codes[0])
+    assert.equal(areas.find((s) => s.id === id)?.primary, codes[0])
     for (const code of codes.slice(1)) {
       assert.deepEqual(
         areas.filter((s) => s.codes.includes(code)).map((s) => s.id),
@@ -60,15 +59,15 @@ test('German alternatives apply to current issuing districts and keep the primar
 })
 
 test('Norwegian series support shared offices, national codes and Svalbard', () => {
-  const entries = detail('n').entries
+  const entries = readDirectory('n').entries
   assert.equal(new Set(entries.filter((e) => e.kind !== 'historical').map((e) => e.code)).size, 414)
   const markers = shapes('n')
-  const towns = (code) =>
+  const towns = (code: string) =>
     markers
       .filter((s) => s.codes.includes(code))
       .map((s) => s.name)
       .sort()
-  assert.equal(entries.find((e) => e.code === 'EW').kind, 'historical')
+  assert.equal(entries.find((e) => e.code === 'EW')?.kind, 'historical')
   assert.deepEqual(towns('EW'), [])
   for (const [code, names] of Object.entries({
     CU: ['Jessheim', 'Lillestrøm'],
@@ -82,14 +81,15 @@ test('Norwegian series support shared offices, national codes and Svalbard', () 
     LE: ['Vadsø'],
   })) {
     assert.deepEqual(towns(code), names, code)
-    for (const town of names) assert.ok(entries.find((e) => e.code === code).name.includes(town))
+    for (const town of names)
+      assert.ok(required(entries.find((e) => e.code === code)).name.includes(town))
   }
   for (const code of ['GA', 'HY', 'CD']) {
-    assert.equal(entries.find((e) => e.code === code).kind, 'special')
+    assert.equal(entries.find((e) => e.code === code)?.kind, 'special')
     assert.deepEqual(towns(code), [])
   }
   for (const code of ['FH', 'ZN']) {
-    assert.equal(entries.find((e) => e.code === code).name, 'Svalbard')
+    assert.equal(entries.find((e) => e.code === code)?.name, 'Svalbard')
     assert.deepEqual(towns(code), ['Longyearbyen'])
   }
 })
@@ -102,8 +102,9 @@ test('former registration systems preserve every example and distinguish pre-ref
     ['g', 9, 2],
     ['ls', 10, 1],
     ['lt', 10, 3],
-  ]) {
-    const { entries, examples } = detail(key)
+  ] as const) {
+    const { entries, examples } = readDirectory(key)
+    assert.ok(examples)
     assert.equal(entries.length, codes, key)
     assert.ok(entries.every((e) => e.kind === 'historical'))
     assert.equal(examples.flatMap((g) => g.images).length, images, key)
@@ -119,22 +120,26 @@ test('former registration systems preserve every example and distinguish pre-ref
     ['PM', 'IB'],
     ['OR', 'OU'],
   ])
-    assert.deepEqual(shapes('e').find((s) => s.codes.includes(oldCode)).codes, [code, oldCode])
-  assert.equal(shapes('al').find((s) => s.codes.includes('BC')).name, 'Bajram Curri')
-  assert.equal(shapes('lt').find((s) => s.codes.includes('J')).id, 'LT-TA')
+    assert.deepEqual(required(shapes('e').find((s) => s.codes.includes(oldCode))).codes, [
+      code,
+      oldCode,
+    ])
+  assert.equal(required(shapes('al').find((s) => s.codes.includes('BC'))).name, 'Bajram Curri')
+  assert.equal(required(shapes('lt').find((s) => s.codes.includes('J'))).id, 'LT-TA')
 })
 
 test('historical towns preserve shared seats and exclude national and government series', () => {
   const stockholm = shapes('s').find((shape) => shape.name === 'Stockholm')
+  assert.ok(stockholm)
   assert.deepEqual(stockholm.codes, ['A', 'AA', 'AB', 'B', 'BA', 'BB'])
-  const sweden = detail('s').entries
-  assert.equal(sweden.find((e) => e.code === 'AB').name, 'Stockholm city')
-  assert.equal(sweden.find((e) => e.code === 'B').name, 'Stockholm County')
+  const sweden = readDirectory('s').entries
+  assert.equal(sweden.find((e) => e.code === 'AB')?.name, 'Stockholm city')
+  assert.equal(sweden.find((e) => e.code === 'B')?.name, 'Stockholm County')
 
-  const brunei = detail('bru')
-  assert.equal(brunei.examples.flatMap((group) => group.images).length, 4)
+  const brunei = readDirectory('bru')
+  assert.equal(required(brunei.examples).flatMap((group) => group.images).length, 4)
   const towns = shapes('bru')
-  assert.deepEqual(towns.find((s) => s.name === 'Kuala Belait').codes, [
+  assert.deepEqual(towns.find((s) => s.name === 'Kuala Belait')?.codes, [
     'KA',
     'KB',
     'KC',
@@ -149,11 +154,11 @@ test('historical towns preserve shared seats and exclude national and government
     mapped,
     brunei.entries.filter((e) => e.kind === 'historical' && e.code !== 'B').map((e) => e.code),
   )
-  assert.equal(brunei.entries.find((e) => e.code === 'B').kind, 'historical')
+  assert.equal(brunei.entries.find((e) => e.code === 'B')?.kind, 'historical')
   for (const code of ['B', 'BD', 'BG', 'BZ', 'KJ', 'KP', 'BAA']) assert.ok(!mapped.includes(code))
   for (const key of ['s', 'bru']) {
     for (const s of shapes(key)) {
-      const [id, , , codes] = read('./maps/places')[key][s.name]
+      const [id, , , codes] = config('places')[key][required(s.name)]
       assert.equal(s.id, String(id))
       assert.deepEqual(s.codes, codes)
     }
@@ -161,7 +166,7 @@ test('historical towns preserve shared seats and exclude national and government
 })
 
 test('official and successor references leave ordinary districts unchanged', () => {
-  const states = detail('d').entries.filter((entry) => entry.contextState)
+  const states = readDirectory('d').entries.filter((entry) => entry.contextState)
   assert.equal(new Set(states.map((entry) => entry.contextState)).size, 13)
   const districts = shapes('d')
   for (const entry of states) {
@@ -170,19 +175,23 @@ test('official and successor references leave ordinary districts unchanged', () 
     assert.ok(!districts.some((s) => s.codes.includes(entry.code)))
   }
   for (const code of ['BG', '0']) {
-    assert.equal(detail('d').entries.find((e) => e.code === code).kind, 'special')
+    assert.equal(required(readDirectory('d').entries.find((e) => e.code === code)).kind, 'special')
   }
   const austria = shapes('a').flatMap((s) => s.codes)
-  for (const entry of detail('a').entries.filter((e) => e.kind === 'historical')) {
+  for (const entry of readDirectory('a').entries.filter((e) => e.kind === 'historical')) {
     assert.ok(!austria.includes(entry.code))
-    for (const successor of entry.successors) assert.ok(austria.includes(successor))
+    for (const successor of required(entry.successors)) assert.ok(austria.includes(successor))
   }
 })
 
 test('former regions can guide lookup without assigning a code to a modern district', () => {
   const former = shapes('eth').find((s) => s.id === 'ETH-3129')
+  assert.ok(former)
   assert.deepEqual(former.codes, ['SP'])
-  assert.equal(detail('eth').entries.find((e) => e.code === former.codes[0]).kind, 'historical')
+  assert.equal(
+    required(readDirectory('eth').entries.find((e) => e.code === former.codes[0])).kind,
+    'historical',
+  )
   for (const [key, name, code] of [
     ['gh', 'Ahafo', 'BA'],
     ['gh', 'Western North', 'WR'],
@@ -196,13 +205,15 @@ test('former regions can guide lookup without assigning a code to a modern distr
     ['png', 'Western Highlands', 'H'],
   ]) {
     const shape = shapes(key).find((s) => s.name === name)
+    assert.ok(shape)
     assert.deepEqual(shape.related, [code])
     assert.deepEqual(shape.codes, [])
   }
 })
 
 test('Kosovo preserves the example gallery and shows seven zero-padded region codes', () => {
-  const { entries, examples } = detail('rks')
+  const { entries, examples } = readDirectory('rks')
+  assert.ok(examples)
   assert.equal(examples.length, 3)
   assert.ok(examples.every((category) => category.images.length))
   const markers = shapes('rks')
@@ -210,7 +221,7 @@ test('Kosovo preserves the example gallery and shows seven zero-padded region co
   assert.equal(entries.length, seats.length)
   for (const [i, name] of seats.entries()) {
     const code = '0' + (i + 1)
-    assert.equal(entries.find((e) => e.code === code).name, name + ' region')
-    assert.deepEqual(markers.find((s) => s.name === name).codes, [code])
+    assert.equal(entries.find((e) => e.code === code)?.name, name + ' region')
+    assert.deepEqual(markers.find((s) => s.name === name)?.codes, [code])
   }
 })

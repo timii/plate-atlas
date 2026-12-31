@@ -1,88 +1,12 @@
-// Run from the repository root with the public extracts listed in README.md.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { unzipSync } from 'fflate'
-import shapefile from 'shapefile'
-import { topology } from 'topojson-server'
-import { merge, mesh } from 'topojson-client'
-import { presimplify, simplify } from 'topojson-simplify'
-import polylabel from 'polylabel'
+// run with the public extracts listed in README.md
+import type { Position } from 'geojson'
+import type { LocalLayers, MapLayer } from '../../src/components/map/layers'
+import { readMap } from '../data'
+import { config, type Assignments } from './config'
+import { areaTopology, polygons, project, townLayer, type Area } from './geometry'
+import { atlas, geoFeatures, output, records, writeRegions } from './io'
 
-const directory = process.argv[2]
-if (!directory) throw new Error('Provide the directory containing the boundary extracts')
-const source = (name) => readFileSync(join(directory, name))
-const config = (name) => JSON.parse(readFileSync(new URL(name + '.json', import.meta.url)))
-const atlas = (key) => JSON.parse(readFileSync('src/data/countries/en/' + key + '.json')).entries
-const output = (key, layer) => {
-  const { shapes, ...rest } = layer
-  const rows = shapes.map((shape) => JSON.stringify(shape))
-  writeFileSync(
-    'src/data/maps/' + key + '.json',
-    JSON.stringify(rest).slice(0, -1) + ',"shapes":[\n' + rows.join(',\n') + '\n]}\n',
-  )
-  console.log(key, shapes.length, 'shapes,', new Set(shapes.flatMap((s) => s.codes)).size, 'codes')
-}
-
-async function* records(zip, stem) {
-  const entries = unzipSync(source(zip), {
-    filter: (f) => [stem + '.shp', stem + '.dbf'].some((s) => f.name.endsWith(s)),
-  })
-  const find = (ext) => Object.entries(entries).find(([name]) => name.endsWith(ext))[1]
-  const reader = await shapefile.open(find('.shp'), find('.dbf'), { encoding: 'utf-8' })
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) return
-    yield value
-  }
-}
-
-const polygons = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)
-
-// Dissolve shared edges before simplifying, then quantize to integer SVG coordinates.
-function project(features, longitudeScale) {
-  const t = topology({ areas: { type: 'FeatureCollection', features } }, 100000)
-  const [west, south, east, north] = t.bbox
-  const scale = 4000 / Math.max((east - west) * longitudeScale, north - south)
-  const point = ([x, y]) => [
-    Math.round((x - west) * longitudeScale * scale),
-    Math.round((north - y) * scale),
-  ]
-  const line = (points) =>
-    points
-      .map(point)
-      .map((pair) => pair.join(' '))
-      .join(' ')
-  const groups = new Map()
-  for (const g of t.objects.areas.geometries) {
-    const id = g.properties.id
-    if (!groups.has(id)) groups.set(id, [])
-    groups.get(id).push(g)
-  }
-  const simple = simplify(presimplify(t), 4 / (scale * scale))
-  const shapes = []
-  for (const group of groups.values()) {
-    const geometry = merge(simple, group)
-    const rings = polygons(geometry).map((p) => p.map((r) => r.map(point)))
-    const anchors = rings.map((p) => polylabel(p, 1)).sort((a, b) => b.distance - a.distance)
-    if (!anchors.length) throw new Error('Empty geometry ' + group[0].properties.id)
-    const [x, y] = anchors[0].map(Math.round)
-    const path = rings
-      .flat()
-      .map((r) => 'M' + r.map((p) => p.join(' ')).join(' ') + 'Z')
-      .join('')
-    shapes.push({ ...group[0].properties, path, x, y, r: Math.floor(anchors[0].distance) })
-  }
-  const layer = { width: point([east, south])[0], height: point([east, south])[1], shapes }
-  if (features[0].properties.state) {
-    const borders = mesh(
-      simple,
-      simple.objects.areas,
-      (a, b) => a.properties.state !== b.properties.state,
-    )
-    layer.borders = borders.coordinates.map((r) => 'M' + line(r)).join('')
-  }
-  return { layer, point }
-}
+if (!process.argv[2]) throw new Error('Provide the directory containing the boundary extracts')
 
 async function germany() {
   const assignments = config('districts')
@@ -91,10 +15,16 @@ async function germany() {
       .filter((id) => id.length === 8)
       .map((id) => id.slice(0, 5)),
   )
-  const districts = new Map()
+  const districts = new Map<string, string>()
   const features = []
   for (const stem of ['VG250_KRS', 'VG250_GEM']) {
-    for await (const f of records('de250.zip', stem)) {
+    for await (const f of records<{
+      AGS: string
+      GF: number
+      GEN: string
+      BEZ: string
+      LKZ: string
+    }>('de250.zip', stem)) {
       const { AGS, GF, GEN, BEZ, LKZ } = f.properties
       if (GF !== 4) continue
       const district = AGS.slice(0, 5)
@@ -116,8 +46,15 @@ async function germany() {
   output('d', layer)
 }
 
-async function regions(key, features, identify, groups, scale, shapeIds = {}) {
-  const byId = new Map()
+async function regions(
+  key: string,
+  features: Area[] | AsyncIterable<Area>,
+  identify: (p: Area['properties']) => string | null,
+  groups: Assignments,
+  scale: number,
+  shapeIds: Record<string, string> = {},
+) {
+  const byId = new Map<string, string>()
   for (const [code, ids] of Object.entries(groups)) {
     for (const id of ids) {
       if (byId.has(id)) throw new Error('Duplicate municipality ' + id)
@@ -136,12 +73,17 @@ async function regions(key, features, identify, groups, scale, shapeIds = {}) {
       : f.properties.shapeName || f.properties.N03_004 || f.properties.name?.replaceAll('\0', '')
     // Only the earlier Croatian schedule lists these municipalities under ŽU.
     const related =
-      key === 'hr' && !code && ['Općina Gunja', 'Općina Vrbanja'].includes(name)
+      key === 'hr' && !code && name && ['Općina Gunja', 'Općina Vrbanja'].includes(name)
         ? ['ŽU']
         : undefined
     polygons.push({
       ...f,
-      properties: { id: shapeIds[code] ?? (code || id), name, codes: code ? [code] : [], related },
+      properties: {
+        id: code ? (shapeIds[code] ?? code) : id,
+        name,
+        codes: code ? [code] : [],
+        related,
+      },
     })
   }
   if (byId.size) throw new Error('Unmatched municipality ' + [...byId.keys()][0])
@@ -149,8 +91,8 @@ async function regions(key, features, identify, groups, scale, shapeIds = {}) {
 }
 
 function locations() {
-  const world = JSON.parse(source('world.geojson')).features
-  const iso = {
+  const world = geoFeatures('world.geojson')
+  const iso: Record<string, string> = {
     s: 'SWE',
     bru: 'BRN',
     al: 'ALB',
@@ -165,41 +107,22 @@ function locations() {
   }
   for (const [key, places] of Object.entries(config('places'))) {
     const country = world.find((f) => f.properties.ADM0_A3 === iso[key])
+    if (!country) throw new Error('Missing outline for ' + key)
     // Include Svalbard at its actual latitude. Exclude Jan Mayen and Bouvet Island.
     const coordinates = polygons(country.geometry).filter(
       (p) => key !== 'n' || (p[0][0][1] > 57 && p[0][0][0] > 0),
     )
-    const geometry = { type: 'MultiPolygon', coordinates }
-    const latitudes = Object.values(places).map((p) => p[2])
-    const latitude = (Math.max(...latitudes) + Math.min(...latitudes)) / 2
-    const { layer, point } = project(
-      [{ type: 'Feature', geometry, properties: { id: key, codes: [] } }],
-      Math.cos((latitude * Math.PI) / 180),
-    )
-    const outline = layer.shapes[0].path
-    const shapes = Object.entries(places).map(([name, [geoname, lon, lat, codes]]) => {
-      const [x, y] = point([lon, lat])
-      return { id: String(geoname), name, codes, x, y, r: 0 }
-    })
-    output(key, { ...layer, outline, shapes })
+    const feature: Area = { ...country, geometry: { type: 'MultiPolygon', coordinates } }
+    output(key, townLayer(feature, key, places))
   }
-}
-
-function writeRegions(key, layers) {
-  const dir = 'src/data/subregions'
-  mkdirSync(dir, { recursive: true })
-  const lines = Object.entries(layers).map(
-    ([id, layer]) => JSON.stringify(id) + ':' + JSON.stringify(layer),
-  )
-  writeFileSync(join(dir, key + '.json'), '{\n' + lines.join(',\n') + '\n}\n')
 }
 
 function poland() {
   const assignments = config('powiats')
-  const features = JSON.parse(source('powiaty.json')).features
+  const features = geoFeatures('powiaty.json')
   // The first two TERYT digits identify the voivodeship.
   const prefixes = ['D', 'C', 'L', 'F', 'E', 'K', 'W', 'O', 'R', 'B', 'G', 'S', 'T', 'N', 'P', 'Z']
-  const layers = {}
+  const layers: LocalLayers = {}
   for (const [index, prefix] of prefixes.entries()) {
     const counties = features
       .filter((f) => Number(f.properties.JPT_KOD_JE.slice(0, 2)) === (index + 1) * 2)
@@ -216,19 +139,10 @@ function poland() {
   writeRegions('pl', layers)
 }
 
-function townLayer(feature, prefix, places, scale) {
-  const { layer, point } = project([{ ...feature, properties: { id: prefix, codes: [] } }], scale)
-  const shapes = Object.entries(places[prefix]).map(([name, [id, lon, lat, codes]]) => {
-    const [x, y] = point([lon, lat])
-    return { id: String(id), name, codes, x, y, r: 0 }
-  })
-  return { ...layer, outline: layer.shapes[0].path, shapes }
-}
-
 function localOutlines() {
   const places = config('child-places')
-  const { features } = JSON.parse(source('NPL.geojson'))
-  const layers = {}
+  const features = geoFeatures('NPL.geojson')
+  const layers: LocalLayers = {}
   // The survey uses the provisional names Biratnagar and Janakpur.
   for (const [prefix, province] of Object.entries({
     KOSHI: 'Biratnagar',
@@ -238,21 +152,19 @@ function localOutlines() {
   })) {
     const feature = features.find((f) => f.properties.shapeName === province)
     if (!feature) throw new Error('Missing province ' + province)
-    layers[prefix] = townLayer(feature, prefix, places, 0.88)
+    layers[prefix] = townLayer(feature, prefix, places[prefix], 0.88)
   }
   writeRegions('nep', layers)
 
-  const hebron = JSON.parse(source('PSE.geojson')).features.find(
-    (f) => f.properties.shapeISO === 'PS-HBN',
-  )
+  const hebron = geoFeatures('PSE.geojson').find((f) => f.properties.shapeISO === 'PS-HBN')
   if (!hebron) throw new Error('Missing Hebron governorate')
-  writeRegions('ps', { L: townLayer(hebron, 'L', places, 0.85) })
+  writeRegions('ps', { L: townLayer(hebron, 'L', places.L, 0.85) })
 }
 
 async function localTowns() {
   const places = config('child-places')
   // The atlas keys identify registration groups. ISO codes select the context outline.
-  const regions = {
+  const regions: Record<string, [string, string, number]> = {
     'MY-02': ['mal', 'K', 1],
     'MY-12': ['mal', 'S', 1],
     'MY-13': ['mal', 'Q', 1],
@@ -280,13 +192,13 @@ async function localTowns() {
     'ID-JT': ['ri', 'IDN-1224', 0.99],
     'ID-JB': ['ri', 'IDN-1223', 0.99],
   }
-  const layers = {}
+  const layers: Record<string, LocalLayers> = {}
   for await (const f of records('ne.zip', 'ne_10m_admin_1_states_provinces')) {
     const region = regions[f.properties.iso_3166_2?.replaceAll('\0', '')]
     if (!region) continue
     const [key, prefix, scale] = region
     layers[key] ??= {}
-    layers[key][prefix] = townLayer(f, prefix, places, scale)
+    layers[key][prefix] = townLayer(f, prefix, places[prefix], scale)
   }
   for (const [key, prefix] of Object.values(regions)) {
     if (!layers[key]?.[prefix]) throw new Error('Missing regional outline ' + prefix)
@@ -313,9 +225,7 @@ const myanmarRegions = {
 }
 
 function townships() {
-  const file = 'mmr_admin3.geojson'
-  const extract = unzipSync(source('mmr.zip'), { filter: (f) => f.name === file })
-  const districts = JSON.parse(new TextDecoder().decode(extract[file])).features
+  const districts = geoFeatures('mmr_admin3.geojson', 'mmr.zip')
   const assignments = new Map([
     ['MMR.013.002.011', 'YGN-13'],
     ['MMR.013.004.011', 'YGN-38'],
@@ -335,7 +245,7 @@ function townships() {
     ['MMR.014.001.001', 'SHN-18'],
     ['MMR.006.001.001', 'TNI-3'],
   ])
-  const layers = {}
+  const layers: LocalLayers = {}
   for (const [prefix, provinces] of Object.entries(myanmarRegions)) {
     // Keep the rest of the region as context without inferring any township numbers.
     const features = districts.filter((f) => provinces.includes(f.properties.adm1_pcode))
@@ -355,7 +265,7 @@ function townships() {
       }
     }
     // Frame the documented townships so distant islands do not shrink the targets.
-    const points = shapes.flatMap((s) => [...s.path.matchAll(/(\d+) (\d+)/g)])
+    const points = shapes.flatMap((s) => [...(s.path ?? '').matchAll(/(\d+) (\d+)/g)])
     const xs = points.map((m) => Number(m[1]))
     const ys = points.map((m) => Number(m[2]))
     const left = Math.min(...xs)
@@ -363,19 +273,18 @@ function townships() {
     const width = Math.max(...xs) - left
     const height = Math.max(...ys) - top
     const pad = Math.round(Math.max(width, height) * 0.3)
-    const frame = [left - pad, top - pad, width + 2 * pad, height + 2 * pad]
-    const outline = layer.shapes.find((shape) => shape.id === 'context').path
+    const frame: MapLayer['frame'] = [left - pad, top - pad, width + 2 * pad, height + 2 * pad]
+    const outline = layer.shapes.find((shape) => shape.id === 'context')?.path
+    if (!outline) throw new Error('Missing township context ' + prefix)
     layers[prefix] = { ...layer, shapes, outline, frame }
   }
   writeRegions('mya', layers)
 }
 
 async function capitals() {
-  const file = 'mmr_admin1.geojson'
-  const extract = unzipSync(source('mmr.zip'), { filter: (f) => f.name === file })
   await regions(
     'mya',
-    JSON.parse(new TextDecoder().decode(extract[file])).features,
+    geoFeatures('mmr_admin1.geojson', 'mmr.zip'),
     (p) => p.adm1_pcode,
     myanmarRegions,
     0.94,
@@ -388,7 +297,8 @@ async function capitals() {
   )
 
   // Reuse the rectangular projection of the existing Natural Earth layers.
-  const places = {
+  type Town = [name: string, id: number, lon: number, lat: number, codes: string[]]
+  const places: Record<string, [string, Town[]]> = {
     BLZ: [
       'bh',
       [
@@ -464,27 +374,25 @@ async function capitals() {
       ],
     ],
   }
-  const countries = new Map(Object.keys(places).map((iso) => [iso, []]))
+  const countries = new Map<string, Area[]>(Object.keys(places).map((iso) => [iso, []]))
   for await (const f of records('ne.zip', 'ne_10m_admin_1_states_provinces')) {
     countries.get(f.properties.adm0_a3)?.push(f)
   }
   // The regional view uses only three of the source governorates for its extent.
+  const iraq = countries.get('IRQ')
+  if (!iraq) throw new Error('Missing Iraqi governorates')
   countries.set(
     'Kurdistan',
-    countries
-      .get('IRQ')
-      .filter((f) =>
-        ['IQ-AR', 'IQ-DA', 'IQ-SU'].includes(f.properties.iso_3166_2.replaceAll('\0', '')),
-      ),
+    iraq.filter((f) =>
+      ['IQ-AR', 'IQ-DA', 'IQ-SU'].includes(f.properties.iso_3166_2.replaceAll('\0', '')),
+    ),
   )
   places.Kurdistan = ['irq kr', places.IRQ[1]]
   for (const [iso, features] of countries) {
     const [key, towns] = places[iso]
-    const layer = JSON.parse(readFileSync('src/data/maps/' + key + '.json'))
-    const [west, south, east, north] = topology({
-      areas: { type: 'FeatureCollection', features },
-    }).bbox
-    const point = ([lon, lat]) => [
+    const layer = readMap(key)
+    const [west, south, east, north] = areaTopology(features).bounds
+    const point = ([lon, lat]: Position) => [
       Math.round((layer.width * (lon - west)) / (east - west)),
       Math.round((layer.height * (north - lat)) / (north - south)),
     ]
@@ -495,7 +403,7 @@ async function capitals() {
         [2, 'Berane and Petnjica', ['BA', 'PT']],
         [3, 'Plav and Gusinje', ['PL', 'GS']],
         [11, 'Podgorica, Tuzi and Zeta', ['PG', 'TZ', 'ZT']],
-      ]) {
+      ] as const) {
         Object.assign(layer.shapes[index], { codes: [], name, related })
       }
     }
@@ -505,6 +413,7 @@ async function capitals() {
         (feature) => feature.properties.iso_3166_2.replaceAll('\0', '') === 'BZ-BZ',
       )
       const target = layer.shapes.find((shape) => shape.codes.includes('BZ'))
+      if (!district || !target) throw new Error('Missing Belize district')
       target.path = polygons(district.geometry)
         .flat()
         .map((ring) => 'M' + ring.map(point).flat().join(' ') + 'Z')
@@ -521,15 +430,15 @@ async function capitals() {
 }
 
 if (process.argv[3] === '--districts') {
-  const { districts, mongolia } = await import('./districts.js')
-  await districts(records, project, output, atlas)
-  writeRegions('mgl', mongolia(source, project, output, townLayer, config('child-places')))
+  const { districts, mongolia } = await import('./districts')
+  await districts()
+  writeRegions('mgl', mongolia(config('child-places')))
 } else if (process.argv[3] === '--provinces') {
-  const { provinceUpdates } = await import('./boundaries.js')
-  provinceUpdates(source, project, atlas, output)
+  const { provinceUpdates } = await import('./boundaries')
+  provinceUpdates()
 } else if (process.argv[3] === '--boundaries') {
-  const { boundaries } = await import('./boundaries.js')
-  await boundaries(source, records, project, atlas, output)
+  const { boundaries } = await import('./boundaries')
+  await boundaries()
 } else if (process.argv[3] === '--island-states') {
   // Match printed state names directly. Hatohobei has no general passenger series.
   for (const [key, iso] of [
@@ -562,33 +471,21 @@ if (process.argv[3] === '--districts') {
 } else if (process.argv[3] === '--capitals') {
   await capitals()
 } else if (process.argv[3] === '--morocco') {
-  const { morocco } = await import('./morocco.js')
-  morocco(source, project, writeRegions, config)
+  const { morocco } = await import('./morocco')
+  morocco()
 } else if (process.argv[3] === '--china') {
-  const { china } = await import('./china.js')
-  await china(records, project, writeRegions, config, atlas)
+  const { china } = await import('./china')
+  await china()
 } else if (process.argv[3] === '--vietnam') {
-  const { vietnam } = await import('./vietnam.js')
-  await vietnam(records, project, output, atlas)
+  const { vietnam } = await import('./vietnam')
+  await vietnam()
 } else if (process.argv[3] === '--austria') {
-  const { austria } = await import('./austria.js')
-  austria(source, project, output)
+  const { austria } = await import('./austria')
+  austria()
 } else if (process.argv[3] === '--balkans') {
   await croatia()
-  await regions(
-    'srb',
-    JSON.parse(source('SRB.geojson')).features,
-    (p) => p.shapeName,
-    config('srb'),
-    0.72,
-  )
-  await regions(
-    'slo',
-    JSON.parse(source('UPRAVNE_ENOTE.geojson')).features,
-    (p) => p.NAZIV,
-    config('slo'),
-    0.69,
-  )
+  await regions('srb', geoFeatures('SRB.geojson'), (p) => p.shapeName, config('srb'), 0.72)
+  await regions('slo', geoFeatures('UPRAVNE_ENOTE.geojson'), (p) => p.NAZIV, config('slo'), 0.69)
   await regions(
     'nmk',
     records('ne.zip', 'ne_10m_admin_1_states_provinces'),
@@ -602,7 +499,7 @@ if (process.argv[3] === '--districts') {
 } else {
   await germany()
   await croatia()
-  await regions('j', JSON.parse(source('jp.geojson')).features, (p) => p.N03_007, config('j'), 0.8)
+  await regions('j', geoFeatures('jp.geojson'), (p) => p.N03_007, config('j'), 0.8)
   await regions(
     'bht',
     records('ne.zip', 'ne_10m_admin_1_states_provinces'),
@@ -620,11 +517,5 @@ if (process.argv[3] === '--districts') {
 }
 
 function croatia() {
-  return regions(
-    'hr',
-    JSON.parse(source('hr.geojson')).features,
-    (p) => p.shapeID,
-    config('hr'),
-    0.71,
-  )
+  return regions('hr', geoFeatures('hr.geojson'), (p) => p.shapeID, config('hr'), 0.71)
 }

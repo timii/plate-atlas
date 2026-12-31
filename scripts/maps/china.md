@@ -1,6 +1,6 @@
 # Chinese registration localities
 
-Run `node scripts/maps/generate.js path/to/extracts --china` with the [Natural Earth Admin 1 extract](README.md) named `ne.zip`. Run `node --test scripts/china.test.js` after rebuilding.
+Run `npm run generate:map -- path/to/extracts --china` with the [Natural Earth Admin 1 extract](README.md) named `ne.zip`. Run `npm test -- china.test.ts` after rebuilding.
 
 The atlas supplies the registration names and series. Match cities against the [GeoNames cities500 extract](https://download.geonames.org/export/dump/cities500.zip) for China. Check the province, the local name or its transliteration, alternate spellings and the place type. Administrative seats may be listed below the prefecture level in GeoNames. For example, use the Pu'er record at Simao (1794209) rather than the town in the northeast of Yunnan. For Taizhou in Jiangsu use 泰州, not 台州 in Zhejiang.
 

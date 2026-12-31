@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
-import { test } from 'node:test'
-import { codeCoverage, countCoverage } from '../src/components/map/coverage.js'
+import { test } from 'vitest'
+import { codeCoverage, countCoverage } from '../src/components/map/coverage'
+import { normalizeCountryCode } from '../src/utils/favoriteStorage'
+import { files, readDirectory, readDetails, readLayers, readMap, overview, required } from './data'
 
-const data = (file) => new URL('../src/data/' + file, import.meta.url)
-const read = (file) => JSON.parse(readFileSync(data(file + '.json'), 'utf8'))
-const files = (dir) => readdirSync(data(dir)).map((file) => file.replace(/\.json$/, ''))
-const keys = read('current-license-plates').countries.map(({ code }) =>
-  code.toLowerCase().replace(/\?$/, ''),
-)
+const keys = overview().countries.map(({ code }) => normalizeCountryCode(code))
 const subregions = files('subregions')
 
 test('country index, examples and regional layers stay in sync', () => {
@@ -23,7 +19,7 @@ test('country index, examples and regional layers stay in sync', () => {
   )
   const mapped = files('maps').filter((k) => k !== 'world')
   for (const key of keys) {
-    const details = read('countries/en/' + key)
+    const details = readDetails(key)
     assert.equal(mapped.includes(key), !Array.isArray(details), key)
     if (Array.isArray(details)) {
       assert.ok(details.length && details.every((category) => category.images.length), key)
@@ -45,21 +41,21 @@ test('country index, examples and regional layers stay in sync', () => {
   for (const key of subregions) assert.ok(mapped.includes(key), key)
 })
 
-test('each local code opens exactly one parent and each child shape belongs to that group', (t) => {
+test('each local code opens exactly one parent and each child shape belongs to that group', () => {
   let total = 0,
     located = 0,
     blanks = 0,
     groupsSeen = 0
   for (const key of keys) {
-    const details = read('countries/en/' + key)
+    const details = readDetails(key)
     if (Array.isArray(details)) continue
     const entries = new Set(details.entries.map((e) => e.code))
-    const country = read('maps/' + key)
+    const country = readMap(key)
     const { shapes } = country
     const groups = details.groups ?? {}
-    const layers = subregions.includes(key) ? read('subregions/' + key) : {}
+    const layers = subregions.includes(key) ? readLayers(key) : {}
     const root = new Set(shapes.flatMap((s) => s.codes))
-    const children = new Set()
+    const children = new Set<string>()
     const direct = new Set(root)
     for (const shape of shapes) {
       if (shape.prefix) assert.ok(Object.hasOwn(groups, shape.prefix), key)
@@ -87,7 +83,7 @@ test('each local code opens exactly one parent and each child shape belongs to t
       }
     }
     for (const layer of [country, ...Object.values(layers)]) {
-      const routes = new Set()
+      const routes = new Set<string>()
       for (const [i, shape] of layer.shapes.entries()) {
         const id = shape.id ?? shape.prefix ?? String(i)
         assert.ok(!routes.has(id), key + '/' + id)
@@ -110,7 +106,7 @@ test('each local code opens exactly one parent and each child shape belongs to t
     total += coverage.size
     located += direct.size
   }
-  t.diagnostic(
+  console.info(
     `${total} codes, ${located} located, ${groupsSeen} groups, ${blanks} unassigned outlines`,
   )
   // Investigate losses before updating these floors. A new unverified outline may be intentional.
@@ -118,51 +114,51 @@ test('each local code opens exactly one parent and each child shape belongs to t
 })
 
 test('Russian-issued codes retain their history and leave the Ukrainian series intact', () => {
-  const regions = read('maps/rus').shapes
+  const regions = readMap('rus').shapes
   assert.deepEqual(
     regions.filter((s) => s.codes.includes('82')).map((s) => s.id),
     ['RUS-283'],
   )
-  assert.deepEqual(regions.find((s) => s.id === 'RUS-5482').codes, ['92'])
+  assert.deepEqual(regions.find((s) => s.id === 'RUS-5482')?.codes, ['92'])
   assert.ok(regions.some((s) => s.codes.includes('41')))
-  const entries = read('countries/en/rus').entries
-  assert.match(entries.find((e) => e.code === '82').name, /Crimea, Ukraine.*Koryak/)
-  assert.match(entries.find((e) => e.code === '92').name, /Sevastopol, Ukraine/)
-  const ukraine = read('maps/ua').shapes.flatMap((s) => s.codes)
+  const entries = readDirectory('rus').entries
+  assert.match(required(entries.find((e) => e.code === '82')).name, /Crimea, Ukraine.*Koryak/)
+  assert.match(required(entries.find((e) => e.code === '92')).name, /Sevastopol, Ukraine/)
+  const ukraine = readMap('ua').shapes.flatMap((s) => s.codes)
   for (const code of ['AK', 'MA', 'TK', 'MK', 'CH', 'IH', 'OH', 'PH'])
     assert.ok(ukraine.includes(code))
 })
 
 test('shared series and town references do not imply district-wide coverage', () => {
-  const libya = read('maps/lar')
+  const libya = readMap('lar')
   assert.ok(libya.outline && libya.shapes.every((s) => !s.path))
   const locations = new Map(libya.shapes.map((s) => [s.codes[0], s.name]))
-  assert.equal(locations.size, read('countries/en/lar').entries.length)
+  assert.equal(locations.size, readDirectory('lar').entries.length)
   assert.equal(locations.get('11'), 'Brak')
   assert.equal(locations.get('37'), 'Tiji')
   assert.equal(locations.get('45'), 'Jarjar Ummah')
   assert.equal(locations.get('55'), 'Tamsan')
-  const towns = read('maps/bh').shapes.filter((s) => !s.path)
+  const towns = readMap('bh').shapes.filter((s) => !s.path)
   assert.equal(towns.length, 8)
-  assert.equal(towns.find((s) => s.codes.includes('SE')).id, '3581143')
-  assert.equal(towns.find((s) => s.codes.includes('SP')).id, '3581164')
-  const shared = read('maps/n').shapes.filter((s) => s.codes.includes('BL'))
+  assert.equal(towns.find((s) => s.codes.includes('SE'))?.id, '3581143')
+  assert.equal(towns.find((s) => s.codes.includes('SP'))?.id, '3581164')
+  const shared = readMap('n').shapes.filter((s) => s.codes.includes('BL'))
   assert.deepEqual(
     shared.map((s) => s.name),
     ['Asker', 'Bærum'],
   )
   assert.deepEqual(shared[0].codes, shared[1].codes)
   assert.equal(shared[0].codes.length, 13)
-  const delhi = read('subregions/ind').DL.shapes
+  const delhi = readLayers('ind').DL.shapes
   assert.equal(delhi.length, 13)
-  assert.deepEqual(delhi.find((s) => s.name === 'Rohini').codes, ['DL-11', 'DL-13'])
-  assert.deepEqual(delhi.find((s) => s.name === 'Burari').codes, ['DL-12'])
+  assert.deepEqual(delhi.find((s) => s.name === 'Rohini')?.codes, ['DL-11', 'DL-13'])
+  assert.deepEqual(delhi.find((s) => s.name === 'Burari')?.codes, ['DL-12'])
   assert.deepEqual(
     delhi.filter((s) => s.codes.includes('DL-02')).map((s) => s.name),
     ['Jam Nagar House', 'Kirby Place'],
   )
-  assert.ok(!delhi.some((s) => ['Vasant Vihar', 'Surajmal Vihar'].includes(s.name)))
-  assert.equal(delhi.find((s) => s.codes.includes('DL-11')).name, 'Rohini')
+  assert.ok(!delhi.some((s) => ['Vasant Vihar', 'Surajmal Vihar'].includes(s.name ?? '')))
+  assert.equal(delhi.find((s) => s.codes.includes('DL-11'))?.name, 'Rohini')
 })
 
 test('a local series can differ from its parent and a grouping need not claim an issuing border', () => {
@@ -180,19 +176,19 @@ test('a local series can differ from its parent and a grouping need not claim an
     ['ma', '96644757B69656421663665', '72'],
     ['ri', 'IDN-1233', 'M'],
     ['za', 'WP', 'CCT'],
-  ]) {
-    assert.ok(read('countries/en/' + key).groups[parent].includes(code))
-    assert.ok(!read('maps/' + key).shapes.some((s) => s.codes.includes(code)))
+  ] as const) {
+    assert.ok(required(readDirectory(key).groups)[parent].includes(code))
+    assert.ok(!readMap(key).shapes.some((s) => s.codes.includes(code)))
   }
-  const { shapes } = read('subregions/ind').MH
-  assert.equal(shapes.find((s) => s.codes.includes('MH-12')).name, 'Pune')
-  assert.deepEqual(shapes.find((s) => s.name === 'Mumbai').codes, ['MH-01', 'MH-02', 'MH-03'])
+  const { shapes } = readLayers('ind').MH
+  assert.equal(shapes.find((s) => s.codes.includes('MH-12'))?.name, 'Pune')
+  assert.deepEqual(shapes.find((s) => s.name === 'Mumbai')?.codes, ['MH-01', 'MH-02', 'MH-03'])
   assert.ok(shapes.every((s) => !s.path))
 })
 
 test('Greek islands and split prefectures use separate towns and keep special series off the map', () => {
-  const { shapes } = read('maps/gr')
-  const towns = (code) => shapes.filter((s) => s.codes.includes(code)).map((s) => s.name)
+  const { shapes } = readMap('gr')
+  const towns = (code: string) => shapes.filter((s) => s.codes.includes(code)).map((s) => s.name)
   assert.deepEqual(towns('ΑΧ'), ['Patras'])
   for (const code of ['ΖΕ', 'ΖΙ', 'ΖΟ']) assert.deepEqual(towns(code), ['Athens'])
   assert.deepEqual(towns('NX'), ['Thessaloniki'])
@@ -202,7 +198,7 @@ test('Greek islands and split prefectures use separate towns and keep special se
   assert.deepEqual(towns('ΜΤ'), ['Mytilene'])
   assert.deepEqual(towns('ΜΕ'), ['Messolonghi'])
   assert.deepEqual(towns('ΑΙ'), ['Agrinio'])
-  const special = read('countries/en/gr').entries.filter((e) => !towns(e.code).length)
+  const special = readDirectory('gr').entries.filter((e) => !towns(e.code).length)
   assert.deepEqual(
     special.map((e) => e.code),
     ['EK', 'ΙΑ', 'ΝΧ', 'ΤΑ'],
@@ -211,8 +207,8 @@ test('Greek islands and split prefectures use separate towns and keep special se
 })
 
 test('local towns stay within their group and do not claim registration boundaries', () => {
-  const towns = (key, group, code) =>
-    read('subregions/' + key)
+  const towns = (key: string, group: string, code: string) =>
+    readLayers(key)
       [group].shapes.filter((s) => !s.path && s.codes.includes(code))
       .map((s) => s.name)
   assert.deepEqual(towns('ind', 'KL', 'KL-05'), ['Kottayam'])
@@ -223,7 +219,7 @@ test('local towns stay within their group and do not claim registration boundari
   assert.deepEqual(towns('nep', 'SUDURPASHCHIM', 'SUDURPASHCHIM 03'), ['Dipayal'])
   assert.deepEqual(towns('ps', 'L', 'N'), ['Yatta'])
   assert.deepEqual(towns('wan', 'RIVERS', 'NCH'), ['Ogale'])
-  assert.equal(new Set(read('subregions/wan').RIVERS.shapes.flatMap((s) => s.codes)).size, 23)
+  assert.equal(new Set(readLayers('wan').RIVERS.shapes.flatMap((s) => s.codes)).size, 23)
   assert.deepEqual(towns('ind', 'MH', 'MH-48'), ['Virar'])
   assert.deepEqual(towns('wan', 'LAGOS', 'KJA'), ['Ikeja'])
   assert.deepEqual(towns('wan', 'LAGOS', 'EKY'), ['Ikoyi'])
@@ -239,19 +235,19 @@ test('local towns stay within their group and do not claim registration boundari
 })
 
 test('only documented Myanmar townships are selectable inside the regional outline', () => {
-  const layers = read('subregions/mya')
-  const entries = read('countries/en/mya').entries
-  const townships = {}
+  const layers = readLayers('mya')
+  const entries = readDirectory('mya').entries
+  const townships: Record<string, string> = {}
   assert.equal(Object.keys(layers).length, 15)
   for (const [prefix, layer] of Object.entries(layers)) {
-    assert.ok(layer.outline && layer.frame.length === 4)
+    assert.ok(layer.outline && layer.frame?.length === 4)
     for (const shape of layer.shapes) {
       const [code] = shape.codes
       assert.equal(shape.codes.length, 1)
       assert.ok(code.startsWith(prefix + '-'))
       assert.ok(!townships[code])
-      assert.ok(entries.find((e) => e.code === code).alias)
-      townships[code] = shape.name
+      assert.ok(entries.find((e) => e.code === code)?.alias)
+      townships[code] = required(shape.name)
     }
   }
   assert.deepEqual(townships, {
@@ -276,8 +272,8 @@ test('only documented Myanmar townships are selectable inside the regional outli
 })
 
 test('Senegal decree codes share a region with directory variants and leave departments open', () => {
-  const regions = read('maps/sn')
-  const details = read('countries/en/sn')
+  const regions = readMap('sn')
+  const details = readDirectory('sn')
   for (const [code, variant] of [
     ['DL', 'DB'],
     ['KF', 'KA'],
@@ -285,6 +281,7 @@ test('Senegal decree codes share a region with directory variants and leave depa
     ['SD', 'SE'],
   ]) {
     const shape = regions.shapes.find((s) => s.codes.includes(variant))
+    assert.ok(shape)
     assert.deepEqual(shape.codes, [code, variant])
   }
   const coverage = codeCoverage(details, regions, {})
@@ -292,12 +289,8 @@ test('Senegal decree codes share a region with directory variants and leave depa
 })
 
 test('coverage distinguishes missing geography from references and special plates', () => {
-  const report = (key) =>
-    codeCoverage(
-      read('countries/en/' + key),
-      read('maps/' + key),
-      subregions.includes(key) ? read('subregions/' + key) : {},
-    )
+  const report = (key: string) =>
+    codeCoverage(readDirectory(key), readMap(key), subregions.includes(key) ? readLayers(key) : {})
   assert.equal(report('uk').has('NF'), false)
   const france = report('f')
   assert.equal(france.size, 101)
@@ -314,5 +307,5 @@ test('coverage distinguishes missing geography from references and special plate
   assert.equal(report('n').get('BL'), 'marker')
   assert.equal(report('lar').get('11'), 'marker')
   assert.equal(report('ma').get('89'), 'unresolved')
-  assert.equal(countCoverage(report('nep'), read('countries/en/nep').groups.KOSHI).marker, 6)
+  assert.equal(countCoverage(report('nep'), required(readDirectory('nep').groups).KOSHI).marker, 6)
 })

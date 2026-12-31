@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
+import { EventEmitter, once } from 'node:events'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname } from 'node:path'
-import { chromium, webkit } from 'playwright'
+import { chromium, webkit, type BrowserType } from 'playwright'
 
 const dist = new URL('../dist/', import.meta.url)
 const scope = '/plate-atlas/'
-const types = {
+const types: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.css': 'text/css',
@@ -16,15 +17,14 @@ const types = {
 
 // hold the last file so the browser has to display progress before offering a reload
 let release = 1
-let finishDownload
-let lastFile
+let lastFile: ReturnType<typeof once> | undefined
 const extraFiles = Array.from({ length: 6 }, (_, index) => ({
   url: `update-${index}.js`,
   revision: '3',
 }))
 
 const server = createServer(async (req, res) => {
-  const { pathname } = new URL(req.url, 'http://localhost')
+  const { pathname } = new URL(req.url ?? '/', 'http://localhost')
   if (!pathname.startsWith(scope)) return res.writeHead(404).end()
   const file = pathname.slice(scope.length).replaceAll('%20', ' ') || 'index.html'
   if (!/^[\w./ -]+$/.test(file) || file.startsWith('/')) return res.writeHead(404).end()
@@ -32,7 +32,7 @@ const server = createServer(async (req, res) => {
     if (extraFiles.some(({ url }) => url === file)) {
       return res.writeHead(200, { 'Content-Type': types['.js'] }).end('// updated')
     }
-    let body = await readFile(new URL(file, dist))
+    let body: Buffer | string = await readFile(new URL(file, dist))
     if (file === 'sw.js') {
       const entries = [
         ...(release === 3 ? extraFiles : []),
@@ -60,9 +60,10 @@ const server = createServer(async (req, res) => {
   }
 })
 
-async function testUpdates(engine) {
+async function testUpdates(engine: BrowserType) {
   release = 1
   const browser = await engine.launch()
+  const download = new EventEmitter()
   try {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -71,11 +72,13 @@ async function testUpdates(engine) {
     })
     const page = await context.newPage()
     page.setDefaultTimeout(20000)
-    const errors = []
+    const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
-    const button = (name) => page.getByRole('button', { name, exact: true })
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
     const notice = page.getByRole('complementary', { name: 'App update' })
-    const url = `http://127.0.0.1:${server.address().port}${scope}`
+    const address = server.address()
+    assert.ok(address && typeof address !== 'string')
+    const url = `http://127.0.0.1:${address.port}${scope}`
 
     await page.goto(url)
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
@@ -108,7 +111,7 @@ async function testUpdates(engine) {
     const image = page.locator('.detail-examples img').first()
     await image.waitFor()
     const src = await image.getAttribute('src')
-    assert.ok(migrated.includes(new URL(src, url).href))
+    assert.ok(src && migrated.includes(new URL(src, url).href))
     await page.evaluate(() => localStorage.setItem('plate-atlas:favorites:v1', '["bru"]'))
 
     release++
@@ -131,14 +134,12 @@ async function testUpdates(engine) {
     // let the dialog finish opening before the automatic check can see the next release
     await button('Check for updates').click({ trial: true })
     release++
-    lastFile = new Promise((resolve) => {
-      finishDownload = resolve
-    })
+    lastFile = once(download, 'finish')
     await button('Check for updates').click()
     await page.getByRole('progressbar', { name: '6 of 7 files' }).waitFor()
     assert.equal(await button('Check for updates').isDisabled(), true)
     assert.equal(await notice.count(), 0)
-    finishDownload()
+    download.emit('finish')
     await page.getByText('Update ready', { exact: true }).waitFor()
     assert.equal(await page.getByRole('progressbar').count(), 0)
     await button('Close the about dialog').click()
@@ -149,17 +150,19 @@ async function testUpdates(engine) {
     await image.waitFor()
     await image.scrollIntoViewIfNeeded()
     await page.waitForFunction(
-      () => document.querySelector('.detail-examples img')?.naturalWidth > 0,
+      () =>
+        (document.querySelector<HTMLImageElement>('.detail-examples img')?.naturalWidth ?? 0) > 0,
     )
     assert.deepEqual(errors, [])
     console.log(engine.name(), 'passed')
   } finally {
-    finishDownload?.()
+    download.emit('finish')
     await browser.close()
   }
 }
 
-await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+server.listen(0, '127.0.0.1')
+await once(server, 'listening')
 try {
   for (const engine of [chromium, webkit]) await testUpdates(engine)
 } finally {

@@ -1,26 +1,24 @@
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
-import { test } from 'node:test'
+import { test } from 'vitest'
+import { normalizeCountryCode } from '../src/utils/favoriteStorage'
+import { files, readDirectory, readDetails, readLayers, readMap, overview, required } from './data'
+import { config } from './maps/config'
 
-const read = (file) =>
-  JSON.parse(readFileSync(new URL('../src/data/' + file, import.meta.url), 'utf8'))
-const world = read('maps/world.json')
-const countries = read('current-license-plates.json').countries.map(({ code }) =>
-  code.toLowerCase().replace(/\?$/, ''),
-)
+const world = readMap('world')
+const countries = overview().countries.map(({ code }) => normalizeCountryCode(code))
 
 test('each country has one world map target', () => {
   assert.deepEqual(world.shapes.flatMap((shape) => shape.codes).sort(), [...countries].sort())
 })
 
 test('regional boundaries reference existing plate codes', () => {
-  for (const file of readdirSync(new URL('../src/data/maps/', import.meta.url))) {
-    if (file === 'world.json') continue
+  for (const file of files('maps')) {
+    if (file === 'world') continue
 
-    assert.ok(countries.includes(file.slice(0, -5)), file)
-    const entries = read('countries/en/' + file).entries
+    assert.ok(countries.includes(file), file)
+    const entries = readDirectory(file).entries
     const codes = new Set(entries.map((area) => area.code))
-    const { shapes, width, height, outline } = read('maps/' + file)
+    const { shapes, width, height, outline } = readMap(file)
     assert.ok(
       shapes.some((shape) => shape.codes.length || shape.prefix),
       file,
@@ -41,9 +39,10 @@ test('regional boundaries reference existing plate codes', () => {
         if (!shape.codes.length && !shape.prefix) assert.ok(shape.name, file)
       }
       assert.ok(shape.x >= 0 && shape.x <= width && shape.y >= 0 && shape.y <= height, file)
-      if (shape.prefix) {
+      const prefix = shape.prefix
+      if (prefix) {
         assert.ok(
-          entries.some((area) => area.code.startsWith(shape.prefix)),
+          entries.some((area) => area.code.startsWith(prefix)),
           file,
         )
         assert.equal(shape.codes.length, 0, file)
@@ -54,22 +53,20 @@ test('regional boundaries reference existing plate codes', () => {
 })
 
 test('province outlines do not stand in for local issuing areas', () => {
-  const mapped = read('maps/ri.json').shapes.flatMap((shape) => shape.codes)
+  const mapped = readMap('ri').shapes.flatMap((shape) => shape.codes)
   assert.ok(mapped.includes('DK'))
   // Banten shares its cities with the Jakarta registration area.
   for (const code of ['A', 'M', 'L', 'AE']) assert.ok(!mapped.includes(code))
-  assert.ok(read('maps/cn.json').shapes.every((shape) => shape.prefix && !shape.codes.length))
+  assert.ok(readMap('cn').shapes.every((shape) => shape.prefix && !shape.codes.length))
 })
 
 test('every country with regional codes has a regional lookup', () => {
-  const keys = countries.filter((key) =>
-    Array.isArray(read('countries/en/' + key + '.json').entries),
-  )
+  const keys = countries.filter((key) => !Array.isArray(readDetails(key)))
   const locations = []
   for (const key of keys) {
-    const layer = read('maps/' + key + '.json')
+    const layer = readMap(key)
     if (layer.outline) {
-      assert.match(layer.outline, /^M[\d MZ]+Z$/)
+      assert.match(required(layer.outline), /^M[\d MZ]+Z$/)
       locations.push(key)
     }
   }
@@ -86,26 +83,26 @@ test('every country with regional codes has a regional lookup', () => {
     's',
     'uk',
   ])
-  assert.ok(read('countries/en/ci.json').entries.every((e) => e.kind === 'historical'))
+  assert.ok(readDirectory('ci').entries.every((e) => e.kind === 'historical'))
 })
 
 test('German city exceptions, shared districts and special plates remain distinct', () => {
-  const { shapes, borders } = read('maps/d.json')
-  const districts = JSON.parse(readFileSync(new URL('./maps/districts.json', import.meta.url)))
-  assert.match(borders, /^M/)
+  const { shapes, borders } = readMap('d')
+  const districts = config('districts')
+  assert.match(required(borders), /^M/)
   assert.equal(shapes.length, Object.keys(districts).length)
   assert.equal(new Set(shapes.map((s) => s.id)).size, shapes.length)
   for (const s of shapes) {
     assert.ok(s.state && s.name && s.primary)
     assert.equal(s.primary, s.codes[0])
-    assert.deepEqual(s.codes, districts[s.id])
+    assert.deepEqual(s.codes, districts[required(s.id)])
   }
-  const ids = (code) =>
+  const ids = (code: string) =>
     shapes
       .filter((s) => s.codes.includes(code))
       .map((s) => s.id)
       .sort()
-  for (const entry of read('countries/en/d.json').entries) {
+  for (const entry of readDirectory('d').entries) {
     assert.equal(ids(entry.code).length === 0, entry.kind === 'special', entry.code)
   }
   assert.deepEqual(ids('OS'), ['03404', '03459'])
@@ -121,27 +118,31 @@ test('German city exceptions, shared districts and special plates remain distinc
 
 test('jurisdictions and additional matches use the expected place identifiers', () => {
   for (const key of ['bht', 'j', 'hr']) {
-    const assigned = read('maps/' + key + '.json').shapes.flatMap((s) => s.codes)
+    const assigned = readMap(key).shapes.flatMap((s) => s.codes)
     assert.deepEqual(
       assigned.sort(),
-      read('countries/en/' + key + '.json')
+      readDirectory(key)
         .entries.map((e) => e.code)
         .sort(),
     )
   }
-  const codes = (key, id) => read('maps/' + key + '.json').shapes.find((s) => s.id === id).codes
+  const codes = (key: string, id: string) =>
+    required(readMap(key).shapes.find((s) => s.id === id)).codes
   assert.deepEqual(codes('afg', 'AFG-1753'), ['DYK'])
   assert.deepEqual(codes('kh', 'KHM-1787'), ['KAMPONG SPEU'])
 })
 
 test('Polish cities and counties are separate, with no guessed Warsaw or historical borders', () => {
-  const regions = read('subregions/pl.json')
-  const { groups, entries } = read('countries/en/pl.json')
-  const parents = read('maps/pl.json').shapes.map((shape) => shape.codes[0])
+  const regions = readLayers('pl')
+  const { groups, entries } = readDirectory('pl')
+  assert.ok(groups)
+  const parents = readMap('pl').shapes.map((shape) => shape.codes[0])
   assert.deepEqual(Object.keys(regions).sort(), parents.sort())
-  const assigned = new Map()
+  const assigned = new Map<string, string>()
   for (const [prefix, layer] of Object.entries(regions)) {
     for (const shape of layer.shapes) {
+      assert.ok(shape.id && shape.path)
+      assert.ok(shape.id && shape.path)
       assert.match(shape.path, /^M[\d MZ]+Z$/)
       if (!shape.codes.length) assert.ok(shape.name)
       for (const code of shape.codes) {
@@ -154,6 +155,7 @@ test('Polish cities and counties are separate, with no guessed Warsaw or histori
   assert.equal(assigned.get('KR'), '1261')
   assert.equal(assigned.get('KRA'), '1206')
   const warsaw = regions.W.shapes.find((shape) => shape.id === '1465')
+  assert.ok(warsaw)
   assert.equal(warsaw.city, 'Warsaw')
   assert.deepEqual(warsaw.codes, 'WA WB WD WE WF WH WI WJ WK WN WT WU WW WX WY AE'.split(' '))
   assert.equal(assigned.size, 439)
@@ -173,12 +175,13 @@ test('Polish cities and counties are separate, with no guessed Warsaw or histori
 })
 
 test('shared registration zones distinguish Lima and Callao from Jakarta town markers', () => {
-  const shape = (key, id) => read('maps/' + key + '.json').shapes.find((s) => s.id === id)
+  const shape = (key: string, id: string) => required(readMap(key).shapes.find((s) => s.id === id))
+  assert.ok(shape)
   assert.deepEqual(shape('rcb', 'COG-4855').codes, ['4'])
   assert.deepEqual(shape('ri', 'IDN-1227').codes, [])
   assert.deepEqual(shape('ri', 'IDN-1227').related, ['B'])
   assert.deepEqual(
-    read('maps/ri.json')
+    readMap('ri')
       .shapes.filter((s) => s.codes.includes('B'))
       .map((s) => s.name),
     ['Jakarta', 'Tangerang', 'South Tangerang', 'Bekasi', 'Depok'],
@@ -189,10 +192,10 @@ test('shared registration zones distinguish Lima and Callao from Jakarta town ma
 
 test('Locality layers contain town markers only, and Chinese codes have a single parent', () => {
   for (const key of ['mal', 'za']) {
-    const entries = read('countries/en/' + key + '.json').entries
-    for (const [prefix, layer] of Object.entries(read('subregions/' + key + '.json'))) {
-      assert.ok(read('maps/' + key + '.json').shapes.some((s) => s.codes.includes(prefix)))
-      assert.match(layer.outline, /^M[\d MZ]+Z$/)
+    const entries = readDirectory(key).entries
+    for (const [prefix, layer] of Object.entries(readLayers(key))) {
+      assert.ok(readMap(key).shapes.some((s) => s.codes.includes(prefix)))
+      assert.match(required(layer.outline), /^M[\d MZ]+Z$/)
       for (const s of layer.shapes) {
         assert.ok(s.name && s.codes.length && !s.path)
         assert.ok(s.x >= 0 && s.x <= layer.width && s.y >= 0 && s.y <= layer.height)
@@ -204,9 +207,9 @@ test('Locality layers contain town markers only, and Chinese codes have a single
       }
     }
   }
-  const provinces = read('maps/cn.json').shapes
-  for (const entry of read('countries/en/cn.json').entries) {
-    assert.equal(provinces.filter((p) => entry.code.startsWith(p.prefix)).length, 1)
+  const provinces = readMap('cn').shapes
+  for (const entry of readDirectory('cn').entries) {
+    assert.equal(provinces.filter((p) => entry.code.startsWith(required(p.prefix))).length, 1)
   }
 })
 
@@ -217,17 +220,17 @@ test('city markers keep capital codes separate from the surrounding regions', ()
     [
       'ir',
       'Tehran',
-      read('countries/en/ir.json')
+      readDirectory('ir')
         .entries.filter((e) => e.name.startsWith('Tehran City'))
         .map((e) => e.code),
     ],
-  ]) {
-    const { shapes } = read('maps/' + country + '.json')
+  ] as const) {
+    const { shapes } = readMap(country)
     const marker = shapes.find((s) => s.name === name)
     assert.ok(marker && !marker.path, name)
     assert.deepEqual(marker.codes, codes)
     assert.ok(shapes.some((s) => s.path))
-    assert.ok(!shapes.some((s) => s.path && s.codes.some((code) => codes.includes(code))))
+    assert.ok(!shapes.some((s) => s.path && codes.some((code) => s.codes.includes(code))))
     if (country === 'ir') {
       assert.equal(marker.city, name)
       assert.equal(marker.codes.length, 14)
@@ -236,7 +239,7 @@ test('city markers keep capital codes separate from the surrounding regions', ()
 })
 
 test('Naypyidaw has its own territory separate from Mandalay', () => {
-  const { shapes } = read('maps/mya.json')
+  const { shapes } = readMap('mya')
   assert.equal(shapes.length, 15)
   assert.deepEqual(shapes.find((s) => s.id === '13')?.codes, ['MDY'])
   const territory = shapes.find((s) => s.codes.includes('NPW'))
@@ -246,9 +249,10 @@ test('Naypyidaw has its own territory separate from Mandalay', () => {
 })
 
 test('Norwegian nationwide electric vehicle codes do not point to Oslo or another town', () => {
-  const { shapes } = read('maps/n.json')
-  const { entries } = read('countries/en/n.json')
+  const { shapes } = readMap('n')
+  const { entries } = readDirectory('n')
   const oslo = shapes.find((s) => s.name === 'Oslo')
+  assert.ok(oslo)
   assert.deepEqual(
     oslo.codes,
     entries.filter((e) => e.name === 'Oslo').map((e) => e.code),

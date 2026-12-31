@@ -1,6 +1,6 @@
 # Regional series checks
 
-Run `node --test scripts/series.test.js` after updating these tables. Follow the [map maintenance guide](README.md) to regenerate the layers. District and county IDs are strings, including any leading zero.
+Run `npm test -- series.test.ts` after updating these tables. Follow the [map maintenance guide](README.md) to regenerate the layers. District and county IDs are strings, including any leading zero.
 
 ## Poland
 

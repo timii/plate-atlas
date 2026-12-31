@@ -1,3 +1,6 @@
+import { records, atlas, output } from './io'
+import { project, type ShapeProperties } from './geometry'
+
 // Natural Earth adm1_code suffixes before the July 2025 mergers, grouped by the
 // resulting jurisdiction. Put the preferred series first for the map label.
 const provinces = [
@@ -37,9 +40,9 @@ const provinces = [
   ['498 502', '68 67'],
 ]
 
-export async function vietnam(records, project, output, atlas) {
+export async function vietnam() {
   const names = new Map(atlas('vn').map(({ code, name }) => [code, name]))
-  const assignments = new Map()
+  const assignments = new Map<string, ShapeProperties>()
   for (const [parts, series] of provinces) {
     const ids = parts.split(' ').map((suffix) => 'VNM-' + suffix)
     const codes = series.split(' ')

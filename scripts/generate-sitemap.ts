@@ -1,15 +1,16 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { overview } from './data'
+
 const scriptDir = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(scriptDir, '..')
-const dataPath = path.join(rootDir, 'src', 'data', 'current-license-plates.json')
 const publicDir = path.join(rootDir, 'public')
 const sitemapPath = path.join(publicDir, 'sitemap.xml')
 const siteBaseUrl = 'https://timii.github.io/plate-atlas'
 
-function escapeXml(value) {
+function escapeXml(value: string) {
   return value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -18,7 +19,7 @@ function escapeXml(value) {
     .replaceAll("'", '&apos;')
 }
 
-function formatUrlEntry(location, lastModifiedDate) {
+function formatUrlEntry(location: string, lastModifiedDate: string) {
   return [
     '  <url>',
     `    <loc>${escapeXml(location)}</loc>`,
@@ -28,7 +29,7 @@ function formatUrlEntry(location, lastModifiedDate) {
 }
 
 async function main() {
-  const currentLicensePlates = JSON.parse(await readFile(dataPath, 'utf8'))
+  const currentLicensePlates = overview()
   const lastModifiedDate = new Date(currentLicensePlates.lastUpdate).toISOString().slice(0, 10)
   const routes = [
     `${siteBaseUrl}/overview`,

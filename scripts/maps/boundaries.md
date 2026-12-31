@@ -2,7 +2,7 @@
 
 ## Rebuild
 
-Install the tools in [the map guide](README.md) and download the following archives into one directory. Keep the listed filenames. Run `node scripts/maps/generate.js path/to/extracts --boundaries` from the repository root, followed by `npm test`. The generator reuses the order of the committed shapes for existing links such as `?shape=0`. France keeps its 96 metropolitan shapes and replaces the separate overseas strip on every run.
+Install the tools in [the map guide](README.md) and download the following archives into one directory. Keep the listed filenames. Run `npm run generate:map -- path/to/extracts --boundaries` from the repository root, followed by `npm test`. The generator reuses the order of the committed shapes for existing links such as `?shape=0`. France keeps its 96 metropolitan shapes and replaces the separate overseas strip on every run.
 
 | Source archive | Edition and matching rule |
 | --- | --- |

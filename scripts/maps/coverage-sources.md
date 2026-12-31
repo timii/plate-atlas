@@ -1,6 +1,6 @@
 # Registration coverage checks
 
-Rebuild from the repository root using the tools in the [map guide](README.md). For each row below, download the linked OCHA COD-AB archive without changing its filename. Run `node scripts/maps/generate.js path/to/extracts --provinces`. Only ADM1 is read. See the [attribution and licenses](../../NOTICE.md).
+Rebuild from the repository root using the tools in the [map guide](README.md). For each row below, download the linked OCHA COD-AB archive without changing its filename. Run `npm run generate:map -- path/to/extracts --provinces`. Only ADM1 is read. See the [attribution and licenses](../../NOTICE.md).
 
 | Archive | Source | Check |
 | --- | --- | --- |

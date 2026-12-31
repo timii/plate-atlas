@@ -1,31 +1,29 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright'
+import { chromium, type Locator, type Page } from 'playwright'
+import { normalizeCountryCode } from '../../src/utils/favoriteStorage'
+import { readDirectory, readDetails, overview } from '../data'
 
 const baseURL = process.argv[2]
 if (!baseURL) throw new Error('Pass the URL of the running Vite checkout')
-const read = (file) =>
-  JSON.parse(readFileSync(new URL('../../src/data/' + file + '.json', import.meta.url), 'utf8'))
 const app = fileURLToPath(new URL('../../src/App.vue', import.meta.url)).replaceAll('\\', '/')
 const moduleText = await (await fetch(new URL('/src/App.vue', baseURL))).text()
 assert.ok(moduleText.includes(app), 'The Vite server must serve this checkout')
+
+async function boundsOf(locator: Locator) {
+  const box = await locator.boundingBox()
+  assert.ok(box, 'Expected a visible element: ' + locator)
+  return box
+}
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   const page = await browser.newPage({ baseURL, reducedMotion: 'reduce' })
   page.setDefaultTimeout(10000)
-  const errors = []
+  const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  const checkTitle = async (label) => {
-    const title = label + ' | Plate Atlas'
-    await page.waitForFunction((expected) => document.title === expected, title)
-    assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), title)
-    assert.equal(await page.locator('meta[name="twitter:title"]').getAttribute('content'), title)
-  }
-
   await page.goto('/overview')
-  await checkTitle('Countries and territories')
+  await checkTitle(page, 'Countries and territories')
   const searchInput = page.getByRole('textbox', { name: 'Search', exact: true })
   const areaLinks = page.locator('.area-detail')
   await searchInput.fill('kl 01')
@@ -50,7 +48,7 @@ try {
   await page.keyboard.press('Enter')
   await page.locator('#area-KL-01').waitFor()
   assert.equal(await page.locator('#detail-codes-search-input').inputValue(), 'KL-01')
-  assert.match(await page.locator('.plate-art').getAttribute('aria-label'), /KL-01/)
+  assert.match((await page.locator('.plate-art').getAttribute('aria-label')) ?? '', /KL-01/)
   await page.getByRole('button', { name: 'Add India to favorites' }).click()
   await page.goBack()
   assert.equal(await searchInput.inputValue(), 'kl 01')
@@ -88,11 +86,11 @@ try {
   assert.equal(await areaLinks.count(), 0)
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/overview/invalid')
-  await checkTitle('Country or territory not found')
+  await checkTitle(page, 'Country or territory not found')
   await page.goto('/map?continent=Europe')
-  await checkTitle('Europe · Map')
+  await checkTitle(page, 'Europe · Map')
   await page.goto('/map')
-  await checkTitle('World map')
+  await checkTitle(page, 'World map')
   const map = page.locator('.geography')
   for (const [width, height] of [
     [1440, 900],
@@ -121,7 +119,7 @@ try {
   await page.goto('/map/d')
   await page.locator('.areas').hover()
   await page.mouse.wheel(0, 500)
-  await page.waitForFunction(() => document.querySelector('.areas').scrollTop > 0)
+  await page.waitForFunction(() => (document.querySelector('.areas')?.scrollTop ?? 0) > 0)
   assert.equal(await page.evaluate(() => scrollY), 0)
 
   await page.goto('/map/n?area=FZ')
@@ -144,7 +142,8 @@ try {
     ['ls', 'A'],
     ['lt', 'T'],
   ]) {
-    const { examples } = read('countries/en/' + key)
+    const { examples } = readDirectory(key)
+    assert.ok(examples, key)
     await page.goto('/map/' + key + '?area=' + code)
     await page.locator('.selection').getByText('Historical series', { exact: true }).waitFor()
     await page.locator('.selection .details-link').click()
@@ -239,10 +238,10 @@ try {
     ['wan', 'KJA', 'Ikeja', 1],
     ['nep', 'BAGMATI 02', 'Gurjudhara', 1],
     ['ri', 'M', 'Madura', 4],
-  ]) {
+  ] as const) {
     await page.goto('/map/' + country + '?area=' + encodeURIComponent(code))
     await page.locator('.selection').waitFor({ state: 'attached' })
-    assert.ok((await page.locator('.selection').textContent()).includes(name), code)
+    assert.ok((await page.locator('.selection').innerText()).includes(name), code)
     // The selection can render before ResizeObserver sets the scale for labels and markers.
     await map.locator('.labels').waitFor({ state: 'attached' })
     assert.equal(await map.locator('.active .marker').count(), markers, country + '/' + code)
@@ -253,9 +252,9 @@ try {
     if (country === 'mya' || country === 'sn')
       assert.equal(await map.locator('.active path').count(), code === 'YGN-22' ? 0 : 1, code)
     if (markers > 1) {
-      const bounds = await map.boundingBox()
+      const bounds = await boundsOf(map)
       for (const point of await map.locator('.active .marker').all()) {
-        const box = await point.boundingBox()
+        const box = await boundsOf(point)
         assert.ok(box.x >= bounds.x && box.x + box.width <= bounds.x + bounds.width, code)
         assert.ok(box.y >= bounds.y && box.y + box.height <= bounds.y + bounds.height, code)
       }
@@ -343,7 +342,7 @@ try {
   for (const code of ['BVO', 'SE', 'SI']) {
     await page.goto('/map/bh')
     const marker = page.locator(`[data-code="${code}"] .marker`)
-    const box = await marker.boundingBox()
+    const box = await boundsOf(marker)
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
     assert.equal(await page.locator('.selection .plate').innerText(), code)
   }
@@ -409,7 +408,7 @@ try {
   const franceMap = /\/src\/data\/maps\/f\.json(?:\?.*)?$/
   await page.route(franceMap, (route) => route.abort())
   await page.goto('/map/f')
-  const entries = read('countries/en/f').entries.length
+  const entries = readDirectory('f').entries.length
   await page.getByText('Map unavailable. Search all ' + entries + ' entries below.').waitFor()
   assert.equal(await page.locator('.areas button').count(), entries)
   await page.unroute(franceMap)
@@ -432,12 +431,12 @@ try {
     ['n', 'Special series', 23],
     ['lar', 'Place markers', 61],
     ['ma', 'Unresolved', 1],
-  ]) {
+  ] as const) {
     await page.goto('/map/' + path)
     await page.locator('.areas button').first().waitFor({ state: 'attached' })
     await page.locator('.settings summary').click()
     const label = page.locator('.coverage').getByText(category, { exact: true })
-    assert.equal(await label.evaluate((el) => Number(el.nextElementSibling.textContent)), count)
+    assert.equal(await label.evaluate((el) => Number(el.nextElementSibling?.textContent)), count)
   }
 
   for (const [country, id, code] of [
@@ -481,7 +480,7 @@ try {
   await search.fill('AX')
   await page.locator('.areas button[data-area="ΑΧ"]').click()
   await page.waitForURL((url) => url.searchParams.get('area') === 'ΑΧ')
-  assert.match(await page.locator('.selection').textContent(), /Patras/)
+  assert.match(await page.locator('.selection').innerText(), /Patras/)
   await page.goto('/overview/gr')
   await page.locator('#detail-codes-search-input').fill('NX')
   const vehicles = await page.locator('.detail-codes .row').allTextContents()
@@ -510,7 +509,7 @@ try {
   assert.equal(await page.locator('.areas img, .examples').count(), 0)
   await page.locator('.areas [data-area="01"]').click()
   await page.waitForURL((url) => url.searchParams.get('area') === '01')
-  assert.match(await page.locator('.selection h2').textContent(), /Pristina/)
+  assert.match(await page.locator('.selection h2').innerText(), /Pristina/)
   await page.locator('.selection .example-link').click()
   await page.waitForURL(/#plate-examples$/)
   const current = page.locator('.sample-hit[data-example-area="01"]:focus')
@@ -529,7 +528,7 @@ try {
   await page.keyboard.press('Escape')
   await current.waitFor()
   // WebKit can activate a link by touch without moving focus to it.
-  await page.locator('.example-map').evaluate((link) => link.click())
+  await page.locator('.example-map').evaluate((element: HTMLElement) => element.click())
   await page.waitForURL(
     (url) => url.pathname === '/map/rks' && url.searchParams.get('area') === '01',
   )
@@ -554,13 +553,13 @@ try {
   await page.locator('#country-info.open .gallery-link:focus').waitFor()
 
   await page.goto('/overview/rks')
-  await checkTitle('Kosovo · Plate details')
+  await checkTitle(page, 'Kosovo · Plate details')
   await page.locator('#area-01').waitFor()
   assert.equal(await page.locator('.detail-examples .group').count(), 3)
   assert.equal(await page.locator('.detail-codes .row').count(), 7)
   assert.equal(await page.locator('.detail-codes .row img').count(), 0)
-  const count = await page.locator('.detail-codes .count').boundingBox()
-  const shortcut = await page.locator('.examples-link').boundingBox()
+  const count = await boundsOf(page.locator('.detail-codes .count'))
+  const shortcut = await boundsOf(page.locator('.examples-link'))
   assert.ok(shortcut.height >= 44)
   assert.ok(Math.abs(count.y + count.height / 2 - shortcut.y - shortcut.height / 2) < 1)
   await page.locator('.examples-link').click()
@@ -670,22 +669,37 @@ try {
   await page
     .locator('.sample-hit')
     .first()
-    .evaluate((button) => button.click())
+    .evaluate((element: HTMLElement) => element.click())
   await page.getByRole('button', { name: 'close preview' }).click()
   await page.locator('.sample-hit:focus').waitFor()
   await page.setViewportSize({ width: 1280, height: 720 })
 
+  const { countryCount, groupCount } = await checkMapTargets(page)
+  assert.deepEqual(errors, [])
+  console.log(`Checked ${countryCount} country targets and ${groupCount} regional groups.`)
+} finally {
+  await browser.close()
+}
+
+async function checkTitle(page: Page, label: string) {
+  const title = label + ' | Plate Atlas'
+  await page.waitForFunction((expected) => document.title === expected, title)
+  assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), title)
+  assert.equal(await page.locator('meta[name="twitter:title"]').getAttribute('content'), title)
+}
+
+async function checkMapTargets(page: Page) {
   await page.goto('/map')
-  const countries = read('current-license-plates').countries
+  const countries = overview().countries
   let groupCount = 0
   for (const country of countries) {
-    const key = country.code.toLowerCase().replace(/\?$/, '')
-    const details = read('countries/en/' + key)
+    const key = normalizeCountryCode(country.code)
+    const details = readDetails(key)
     const target = page.locator(`.geography:not(.regional) g[data-code="${key}"]`)
     // Tiny islands are also selectable from the list. Test the SVG target independently of zoom.
     await target.dispatchEvent('click')
     await page.waitForURL((url) => decodeURIComponent(url.pathname) === '/map/' + key)
-    await checkTitle(country.country + ' · Map')
+    await checkTitle(page, country.country + ' · Map')
     const examples = Array.isArray(details)
     await page.locator(examples ? '.examples' : '.areas').waitFor({ state: 'attached' })
     assert.equal(
@@ -694,7 +708,8 @@ try {
     )
     if (!examples)
       assert.equal(await page.locator('.areas button').count(), details.entries.length, key)
-    for (const [id, codes] of Object.entries(details.groups ?? {})) {
+    const groups = examples ? {} : (details.groups ?? {})
+    for (const [id, codes] of Object.entries(groups)) {
       await page.locator(`.geography g[data-region="${id}"]`).dispatchEvent('click')
       await page.waitForURL((url) => url.searchParams.get('region') === id)
       await page.locator('.region-summary').waitFor({ state: 'attached' })
@@ -708,10 +723,7 @@ try {
     }
     await page.goBack()
     await page.waitForURL('**/map')
-    await checkTitle('World map')
+    await checkTitle(page, 'World map')
   }
-  assert.deepEqual(errors, [])
-  console.log(`Checked ${countries.length} country targets and ${groupCount} regional groups.`)
-} finally {
-  await browser.close()
+  return { countryCount: countries.length, groupCount }
 }

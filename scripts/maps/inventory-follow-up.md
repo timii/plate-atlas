@@ -4,11 +4,11 @@ Run `npm run --silent coverage:map -- --json` for the current inventory. The `ex
 
 ## Current passenger series in galleries
 
-Screened the 99 remaining galleries by category, format and caption. Micronesia and Palau now have searchable state names. The other 97 retain their examples. The screening records evidence in the atlas, without assuming that silence in a caption rules out a regional system. See [the review index](inventory.js) for each country.
+Screened the 99 remaining galleries by category, format and caption. Micronesia and Palau now have searchable state names. The other 97 retain their examples. The screening records evidence in the atlas, without assuming that silence in a caption rules out a regional system. See [the review index](inventory.ts) for each country.
 
 - **Micronesia.** [State designs](https://matriculasdelmundo.com/en/micronesia.html) and [the plates in the gallery](https://www.plateshack.com/y2k/Micronesia/micronesiay2k.html) cover Chuuk, Kosrae, Pohnpei and Yap.
 - **Palau.** The [state-by-state directory](https://www.worldlicenseplates.com/world/PA_PAL2.html) documents general passenger plates for 15 states. Hatohobei has no general series in this directory. Keep its outline unassigned. The gallery's Sonsorol example dates to 2001.
-- Rebuild both with `node scripts/maps/generate.js path/to/extracts --island-states` using [Natural Earth](README.md#rebuilding-the-default-layers). Each full state name is a lookup key, as in the US directory. Do not turn ISO abbreviations into registration prefixes.
+- Rebuild both with `npm run generate:map -- path/to/extracts --island-states` using [Natural Earth](README.md#rebuilding-the-default-layers). Each full state name is a lookup key, as in the US directory. Do not turn ISO abbreviations into registration prefixes.
 - **Locality evidence.** Liberia and Haiti show jurisdiction text. Kiribati and Tuvalu have council examples. The Northern Mariana Islands need an allocation table and Zambia needs dated series ranges. A caption naming the place of issue is insufficient for assigning serials.
 - **Check current allocation.** Burkina Faso, the Bahamas, Colombia, Comoros, Eritrea, Guinea-Bissau and Somalia merit a separate check. For Burkina Faso, obtain a dated passenger schedule before combining [the earlier provincial numbers](https://libayuali.wordpress.com/2018/06/11/identification-des-plaques-de-vehicules/) and [later examples](https://globallicenseplates.com/en/countries/burkina-faso/).
 - **Earlier series.** Defer old district, municipal and provincial clues including Moldova's pre-2015 plates. Finland's Åland example concerns a separate jurisdiction. The remaining galleries have no actionable assignment from this screen.

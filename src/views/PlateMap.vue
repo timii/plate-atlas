@@ -5,11 +5,7 @@ const cameras = new Map<string, Viewpoint>()
 <script setup lang="ts">
 import { computed, onBeforeUnmount, nextTick, ref, shallowRef, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
-import MapCanvas, {
-  type MapItem,
-  type MapLayer,
-  type MapShape,
-} from '@/components/map/MapCanvas.vue'
+import MapCanvas, { type MapItem, type Viewpoint } from '@/components/map/MapCanvas.vue'
 import MapSheet from '@/components/map/MapSheet.vue'
 import Search from '@/assets/icons/Search.vue'
 import ContinentFilter from '@/components/map/ContinentFilter.vue'
@@ -24,11 +20,17 @@ import MapSelection from '@/components/map/MapSelection.vue'
 import LookupStatus from '@/components/map/LookupStatus.vue'
 import WorldLookup from '@/components/map/WorldLookup.vue'
 import { countries, remember, hitId, type Hit } from '@/components/map/lookup'
-import { codeCoverage, countCoverage, type Coverage } from '@/components/map/coverage.js'
-import type { Viewpoint } from '@/components/map/MapCanvas.vue'
+import { codeCoverage, countCoverage, type Coverage } from '@/components/map/coverage'
 import { CONTINENT_TONE_MAP, getContinentTone, getToneStyle } from '@/constants/continentTone'
 
-import { regionsFor, continentLayer, contextLayer, type LocalLayers } from '@/components/map/layers'
+import {
+  regionsFor,
+  continentLayer,
+  contextLayer,
+  type LocalLayers,
+  type MapLayer,
+  type MapShape,
+} from '@/components/map/layers'
 import world from '@/data/maps/world.json'
 import { isOfTypeCodes, isOfTypeExampleImages, type ICountryDetails } from '@/models/country.model'
 import { pickMirroredAssetUrl } from '@/utils/assetUrl'

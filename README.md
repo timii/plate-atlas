@@ -37,6 +37,8 @@ Corrections and improvements are welcome. If you notice inaccurate plate data, m
 - [Open an issue](https://github.com/timii/plate-atlas/issues)
 - [Open a pull request](https://github.com/timii/plate-atlas/pulls)
 
+Use TypeScript for application code, maintenance scripts and tests. Run `npm ci` at the repository root to install all development tools. Run `npm run type-check`, `npm run lint` and `npm test` before submitting changes. Lint applies fixes. Vitest runs the unit and dataset checks, and the standalone scripts run through tsx. See the [map maintenance guide](./scripts/maps/README.md) for the generator and browser checks.
+
 > When working on the dataset, rerun `npm run sync-images` if you add or update remote image references so the local mirrors stay in sync.
 
 When changing plate data, update `lastUpdate` in the dataset using the calendar date (YYYY-MM-DD) and refresh the counts above if coverage changes. Code-only releases keep the previous data date.

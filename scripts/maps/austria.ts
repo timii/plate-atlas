@@ -1,6 +1,10 @@
+import { geoFeatures, output } from './io'
+import { project } from './geometry'
+import { type Assignments } from './config'
+
 // Statistik Austria political districts. Vienna's city feature covers all 23 wards.
 // prettier-ignore
-const districts = {
+const districts:Record<string,string> = {
   101: 'E', 102: 'E', 103: 'EU', 104: 'GS', 105: 'JE', 106: 'MA', 107: 'ND', 108: 'OP', 109: 'OW',
   201: 'K', 202: 'VI', 203: 'HE', 204: 'KL', 205: 'SV', 206: 'SP', 207: 'VL', 208: 'VK', 209: 'WO', 210: 'FE',
   301: 'KS', 302: 'P', 303: 'WY', 304: 'WN', 305: 'AM', 306: 'BN', 307: 'BL', 308: 'GF', 309: 'GD', 310: 'HL',
@@ -16,7 +20,7 @@ const districts = {
   900: 'W',
 }
 
-const exceptions = {
+const exceptions: Assignments = {
   SW: ['30740'],
   KG: ['32144'],
   LE: ['61108'],
@@ -24,9 +28,9 @@ const exceptions = {
   GB: ['61213', '61217', '61236', '61254', '61260', '61261', '61262', '61265', '61266'],
 }
 
-export function austria(source, project, output) {
+export function austria() {
   const features = []
-  for (const f of JSON.parse(source('atmunicipal.json')).features) {
+  for (const f of geoFeatures('atmunicipal.json')) {
     const { iso, name } = f.properties
     const district = iso.slice(0, 3)
     if (district > '900') continue

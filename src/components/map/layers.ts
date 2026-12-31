@@ -1,5 +1,32 @@
-import type { MapLayer, MapShape } from './MapCanvas.vue'
 import type { ICountryDetailCode } from '@/models/country.model'
+
+export interface MapShape {
+  noPassengerSeries?: boolean
+  inset?: boolean
+  city?: string
+  related?: string[]
+  id?: string
+  primary?: string
+  state?: string
+  path?: string
+  x: number
+  y: number
+  r: number
+  codes: string[]
+  short?: string
+  prefix?: string
+  name?: string
+}
+
+export interface MapLayer {
+  width: number
+  height: number
+  shapes: MapShape[]
+  frame?: [number, number, number, number]
+  islands?: boolean
+  outline?: string
+  borders?: string
+}
 
 export type LocalLayers = Record<string, MapLayer>
 export interface Region {

@@ -1,3 +1,5 @@
+import type { ICountryDetailCodesWithFormat } from '../../src/models/country.model'
+
 // Review the registration schedule separately from the map's geographic sources.
 // A linked note may cover only some series. Never infer completeness from a map.
 const notes = {
@@ -23,8 +25,8 @@ const galleryReview = {
     'ag and b brn bvi bw cu cy dk dj dom dy eat eau eaz es est fji fl fo gba gbg gbj gbm gbz gca ge guy h hk hkj hn il ja ksa kwt kan l lv m mc mh ms mv nau nl nz p pa pr py q ra rsm ru rwa sgp sme sol sy stp tg tl tn to tt v vu wal wd wg wl ws wv zw',
 }
 
-function indexByCountry(grouped) {
-  const index = new Map()
+function indexByCountry(grouped: Record<string, string>) {
+  const index = new Map<string, string>()
   for (const [label, keys] of Object.entries(grouped)) {
     for (const key of keys.split(' ')) {
       if (index.has(key)) throw new Error('Duplicate country in source review: ' + key)
@@ -39,14 +41,14 @@ export const sourceNotes = indexByCountry(notes)
 
 // Only compare parents when every state or province can host local offices.
 // An example in each province says nothing about the number of missing offices.
-const schedules = {
+const schedules: Partial<Record<string, { parents: number; unit: string }>> = {
   ind: { parents: 36, unit: 'states and territories' },
   wan: { parents: 37, unit: 'states and federal territory' },
   nep: { parents: 7, unit: 'provinces' },
   mya: { parents: 15, unit: 'states, regions and union territory' },
 }
 
-export function inventoryFor(key, details) {
+export function inventoryFor(key: string, details: ICountryDetailCodesWithFormat) {
   const entries = details.entries.filter((entry) => !entry.kind)
   const codes = new Set(entries.map((entry) => entry.code))
   const groups = Object.entries(details.groups ?? {})

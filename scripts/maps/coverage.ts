@@ -1,10 +1,9 @@
-import { readFileSync, readdirSync } from 'node:fs'
-import { codeCoverage, countCoverage } from '../../src/components/map/coverage.js'
-import { galleryStatus, inventoryFor } from './inventory.js'
+import { type Coverage, codeCoverage, countCoverage } from '../../src/components/map/coverage'
+import { galleryStatus, inventoryFor } from './inventory'
+import { normalizeCountryCode } from '../../src/utils/favoriteStorage'
+import { files, readDetails, readLayers, readMap, overview } from '../data'
 
-const data = (path) => new URL('../../src/data/' + path, import.meta.url)
-const read = (file) => JSON.parse(readFileSync(data(file + '.json'), 'utf8'))
-const local = new Set(readdirSync(data('subregions')))
+const local = new Set(files('subregions'))
 const totals = countCoverage(new Map())
 const countries = []
 const inventory = []
@@ -13,9 +12,9 @@ const gaps = []
 const references = []
 const outlines = []
 
-for (const { code, country } of read('current-license-plates').countries) {
-  const key = code.toLowerCase().replace(/\?$/, '')
-  const details = read('countries/en/' + key)
+for (const { code, country } of overview().countries) {
+  const key = normalizeCountryCode(code)
+  const details = readDetails(key)
   if (Array.isArray(details)) {
     const images = details.flatMap((group) => group.images)
     exampleOnly.push({
@@ -29,17 +28,17 @@ for (const { code, country } of read('current-license-plates').countries) {
     continue
   }
   inventory.push({ key, country, ...inventoryFor(key, details) })
-  const root = read('maps/' + key)
-  const layers = local.has(key + '.json') ? read('subregions/' + key) : {}
+  const root = readMap(key)
+  const layers = local.has(key) ? readLayers(key) : {}
   const coverage = codeCoverage(details, root, layers)
   const counts = countCoverage(coverage)
-  for (const kind of Object.keys(totals)) totals[kind] += counts[kind]
+  for (const kind of Object.keys(totals) as Coverage[]) totals[kind] += counts[kind]
   for (const layer of [root, ...Object.values(layers)]) {
     for (const shape of layer.shapes) {
       if (shape.codes.length || shape.prefix) continue
       const status = shape.noPassengerSeries
         ? 'no passenger series'
-        : details.groups?.[shape.id]
+        : shape.id && details.groups?.[shape.id]
           ? 'local'
           : shape.related
             ? 'related'
@@ -76,14 +75,18 @@ if (process.argv.includes('--json')) {
     'Parents with at least one ordinary local entry. Office inventories can still be partial.',
   )
   console.table(
-    inventory
-      .filter((row) => row.scope)
-      .map(({ country, groups, local, scope }) => ({
-        country,
-        parents: scope.parents,
-        represented: groups,
-        local,
-      })),
+    inventory.flatMap(({ country, groups, local, scope }) =>
+      scope
+        ? [
+            {
+              country,
+              parents: scope.parents,
+              represented: groups,
+              local,
+            },
+          ]
+        : [],
+    ),
   )
   const undocumented = inventory.filter((row) => !row.source).length
   console.log(

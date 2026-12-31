@@ -5,8 +5,8 @@ import StarFilled from '@/assets/icons/StarFilled.vue'
 import Close from '@/assets/icons/Close.vue'
 import IconButton from '@/components/shared/IconButton.vue'
 import { saved, toggleSaved } from './lookup'
-import type { Coverage } from './coverage.js'
-import type { MapShape } from './MapCanvas.vue'
+import type { Coverage } from './coverage'
+import type { MapShape } from './layers'
 import type { ICountryDetailCode, ICountryDetailExampleImage } from '@/models/country.model'
 
 const props = defineProps<{

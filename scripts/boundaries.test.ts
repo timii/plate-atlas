@@ -1,19 +1,17 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { test } from 'node:test'
-
-const read = (file) =>
-  JSON.parse(readFileSync(new URL('../src/data/' + file + '.json', import.meta.url), 'utf8'))
+import { test } from 'vitest'
+import { readDirectory, readLayers, readMap, legacyCodes, required } from './data'
 
 // Apply the SVG even-odd rule so city enclaves are excluded from surrounding regions.
-function contains(path, x, y) {
+function contains(path: string | undefined, x: number, y: number) {
+  assert.ok(path)
   let inside = false
-  for (const ring of path.match(/M[\d ]+Z/g)) {
+  for (const ring of required(path.match(/M[\d ]+Z/g))) {
     const points = ring.slice(1, -1).split(' ').map(Number)
     // Z closes the ring even when the file omits a repeated first vertex.
     for (let i = 0; i < points.length; i += 2) {
-      const x0 = points.at(i - 2),
-        y0 = points.at(i - 1)
+      const x0 = points[(i + points.length - 2) % points.length],
+        y0 = points[(i + points.length - 1) % points.length]
       const x1 = points[i],
         y1 = points[i + 1]
       if (y0 > y !== y1 > y && x < x0 + ((y - y0) * (x1 - x0)) / (y1 - y0)) inside = !inside
@@ -23,7 +21,7 @@ function contains(path, x, y) {
 }
 
 test('Nakhchivan distinguishes the former republic series from city and district codes', () => {
-  const areas = read('maps/az').shapes.filter((shape) => shape.codes.includes('85'))
+  const areas = readMap('az').shapes.filter((shape) => shape.codes.includes('85'))
   assert.deepEqual(areas.map((shape) => shape.codes[0]).sort(), [
     '67',
     '68',
@@ -34,24 +32,26 @@ test('Nakhchivan distinguishes the former republic series from city and district
     '74',
     '75',
   ])
-  assert.deepEqual(areas.find((shape) => shape.codes.includes('70')).codes, ['75', '70', '85'])
+  assert.deepEqual(areas.find((shape) => shape.codes.includes('70'))?.codes, ['75', '70', '85'])
   for (const code of ['70', '85'])
     assert.equal(
-      read('countries/en/az').entries.find((entry) => entry.code === code).kind,
+      required(readDirectory('az').entries.find((entry) => entry.code === code)).kind,
       'historical',
     )
 })
 
 test('the capital layer includes Baganuur as a separate exclave in both views', () => {
-  const { УА: local } = read('subregions/mgl')
+  const { УА: local } = readLayers('mgl')
   const district = local.shapes.find((s) => s.codes.includes('БН'))
+  assert.ok(district)
   assert.ok(contains(local.outline, district.x, district.y))
-  const capital = read('maps/mgl').shapes.find((s) => s.codes.includes('УА'))
-  assert.equal(capital.path.match(/M/g).length, 3)
+  const capital = readMap('mgl').shapes.find((s) => s.codes.includes('УА'))
+  assert.ok(capital)
+  assert.equal(capital.path?.match(/M/g)?.length, 3)
 })
 
 test('the 2026 Sardinian stickers follow the plate decree, including SU instead of statistical CI', () => {
-  const provinces = read('maps/i').shapes
+  const provinces = readMap('i').shapes
   assert.equal(provinces.length, 110)
   const expected = {
     'ITA-5375': 'OT',
@@ -61,7 +61,7 @@ test('the 2026 Sardinian stickers follow the plate decree, including SU instead 
     46: 'Roma',
   }
   for (const [id, code] of Object.entries(expected)) {
-    assert.deepEqual(provinces.find((s) => s.id === id).codes, [code])
+    assert.deepEqual(provinces.find((s) => s.id === id)?.codes, [code])
   }
 })
 
@@ -89,8 +89,8 @@ test('district seats stay in the correct registration areas across boundary revi
     ['ua', 2649, 2488, ['AK', 'MA', 'TK', 'MK']],
     ['ua', 2518, 2605, ['CH', 'IH', 'OH', 'PH']],
     ['ua', 417, 852, ['BC', 'HC', 'CC', 'EC']],
-  ]) {
-    const matches = read('maps/' + key).shapes.filter((s) => s.path && contains(s.path, x, y))
+  ] as const) {
+    const matches = readMap(key).shapes.filter((s) => s.path && contains(s.path, x, y))
     assert.deepEqual(
       matches.map((s) => s.codes),
       [codes],
@@ -100,19 +100,20 @@ test('district seats stay in the correct registration areas across boundary revi
 })
 
 test('former Brong-Ahafo registrations are searchable without claiming a modern extent', () => {
-  const ba = read('countries/en/gh').entries.find((entry) => entry.code === 'BA')
+  const ba = readDirectory('gh').entries.find((entry) => entry.code === 'BA')
+  assert.ok(ba)
   assert.equal(ba.kind, 'historical')
-  assert.match(ba.alias, /Techiman/)
-  assert.ok(!read('maps/gh').shapes.some((shape) => shape.codes.includes('BA')))
+  assert.match(required(ba.alias), /Techiman/)
+  assert.ok(!readMap('gh').shapes.some((shape) => shape.codes.includes('BA')))
 })
 
 test('Ukraine has four prefixes per area and all old spellings resolve to live codes', () => {
-  const { shapes } = read('maps/ua')
+  const { shapes } = readMap('ua')
   const codes = new Set(shapes.flatMap((s) => s.codes))
   assert.equal(shapes.length, 27)
   assert.equal(codes.size, 108)
   assert.ok(shapes.every((s) => s.codes.length === 4))
-  for (const [old, current] of Object.entries(read('ua-legacy'))) {
+  for (const [old, current] of Object.entries(legacyCodes())) {
     assert.ok(!codes.has(old) && codes.has(current), old)
   }
 })
@@ -132,8 +133,8 @@ test('updated outlines contain their regional seats and exclude separate cities'
     },
   }
   for (const [country, locations] of Object.entries(seats)) {
-    const { shapes } = read('maps/' + country)
-    const { entries } = read('countries/en/' + country)
+    const { shapes } = readMap(country)
+    const { entries } = readDirectory(country)
     assert.deepEqual(shapes.flatMap((s) => s.codes).sort(), entries.map((e) => e.code).sort())
     for (const [code, [x, y]] of Object.entries(locations)) {
       const matches = shapes.filter((s) => contains(s.path, x, y))
@@ -147,7 +148,7 @@ test('updated outlines contain their regional seats and exclude separate cities'
 })
 
 test('France places five overseas department insets below the 96 metropolitan departments', () => {
-  const { shapes, width, height } = read('maps/f')
+  const { shapes, width, height } = readMap('f')
   const insets = shapes.slice(96)
   assert.deepEqual(
     insets.flatMap((s) => s.codes),
@@ -155,17 +156,19 @@ test('France places five overseas department insets below the 96 metropolitan de
   )
   for (const [index, shape] of insets.entries()) {
     assert.ok(contains(shape.path, shape.x, shape.y))
+    assert.ok(shape.path)
     for (const [, x, y] of shape.path.matchAll(/(\d+) (\d+)/g)) {
-      assert.equal(Math.floor((x * insets.length) / width), index)
-      assert.ok(y > 4000 && y <= height)
+      assert.equal(Math.floor((Number(x) * insets.length) / width), index)
+      assert.ok(Number(y) > 4000 && Number(y) <= height)
     }
   }
 })
 
 test('Ambergris Caye includes the San Pedro marker within Belize District', () => {
-  const { shapes } = read('maps/bh')
+  const { shapes } = readMap('bh')
   const marker = shapes.find((shape) => shape.codes.includes('SP'))
   const district = shapes.find((shape) => shape.codes.includes('BZ'))
+  assert.ok(marker && district)
   assert.equal(marker.id, '3581164')
   assert.ok(contains(district.path, marker.x, marker.y))
 })

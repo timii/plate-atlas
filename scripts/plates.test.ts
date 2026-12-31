@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { test } from 'node:test'
+import { test } from 'vitest'
+import { normalizeCountryCode } from '../src/utils/favoriteStorage'
+import { readDirectory, readDetails, overview, illustrations } from './data'
 
-const read = (file) =>
-  JSON.parse(readFileSync(new URL('../src/data/' + file + '.json', import.meta.url), 'utf8'))
-const { countries } = read('current-license-plates')
+const { countries } = overview()
 
 test('gallery previews have individual accessible titles and keep trailers separate', () => {
   for (const country of countries) {
-    const key = country.code.toLowerCase().replace(/\?$/, '')
-    const detail = read('countries/en/' + key)
+    const key = normalizeCountryCode(country.code)
+    const detail = readDetails(key)
     const groups = Array.isArray(detail) ? detail : (detail.examples ?? [])
     for (const group of groups) {
       for (const image of group.images) {
@@ -24,10 +23,10 @@ test('gallery previews have individual accessible titles and keep trailers separ
 
 test('each country has one standard illustration in its own continent', () => {
   for (const continent of new Set(countries.map((country) => country.continent))) {
-    const plates = read('plates/' + continent.toLowerCase())
+    const plates = illustrations(continent)
     const keys = countries
       .filter((country) => country.continent === continent)
-      .map((country) => country.code.toLowerCase().replace(/\?$/, ''))
+      .map((country) => normalizeCountryCode(country.code))
     assert.deepEqual(Object.keys(plates).sort(), keys.sort())
     for (const [key, plate] of Object.entries(plates)) {
       assert.ok(plate.serial.trim() && plate.label.trim(), key)
@@ -35,15 +34,16 @@ test('each country has one standard illustration in its own continent', () => {
       if (plate.pattern) assert.ok(plate.area, key)
       if (!plate.area) continue
 
-      const { entries } = read('countries/en/' + key)
+      const { entries } = readDirectory(key)
       assert.ok(
         entries.some((entry) => entry.code === plate.area && !entry.kind),
         key,
       )
       if (!plate.pattern) continue
       assert.match(plate.area, new RegExp('^(?:' + plate.pattern + ')$', 'u'), key)
+      const { area } = plate
       const fields = [plate.serial, plate.band, plate.side, plate.top, plate.bottom, plate.line]
-      assert.equal(fields.filter((field) => field?.includes(plate.area)).length, 1, key)
+      assert.equal(fields.filter((field) => field?.includes(area)).length, 1, key)
     }
   }
 })

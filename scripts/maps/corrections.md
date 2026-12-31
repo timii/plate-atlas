@@ -3,9 +3,9 @@
 Run these commands from the repository root with the [generator dependencies and extracts](README.md) installed. The country tables supply the searchable names.
 
 ```sh
-node scripts/maps/generate.js path/to/extracts --vietnam
-node scripts/maps/generate.js path/to/extracts --austria
-node --test scripts/corrections.test.js
+npm run generate:map -- path/to/extracts --vietnam
+npm run generate:map -- path/to/extracts --austria
+npm test -- corrections.test.ts
 ```
 
 ## Vietnam
