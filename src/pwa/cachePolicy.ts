@@ -1,5 +1,4 @@
 import type { ManifestOptions } from 'vite-plugin-pwa'
-import type { RuntimeCaching } from 'workbox-build'
 
 export const pwaStaticAssetPatterns: string[] = [
   '**/*.{js,css,html,ico,png,svg,webmanifest,woff,woff2,ttf}',
@@ -12,25 +11,7 @@ export const pwaStaticAssetIgnores: string[] = [
   'images/detail/**/*',
 ]
 
-export const pwaRuntimeCaching: RuntimeCaching[] = [
-  {
-    urlPattern: ({ url }: { url: URL }) => {
-      return url.pathname.includes('/images/detail/')
-    },
-    // runtime-cache plate images so mobile installs do not download the full photo library
-    handler: 'CacheFirst',
-    options: {
-      cacheName: 'plate-atlas-detail-images',
-      // photo URLs change with their contents, so unchanged downloads need no time limit
-      expiration: {
-        maxEntries: 800,
-      },
-      cacheableResponse: {
-        statuses: [0, 200],
-      },
-    },
-  },
-]
+export const detailImageCacheName = 'plate-atlas-detail-images'
 
 export const pwaManifest: Partial<ManifestOptions> = {
   name: 'Plate Atlas',

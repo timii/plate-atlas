@@ -5,8 +5,7 @@ import {
 } from '@/models/country.model'
 import { pickMirroredAssetUrl } from '@/utils/assetUrl'
 import { hasCountryDetailsFile, loadCountryDetails } from '@/utils/countryDetailsLoader'
-
-export const detailImageCacheName = 'plate-atlas-detail-images'
+import { detailImageCacheName } from './cachePolicy'
 
 export interface ICountryOfflineImageStatus {
   code: string

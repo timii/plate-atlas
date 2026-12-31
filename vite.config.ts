@@ -11,12 +11,7 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import {
-  pwaManifest,
-  pwaRuntimeCaching,
-  pwaStaticAssetIgnores,
-  pwaStaticAssetPatterns,
-} from './src/pwa/cachePolicy'
+import { pwaManifest, pwaStaticAssetIgnores, pwaStaticAssetPatterns } from './src/pwa/cachePolicy'
 
 // Keep geographic paths and example photos out of the worldwide search index.
 function plateIndex(): Plugin {
@@ -95,15 +90,12 @@ export default defineConfig(({ command }) => {
         registerType: 'prompt',
         injectRegister: false,
         manifest: pwaManifest,
-        workbox: {
-          // register the update message handler synchronously when a waiting worker wakes
-          inlineWorkboxRuntime: true,
-          clientsClaim: true,
-          cleanupOutdatedCaches: true,
+        strategies: 'injectManifest',
+        srcDir: 'src/pwa',
+        filename: 'sw.ts',
+        injectManifest: {
           globIgnores: pwaStaticAssetIgnores,
           globPatterns: pwaStaticAssetPatterns,
-          navigateFallback: `${base}index.html`,
-          runtimeCaching: pwaRuntimeCaching,
         },
       }),
     ],

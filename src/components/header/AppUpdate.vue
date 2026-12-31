@@ -13,7 +13,7 @@ const checkedFormat = new Intl.DateTimeFormat(undefined, {
 
 <template>
   <div class="app-update" :class="{ ready: updates.ready }">
-    <div class="message" role="status">
+    <div class="message">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -26,16 +26,27 @@ const checkedFormat = new Intl.DateTimeFormat(undefined, {
         <path v-if="updates.current" d="m5 12 4.5 4.5L19 7" />
         <path v-else d="M20 5v5h-5M4 19v-5h5M4.6 9a8 8 0 0 1 15.1.5M19.4 15a8 8 0 0 1-15.1-.5" />
       </svg>
-      <div>
-        <p class="status">{{ updates.status }}</p>
+      <div class="details">
+        <p class="status" role="status">{{ updates.status }}</p>
         <p v-if="updates.ready">Plate Atlas will reload on this page.</p>
+        <p v-else-if="updates.slow">You can close this dialog while the check continues.</p>
+        <label v-else-if="updates.progress" class="progress">
+          {{ updates.progress.completed }} of {{ updates.progress.total }}
+          {{ updates.progress.total === 1 ? 'file' : 'files' }}
+          <progress :value="updates.progress.completed" :max="updates.progress.total" />
+        </label>
         <p v-else-if="updates.lastChecked">
           Last checked {{ checkedFormat.format(updates.lastChecked) }}
         </p>
       </div>
     </div>
     <div class="actions">
-      <button v-if="notice" type="button" :disabled="updates.busy" @click="updates.dismissed = true">
+      <button
+        v-if="notice"
+        type="button"
+        :disabled="updates.busy"
+        @click="updates.dismissed = true"
+      >
         Later
       </button>
       <button
@@ -62,6 +73,40 @@ const checkedFormat = new Intl.DateTimeFormat(undefined, {
   display: flex;
   align-items: center;
   gap: var(--atlas-spacing-sm);
+}
+
+.details {
+  flex: 1;
+  min-width: 0;
+}
+
+.progress {
+  display: grid;
+  gap: var(--atlas-spacing-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+progress {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 0.3rem;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--atlas-radius-control);
+  background: var(--atlas-line);
+}
+
+progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress::-webkit-progress-value {
+  background: #8ed8eb;
+}
+
+progress::-moz-progress-bar {
+  background: #8ed8eb;
 }
 
 svg {

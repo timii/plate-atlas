@@ -14,19 +14,39 @@ const types = {
   '.webmanifest': 'application/manifest+json',
 }
 
-// simulate a deployment by changing the precached page and its revision together
+// hold the last file so the browser has to display progress before offering a reload
 let release = 1
+let finishDownload
+let lastFile
+const extraFiles = Array.from({ length: 6 }, (_, index) => ({
+  url: `update-${index}.js`,
+  revision: '3',
+}))
+
 const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost')
   if (!pathname.startsWith(scope)) return res.writeHead(404).end()
   const file = pathname.slice(scope.length).replaceAll('%20', ' ') || 'index.html'
   if (!/^[\w./ -]+$/.test(file) || file.startsWith('/')) return res.writeHead(404).end()
   try {
+    if (extraFiles.some(({ url }) => url === file)) {
+      return res.writeHead(200, { 'Content-Type': types['.js'] }).end('// updated')
+    }
     let body = await readFile(new URL(file, dist))
     if (file === 'sw.js') {
-      body = body.toString().replace(/(url:"index.html",revision:")[^"]+"/, `$1release-${release}"`)
+      const entries = [
+        ...(release === 3 ? extraFiles : []),
+        { url: 'index.html', revision: `release-${release}` },
+      ]
+      body = body
+        .toString()
+        .replace(
+          /\{"revision":"[^"]+","url":"index\.html"\}/,
+          entries.map((entry) => JSON.stringify(entry)).join(','),
+        )
     }
     if (file === 'index.html') {
+      if (release === 3) await lastFile
       body = body.toString().replace('<html ', `<html data-release="${release}" `)
     }
     res
@@ -108,9 +128,19 @@ async function testUpdates(engine) {
     await button('About Plate Atlas').click()
     await page.getByText('Up to date').waitFor()
     assert.notEqual(await page.locator('.meta-item dd').first().innerText(), 'Unavailable')
+    // let the dialog finish opening before the automatic check can see the next release
+    await button('Check for updates').click({ trial: true })
     release++
+    lastFile = new Promise((resolve) => {
+      finishDownload = resolve
+    })
     await button('Check for updates').click()
+    await page.getByRole('progressbar', { name: '6 of 7 files' }).waitFor()
+    assert.equal(await button('Check for updates').isDisabled(), true)
+    assert.equal(await notice.count(), 0)
+    finishDownload()
     await page.getByText('Update ready', { exact: true }).waitFor()
+    assert.equal(await page.getByRole('progressbar').count(), 0)
     await button('Close the about dialog').click()
     await notice.getByRole('button', { name: 'Update now' }).click()
     await page.locator('html[data-release="3"]').waitFor({ state: 'attached' })
@@ -124,6 +154,7 @@ async function testUpdates(engine) {
     assert.deepEqual(errors, [])
     console.log(engine.name(), 'passed')
   } finally {
+    finishDownload?.()
     await browser.close()
   }
 }

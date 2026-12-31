@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 const messages = {
   idle: '',
   checking: 'Checking for updates…',
+  slow: 'Still checking for updates…',
   installing: 'Preparing for offline use…',
   downloading: 'Downloading update…',
   current: 'Up to date',
@@ -19,10 +20,15 @@ export const useAppUpdatesStore = defineStore('appUpdates', () => {
   const state = ref<keyof typeof messages>('idle')
   const status = computed(() => messages[state.value])
   const busy = computed(() =>
-    ['checking', 'installing', 'downloading', 'applying'].includes(state.value),
+    ['checking', 'slow', 'installing', 'downloading', 'applying'].includes(state.value),
   )
   const ready = computed(() => ['ready', 'applying', 'retry'].includes(state.value))
   const current = computed(() => state.value === 'current')
+  const slow = computed(() => state.value === 'slow')
+  const files = ref<{ completed: number; total: number }>()
+  const progress = computed(() =>
+    state.value === 'downloading' || state.value === 'installing' ? files.value : undefined,
+  )
   const dismissed = ref(false)
   const lastChecked = ref<Date>()
   let registration: ServiceWorkerRegistration | undefined
@@ -32,6 +38,7 @@ export const useAppUpdatesStore = defineStore('appUpdates', () => {
     const worker = registration?.installing
     if (!worker || worker === installing) return
     installing = worker
+    files.value = undefined
 
     // a first install makes the app available offline without prompting for a reload
     const isUpdate = Boolean(registration?.active)
@@ -50,7 +57,7 @@ export const useAppUpdatesStore = defineStore('appUpdates', () => {
         !registration?.installing &&
         !registration?.waiting
       ) {
-        state.value = 'error'
+        state.value = navigator.onLine ? 'error' : 'offline'
       }
     })
   }
@@ -58,6 +65,10 @@ export const useAppUpdatesStore = defineStore('appUpdates', () => {
   async function check() {
     if (!supported || busy.value || ready.value) return
     state.value = 'checking'
+    // a browser update check cannot be cancelled, so leave it running in the background
+    const timer = window.setTimeout(() => {
+      if (state.value === 'checking') state.value = 'slow'
+    }, 5000)
 
     try {
       if (!registration) {
@@ -67,14 +78,13 @@ export const useAppUpdatesStore = defineStore('appUpdates', () => {
           updateViaCache: 'none',
         })
         registration.addEventListener('updatefound', watchInstall)
-        watchInstall()
       }
 
       if (registration.waiting) {
         state.value = 'ready'
         return
       }
-      if (registration.installing) return
+      if (registration.installing) return watchInstall()
       if (!navigator.onLine) {
         state.value = 'offline'
         return
@@ -82,11 +92,17 @@ export const useAppUpdatesStore = defineStore('appUpdates', () => {
 
       await registration.update()
       lastChecked.value = new Date()
-      if (!registration.installing && !registration.waiting && state.value === 'checking') {
+      if (registration.installing) watchInstall()
+      else if (registration.waiting) state.value = 'ready'
+      else if (state.value === 'checking' || slow.value) {
         state.value = 'current'
       }
     } catch {
-      state.value = navigator.onLine ? 'error' : 'offline'
+      if (state.value === 'checking' || slow.value) {
+        state.value = navigator.onLine ? 'error' : 'offline'
+      }
+    } finally {
+      window.clearTimeout(timer)
     }
   }
 
@@ -109,6 +125,13 @@ export const useAppUpdatesStore = defineStore('appUpdates', () => {
   function start() {
     if (!supported) return
 
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data?.type !== 'PRECACHE_PROGRESS' || !installing || event.source !== installing)
+        return
+      const { completed, total } = event.data
+      files.value = { completed, total }
+    })
+
     let controlled = Boolean(navigator.serviceWorker.controller)
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (controlled) window.location.reload()
@@ -128,5 +151,18 @@ export const useAppUpdatesStore = defineStore('appUpdates', () => {
     check()
   }
 
-  return { supported, status, busy, ready, current, dismissed, lastChecked, start, check, apply }
+  return {
+    supported,
+    status,
+    busy,
+    ready,
+    current,
+    slow,
+    progress,
+    dismissed,
+    lastChecked,
+    start,
+    check,
+    apply,
+  }
 })
