@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading three-letter province or municipality code at the start of the serial (Format: BGO-00-00-AA). Current plates also show the Angola flag and AO on the left strip.",
+  "format": "The first three letters identify the province or municipality. The left strip shows the Angolan flag and AO.",
   "entries": [
     {
       "code": "BGO",

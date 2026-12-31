@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the final single-digit suffix at the end of the plate (Format: 1234 AB-5).",
+  "format": "The final digit after the hyphen identifies the registration region.",
   "entries": [
     {
       "code": "1",

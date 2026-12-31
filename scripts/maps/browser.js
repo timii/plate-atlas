@@ -50,6 +50,7 @@ try {
   await page.keyboard.press('Enter')
   await page.locator('#area-KL-01').waitFor()
   assert.equal(await page.locator('#detail-codes-search-input').inputValue(), 'KL-01')
+  assert.match(await page.locator('.plate-art').getAttribute('aria-label'), /KL-01/)
   await page.getByRole('button', { name: 'Add India to favorites' }).click()
   await page.goBack()
   assert.equal(await searchInput.inputValue(), 'kl 01')
@@ -565,6 +566,88 @@ try {
   await page.locator('.examples-link').click()
   await page.locator('#plate-examples:focus').waitFor()
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+  await page.setViewportSize({ width: 1280, height: 720 })
+
+  await page.goto('/overview/d?area=ZI')
+  const toggle = page.locator('.plate-toggle')
+  const illustration = toggle.locator('.plate-art')
+  assert.equal(await illustration.getAttribute('aria-label'), 'Illustration ZI AB 1234')
+  await toggle.click()
+  await page.locator('section.plate-details').waitFor()
+  assert.equal(
+    await page.locator('.plate-details .plate-art').getAttribute('aria-label'),
+    await illustration.getAttribute('aria-label'),
+  )
+  await toggle.click()
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+  const codeSearch = page.locator('#detail-codes-search-input')
+  for (const [query, expected] of [
+    ['BÜD', 'BÜD AB 123'],
+    ['0', 'B AB 1234'],
+    ['M', 'M AB 1234'],
+    ['', 'B AB 1234'],
+  ]) {
+    await codeSearch.fill(query)
+    await page.getByRole('img', { name: 'Illustration ' + expected, exact: true }).waitFor()
+  }
+  for (const [route, expected] of [
+    ['a?area=AM', 'AM 1234 A'],
+    ['by?area=8', '1234 АВ-8'],
+    ['irl?area=DL', 'DÚN NA NGALL 241-DL-12345'],
+    ['kz?area=02', '234 ABC 02'],
+    ['mya?area=YGN-44', 'YGN-44 5J-2345 TOYOTA COROLLA'],
+  ]) {
+    await page.goto('/overview/' + route)
+    assert.equal(await illustration.getAttribute('aria-label'), 'Illustration ' + expected)
+    await toggle.click()
+    const expanded = page.locator('.plate-details .plate-art')
+    assert.equal(await expanded.getAttribute('aria-label'), 'Illustration ' + expected)
+    if (route.startsWith('kz')) await expanded.getByText('02', { exact: true }).waitFor()
+  }
+
+  // rotating an open sheet should keep the selected plate visible in both layouts
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/overview/rks?area=03')
+  const sheet = page.getByRole('dialog', { name: 'Standard plate details' })
+  await toggle.click()
+  await sheet.waitFor()
+  await page.setViewportSize({ width: 844, height: 390 })
+  const inline = page.locator('section.plate-details')
+  await inline.waitFor()
+  await page.locator('.plate-toggle:focus').waitFor()
+  const bounds = await inline.boundingBox()
+  assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= 390)
+  assert.equal(await inline.locator('.gallery').count(), 0)
+  assert.match(await inline.innerText(), /03 · Pejë region/)
+  assert.doesNotMatch(await inline.innerText(), /Pristina/)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await sheet.waitFor()
+  assert.equal(
+    await sheet.locator('.plate-art').getAttribute('aria-label'),
+    'Illustration 03 999-AD',
+  )
+  await sheet.locator('.gallery').click()
+  await page.locator('#plate-examples:focus').waitFor()
+
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/overview/nl')
+  assert.equal(await illustration.getAttribute('aria-label'), 'Illustration GHK-12-Z')
+  await toggle.click()
+  await sheet.waitFor()
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+  await page.keyboard.press('Escape')
+  await page.locator('.plate-toggle:focus').waitFor()
+  await toggle.click()
+  await sheet.getByRole('button', { name: /View plate examples/ }).click()
+  await page.locator('#plate-examples:focus').waitFor()
+  assert.equal(await sheet.count(), 0)
+  // simulate a touch browser activating the thumbnail without moving focus first
+  await page
+    .locator('.sample-hit')
+    .first()
+    .evaluate((button) => button.click())
+  await page.getByRole('button', { name: 'close preview' }).click()
+  await page.locator('.sample-hit:focus').waitFor()
   await page.setViewportSize({ width: 1280, height: 720 })
 
   await page.goto('/map')

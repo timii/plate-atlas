@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the issuing-office place name at the top left of the plate (for example '札幌'), separate from the lower serial digits (Format: 札幌 300 あ 12-34).",
+  "format": "The place name at the top left identifies the issuing office. The serial digits appear on the lower line.",
   "entries": [
     {
       "code": "尾張小牧",

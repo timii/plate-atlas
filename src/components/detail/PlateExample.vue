@@ -1,0 +1,296 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import ChevronDown from '@/assets/icons/ChevronDown.vue'
+import Close from '@/assets/icons/Close.vue'
+import IconButton from '@/components/shared/IconButton.vue'
+import type { ICountryDetailCode } from '@/models/country.model'
+import { useDetailsStore } from '@/stores/details'
+import { standardPlate } from '@/utils/standardPlate'
+import PlateIllustration from './PlateIllustration.vue'
+
+const props = defineProps<{
+  country: string
+  area?: ICountryDetailCode
+  format: string
+  flag: string
+}>()
+const store = useDetailsStore()
+const plate = computed(() => standardPlate(props.country, props.area))
+const fullLabel = computed(() =>
+  props.area && props.area.code === plate.value.area ? props.area.name : plate.value.label,
+)
+const compactLabel = computed(() => {
+  const label = plate.value.label.replace(/\s+\([^()]+\)$/, '')
+  return props.country === 'ang' ? label.replace(/ (Province|Municipality)$/, '') : label
+})
+const short = computed(() => plate.value.shape === 'short' || plate.value.shape === 'square')
+
+const breakpoint = window.matchMedia('(max-width: 760px)')
+const mobile = ref(breakpoint.matches)
+const expanded = ref(false)
+const panel = ref<HTMLElement>()
+const trigger = ref<HTMLButtonElement>()
+
+function changeLayout() {
+  if (panel.value instanceof HTMLDialogElement) panel.value.close()
+  mobile.value = breakpoint.matches
+}
+
+breakpoint.addEventListener('change', changeLayout)
+onBeforeUnmount(() => breakpoint.removeEventListener('change', changeLayout))
+
+// rotation replaces the panel element while keeping the example expanded
+watch(
+  panel,
+  (element, previous) => {
+    if (element instanceof HTMLDialogElement) element.showModal()
+    else if (element && previous instanceof HTMLDialogElement) {
+      trigger.value?.focus({ preventScroll: true })
+      element.parentElement?.scrollIntoView({ block: 'center' })
+    }
+  },
+  { flush: 'post' },
+)
+
+function close() {
+  if (!expanded.value) return
+  if (panel.value instanceof HTMLDialogElement) panel.value.close()
+  expanded.value = false
+  trigger.value?.focus({ preventScroll: true })
+}
+
+function showGallery() {
+  close()
+  const gallery = document.getElementById('plate-examples')
+  gallery?.focus({ preventScroll: true })
+  gallery?.scrollIntoView()
+}
+</script>
+
+<template>
+  <div class="plate-example" @keydown.esc="close">
+    <button
+      ref="trigger"
+      class="plate-toggle"
+      type="button"
+      :aria-expanded="expanded"
+      @click="expanded = !expanded"
+    >
+      <span class="thumbnail" :class="{ short, long: !plate.shape }">
+        <PlateIllustration :plate="plate" :country="country" :flag="flag" :expanded="false" />
+      </span>
+      <span class="caption">
+        <strong>Standard plate</strong>
+        <span>{{ compactLabel }}</span>
+      </span>
+      <span class="action">{{ expanded ? 'Hide details' : 'View details' }}</span>
+      <ChevronDown aria-hidden="true" />
+    </button>
+    <component
+      :is="mobile ? 'dialog' : 'section'"
+      v-if="expanded"
+      ref="panel"
+      class="plate-details"
+      aria-label="Standard plate details"
+      @cancel.prevent="close"
+      @click.self="mobile && close()"
+    >
+      <div class="detail-body">
+        <header>
+          <h2>Standard plate</h2>
+          <IconButton label="Close plate details" @click="close"><Close /></IconButton>
+        </header>
+        <div class="artwork" :class="{ short }">
+          <PlateIllustration :plate="plate" :country="country" :flag="flag" expanded />
+        </div>
+        <div class="description">
+          <p class="identification">
+            <template v-if="plate.area">{{ plate.area }} · </template>
+            {{ fullLabel }} <span>· Illustration</span>
+          </p>
+          <p v-if="format">{{ format }}</p>
+          <button
+            v-if="mobile && store.exampleImages.length"
+            class="gallery"
+            type="button"
+            @click="showGallery"
+          >
+            View plate examples ↓
+          </button>
+        </div>
+      </div>
+    </component>
+  </div>
+</template>
+
+<style scoped>
+.plate-example {
+  grid-column: 1/-1;
+  min-width: 0;
+  background: color-mix(in oklab, var(--tone) 8%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--tone) 26%, var(--line));
+  border-radius: var(--atlas-radius-control);
+}
+.plate-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  min-height: 3.75rem;
+  padding: 0.55rem 0.85rem;
+  gap: 0.95rem;
+  font-size: var(--atlas-text-md);
+  cursor: pointer;
+  border-radius: inherit;
+}
+.plate-toggle:focus-visible,
+.gallery:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.thumbnail {
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  flex: none;
+}
+.thumbnail.long {
+  /* reserve space for the label and chevron on narrow screens */
+  width: clamp(104px, min(37vw, 100% - 9rem), 160px);
+}
+.thumbnail.short :deep(svg) {
+  max-width: 5rem;
+}
+.caption {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 0.08rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.caption span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.caption strong {
+  font-size: 0.9rem;
+  color: var(--text);
+  font-weight: 520;
+}
+.plate-toggle > svg {
+  margin: 0;
+  color: var(--muted);
+  flex: none;
+}
+.plate-toggle[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.action {
+  color: var(--muted);
+}
+@media (hover: hover) {
+  .plate-toggle:hover {
+    background: var(--atlas-control-hover);
+  }
+  .plate-toggle:hover .action,
+  .plate-toggle:hover > svg {
+    color: var(--text);
+  }
+  .gallery:hover {
+    text-decoration-color: currentColor;
+  }
+}
+.detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: center;
+  padding: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+header {
+  display: none;
+}
+.artwork {
+  width: 100%;
+  max-width: 32.5rem;
+  margin: auto;
+}
+.artwork.short {
+  max-width: 20rem;
+}
+.description {
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.identification {
+  color: var(--text);
+  font-weight: 500;
+  margin-bottom: 0.3rem;
+}
+.identification span {
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: var(--atlas-text-md);
+}
+.gallery {
+  min-height: var(--atlas-touch-target);
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--tone);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .plate-toggle {
+    gap: 0.7rem;
+    padding: 0.5rem 0.65rem;
+  }
+  .action {
+    display: none;
+  }
+  .caption strong {
+    font-size: var(--atlas-text-md);
+  }
+  :global(html:has(dialog.plate-details[open])) {
+    overflow: hidden;
+  }
+  dialog {
+    position: fixed;
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: var(--text);
+    background: var(--atlas-dialog-bg);
+    border-radius: 1rem 1rem 0 0;
+    box-shadow: var(--atlas-dialog-shadow);
+  }
+  dialog::backdrop {
+    background: var(--atlas-backdrop);
+  }
+  .detail-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 0.6rem 1.1rem calc(1.25rem + env(safe-area-inset-bottom));
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-right: -0.5rem;
+  }
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 520;
+  }
+}
+</style>

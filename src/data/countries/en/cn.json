@@ -1,5 +1,5 @@
 {
-  "format": "The first two characters identify a provincial series and a locality. For example, 粤B in 粤B·12345 identifies Shenzhen in Guangdong. Some markers show a prefecture seat. Shared or non-geographic series can be listed under a province without a marker.",
+  "format": "The first two characters identify a provincial series and a locality. Some markers show a prefecture seat. Shared or non-geographic series can be listed under a province without a marker.",
   "entries": [
     {
       "code": "京A",

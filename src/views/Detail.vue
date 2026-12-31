@@ -13,6 +13,8 @@ import PageHeader from '@/components/shared/PageHeader.vue'
 import EmptyState from '@/components/shared/EmptyState.vue'
 import { useDetailsStore } from '@/stores/details'
 import DetailCodesContent from '@/components/detail/DetailCodesContent.vue'
+import PlateExample from '@/components/detail/PlateExample.vue'
+import { pickMirroredAssetUrl } from '@/utils/assetUrl'
 import DetailExampleImagesContent from '@/components/detail/DetailExampleImagesContent.vue'
 import { getContinentTone, getToneStyle } from '@/constants/continentTone'
 import { cacheCountryDetailImages } from '@/pwa/offlineDetailImages'
@@ -28,16 +30,20 @@ const stateMaps = import.meta.glob<{ shapes: { codes: string[]; short?: string }
   '/src/data/maps/{aus,cdn,usa}.json',
   { import: 'default' },
 )
-const exactArea = computed(() => {
+const matchedArea = computed(() => {
   const query = seriesKey(detailsStore.searchTerm)
   if (!query) return
-  const matches = detailsStore.details.filter((e) => seriesKey(e.short ?? e.code) === query)
-  if (matches.length === 1) return matches[0]?.code
+
+  // a unique name or alias should select the same area as its code
+  const results = detailsStore.mappedDetails
+  if (results.length === 1) return results[0]
+  const matches = results.filter((e) => seriesKey(e.short ?? e.code) === query)
+  if (matches.length === 1) return matches[0]
 
   // Preserve a selected Greek series without guessing between lookalikes in a fresh search.
   return matches.find(
     (entry) => entry.code === route.query.area && entry.code === detailsStore.searchTerm,
-  )?.code
+  )
 })
 
 type DetailStatus = 'loading' | 'ready' | 'not-found' | 'error'
@@ -338,7 +344,7 @@ watch(
               :to="{
                 name: 'map',
                 params: { code: countryCode },
-                query: { area: exactArea, continent: route.query.continent },
+                query: { area: matchedArea?.code, continent: route.query.continent },
               }"
             >
               <MapIcon />
@@ -357,13 +363,20 @@ watch(
           </template>
         </PageHeader>
 
-        <DetailCodesContent
-          v-if="detailStatus === 'ready' && countryHasCodes"
-          :format-description="formatDescription"
-        />
+        <component
+          :is="countryHasCodes ? DetailCodesContent : 'div'"
+          v-if="detailStatus === 'ready'"
+        >
+          <PlateExample
+            :key="countryCode"
+            :country="countryCode"
+            :area="matchedArea"
+            :format="formatDescription"
+            :flag="pickMirroredAssetUrl(selectedCountry?.flagThumbLocal)"
+          />
+        </component>
         <DetailExampleImagesContent
           v-if="detailStatus === 'ready' && detailsStore.exampleImages.length"
-          :country-name="countryName"
           :has-codes="countryHasCodes"
           @show-on-map="exampleLink = $event"
         />

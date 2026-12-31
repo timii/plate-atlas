@@ -1,5 +1,5 @@
 {
-  "format": "Read the two digits after RKS. In the example 01 999-AD, 01 identifies the Pristina region. Markers show the regional seats.",
+  "format": "The two digits after RKS identify the registration region. Map markers show the regional seats.",
   "entries": [
     {
       "code": "01",

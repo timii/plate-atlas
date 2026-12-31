@@ -6,16 +6,11 @@ import Dropdown from '@/components/shared/Dropdown.vue'
 import EmptyState from '@/components/shared/EmptyState.vue'
 import FieldLabel from '@/components/shared/FieldLabel.vue'
 import FilterPanel from '@/components/shared/FilterPanel.vue'
-import InfoCard from '@/components/detail/InfoCard.vue'
 import Searchbar from '@/components/shared/SearchBar.vue'
 import type { IDropdownItem } from '@/models/dropdown.model'
 import { type DetailSortMode, useDetailsStore } from '@/stores/details'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
-
-const props = defineProps<{
-  formatDescription: string
-}>()
 
 const detailsStore = useDetailsStore()
 const { mappedDetailsLength, allDetailsLength, mappedDetails, searchTerm, sortMode } =
@@ -79,13 +74,7 @@ function onSortToggle(nextOpen: boolean) {
         @toggle="onSortToggle"
       />
 
-      <InfoCard v-if="props.formatDescription" class="format" title="Plate format" full-width>
-        <p>{{ props.formatDescription }}</p>
-      </InfoCard>
-      <details v-if="props.formatDescription" class="compact-format">
-        <summary>Plate format</summary>
-        <p>{{ props.formatDescription }}</p>
-      </details>
+      <slot />
 
       <template #footer>
         <div class="summary">
@@ -148,9 +137,6 @@ function onSortToggle(nextOpen: boolean) {
 
 .search-wrap {
   min-width: 0;
-}
-.compact-format {
-  display: none;
 }
 
 .count {
@@ -231,22 +217,6 @@ function onSortToggle(nextOpen: boolean) {
 @media (max-width: 760px) {
   .detail-codes :deep(.control-row) {
     grid-template-columns: minmax(0, 1fr) 6rem;
-  }
-  .format {
-    display: none;
-  }
-  .compact-format {
-    display: block;
-    grid-column: 1/-1;
-    font-size: var(--atlas-text-md);
-  }
-  .compact-format summary {
-    line-height: var(--atlas-touch-target);
-    cursor: pointer;
-  }
-  .compact-format p {
-    color: var(--muted);
-    line-height: 1.45;
   }
 }
 

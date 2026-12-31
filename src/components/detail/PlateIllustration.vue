@@ -1,0 +1,297 @@
+<script setup lang="ts">
+import { computed, useId } from 'vue'
+import type { StandardPlate } from '@/utils/standardPlate'
+import FeSerial from './FeSerial.vue'
+import CaliforniaSerial from './CaliforniaSerial.vue'
+
+const props = defineProps<{
+  plate: StandardPlate
+  country: string
+  expanded: boolean
+  flag: string
+}>()
+const id = useId()
+const height = computed(() => {
+  switch (props.plate.shape) {
+    case 'square':
+      return 336
+    case 'short':
+      return 260
+    case 'medium':
+      return 174
+    default:
+      return 110
+  }
+})
+const eu = computed(() =>
+  'a b bg hr cy cz dk est fin f d gr h irl i lv lt l m nl pl p ro sk slo e s'
+    .split(' ')
+    .includes(props.country),
+)
+const bandWidth = computed(() => (!props.plate.band ? 0 : height.value > 130 ? 70 : 44))
+const plainBand = computed(() => /^#f[af]/i.test(props.plate.bandColor ?? ''))
+const rightWidth = computed(() =>
+  ['rus', 'ir', 'kz'].includes(props.country) ? 100 : props.plate.side !== undefined ? 50 : 0,
+)
+const center = computed(
+  () => (520 - rightWidth.value + (props.plate.bandRight ? -1 : 1) * bandWidth.value) / 2,
+)
+const width = computed(() => 520 - bandWidth.value - rightWidth.value - 44)
+const header = computed(() => (props.plate.top ? height.value * 0.2 : 0))
+const footer = computed(() => (props.plate.bottom ? height.value * 0.18 : 0))
+const row = computed(
+  () => (height.value - header.value - footer.value) / (props.plate.line ? 2 : 1),
+)
+// leave room for accents and taller scripts above and below the baseline
+const serialSize = computed(() =>
+  Math.min(
+    row.value *
+      (/[^\u0000-\u04ff]/u.test(props.plate.serial + (props.plate.line ?? '')) ? 0.73 : 0.92),
+    148,
+  ),
+)
+const numberWidth = computed(() =>
+  Math.min(width.value, props.plate.serial.length * serialSize.value * 0.67),
+)
+</script>
+
+<template>
+  <svg
+    class="plate-art"
+    :class="{ expanded }"
+    :viewBox="`0 0 520 ${height}`"
+    :style="{ color: plate.ink ?? '#151617' }"
+    text-anchor="middle"
+    fill="currentColor"
+    role="img"
+    :aria-label="
+      ['Illustration', plate.top, plate.serial, plate.line, plate.side, plate.bottom]
+        .filter(Boolean)
+        .join(' ')
+    "
+  >
+    <defs v-if="expanded">
+      <linearGradient :id="id" x2="0" y2="1">
+        <stop stop-color="#01030a" stop-opacity=".2" />
+        <stop offset=".18" stop-color="#fff" stop-opacity=".1" />
+        <stop offset=".65" stop-color="#fff" stop-opacity="0" />
+        <stop offset="1" stop-color="#10121b" stop-opacity=".16" />
+      </linearGradient>
+    </defs>
+    <rect x="2" y="2" width="516" :height="height - 4" rx="10" :fill="plate.paper ?? '#fbfbf8'" />
+    <g v-if="plate.band" :transform="`translate(${plate.bandRight ? 518 - bandWidth : 2} 2)`">
+      <rect :width="bandWidth" :height="height - 4" rx="5" :fill="plate.bandColor ?? '#093d99'" />
+      <g v-if="eu" fill="#ffda40" transform="translate(22 29)">
+        <g
+          v-for="i in 12"
+          :key="i"
+          :transform="`rotate(${i * 30}) translate(0 -14) rotate(${-i * 30})`"
+        >
+          <path
+            v-if="expanded"
+            d="M0 -3 0.8 -1 3 -1 1.3 .5 2 2.8 0 1.4 -2 2.8 -1.3 .5 -3 -1 -.8 -1Z"
+          />
+          <circle v-else r="2" />
+        </g>
+      </g>
+      <image
+        v-else-if="
+          flag && !['tr', 'bih', 'rks', 'hkj', 'irq', 'irq kr', 'ps', 'kwt'].includes(country)
+        "
+        :href="flag"
+        x="6"
+        :y="height * (plate.band.trim() ? 0.18 : 0.38)"
+        :width="bandWidth - 12"
+        :height="bandWidth * 0.52"
+      />
+      <text
+        :x="bandWidth / 2"
+        :y="height * 0.79"
+        :font-size="Math.min(bandWidth * 0.62, ((bandWidth - 5) * 1.25) / plate.band.length)"
+        :fill="plainBand ? '#182638' : 'white'"
+      >
+        {{ plate.band }}
+      </text>
+    </g>
+    <g v-if="country === 'kz'">
+      <path d="M420 2V108" stroke="currentColor" stroke-width="3" />
+      <text x="468" y="81" font-size="75" textLength="76" lengthAdjust="spacingAndGlyphs">
+        {{ plate.side }}
+      </text>
+    </g>
+    <g v-else-if="country === 'ir'">
+      <path d="M420 2V108" stroke="currentColor" stroke-width="3" />
+      <text x="468" y="34" font-size="26">ایران</text>
+      <text x="468" y="88" font-size="52">{{ plate.side }}</text>
+    </g>
+    <g v-else-if="country === 'rus'">
+      <path d="M420 2V108" stroke="currentColor" stroke-width="3" />
+      <text x="468" y="60" font-size="54" textLength="78" lengthAdjust="spacingAndGlyphs">
+        {{ plate.side }}
+      </text>
+      <text x="447" y="92" font-size="20">RUS</text>
+      <image :href="flag" x="472" y="72" width="35" height="22" />
+    </g>
+    <g v-else-if="plate.side !== undefined">
+      <rect x="468" y="2" width="50" height="106" rx="5" fill="#093d99" />
+      <text
+        v-for="(part, i) in plate.side.split(' ')"
+        :key="i"
+        x="493"
+        :y="plate.side.includes(' ') ? 42 + i * 41 : 91"
+        fill="#fff"
+        :font-size="Math.min(26, 56 / Math.max(part.length, 1))"
+      >
+        {{ part }}
+      </text>
+      <circle v-if="country === 'i'" cx="493" cy="27" r="13" fill="#ebc84b" />
+    </g>
+
+    <g class="lettering">
+      <FeSerial
+        v-if="['d', 'eth', 'eak'].includes(country)"
+        :seals="country === 'd'"
+        :serial="plate.serial"
+        :expanded="expanded"
+      />
+      <CaliforniaSerial
+        v-else-if="country === 'usa' && plate.serial === '8ABC123'"
+        :expanded="expanded"
+      />
+      <g
+        v-else-if="country === 'nl' && plate.serial === 'GHK-12-Z'"
+        transform="translate(67 20)"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="10"
+      >
+        <path
+          d="M47 22Q47 5 26 5Q5 5 5 24V48Q5 66 26 66Q47 66 47 49V36H27
+          M68 0V71M108 0V71M68 35H108M132 0V71M174 2L132 43M151 25L175 69
+          M187 36H208M221 16L237 5H241V71M264 20Q264 5 284 5Q304 5 304 20V24L264 61V66H306
+          M324 36H345M363 5H405V8L363 63V66H407"
+        />
+      </g>
+      <g v-else-if="country === 'j' && plate.line === 'さ 12-34'">
+        <text
+          x="260"
+          y="94"
+          font-size="83"
+          :textLength="Math.min(385, plate.serial.length * 49)"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          {{ plate.serial }}
+        </text>
+        <text x="63" y="203" font-size="81">さ</text>
+        <text x="301" y="231" font-size="166" textLength="366" lengthAdjust="spacingAndGlyphs">
+          12-34
+        </text>
+        <g v-if="expanded" fill="#999c9b" stroke="#626668" stroke-width="2">
+          <circle cx="87" cy="38" r="8" />
+          <circle cx="433" cy="38" r="8" />
+          <path d="M81 38h12m-6 -6v12M427 38h12m-6 -6v12" />
+        </g>
+      </g>
+      <g v-else>
+        <rect
+          v-if="plate.topPaper"
+          x="4"
+          y="4"
+          width="512"
+          :height="header"
+          rx="6"
+          :fill="plate.topPaper"
+        />
+        <image
+          v-if="['br', 'py', 'ra', 'rou'].includes(country)"
+          :href="flag"
+          x="459"
+          y="9"
+          width="43"
+          height="25"
+        />
+        <text
+          v-if="plate.top"
+          :x="center"
+          :y="header * 0.87"
+          :font-size="header * 0.72"
+          :fill="plate.topColor ?? 'currentColor'"
+          :textLength="Math.min(width, header * 0.49 * plate.top.length)"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          {{ plate.top }}
+        </text>
+        <text
+          :x="center"
+          :y="header + row * (country === 'bd' ? 0.6 : 0.5)"
+          dominant-baseline="central"
+          :font-size="serialSize"
+          :textLength="numberWidth"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          {{ plate.serial }}
+        </text>
+        <text
+          v-if="plate.line"
+          :x="center"
+          :y="header + row * 1.5"
+          dominant-baseline="central"
+          :font-size="serialSize"
+          :textLength="width"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          {{ plate.line }}
+        </text>
+        <text
+          v-if="plate.bottom"
+          :x="center"
+          :y="height - footer * 0.33"
+          :font-size="footer * 0.68"
+          :textLength="Math.min(width, footer * 0.47 * plate.bottom.length)"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          {{ plate.bottom }}
+        </text>
+      </g>
+    </g>
+    <rect
+      v-if="expanded"
+      x="5"
+      y="5"
+      width="510"
+      :height="height - 10"
+      rx="8"
+      :fill="`url(#${id})`"
+      stroke="#888"
+      stroke-opacity=".4"
+      stroke-width="2"
+    />
+    <rect
+      x="2"
+      y="2"
+      width="516"
+      :height="height - 4"
+      rx="10"
+      fill="none"
+      :stroke="plate.border ?? '#191a1c'"
+      stroke-width="4"
+    />
+  </svg>
+</template>
+
+<style scoped>
+.plate-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: Arial, sans-serif;
+  border-radius: 2% / 8%;
+  box-shadow: 0 0 0 1px #ffffff42;
+}
+.plate-art :deep(text) {
+  font-weight: 700;
+}
+.expanded .lettering {
+  filter: drop-shadow(0 1.5px 1px #16192752);
+}
+</style>

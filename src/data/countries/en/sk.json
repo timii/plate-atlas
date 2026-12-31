@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial (Format: AB 123CD).",
+  "format": "On plates issued before 2023, the first two letters identified the district. The national series keeps the same layout but no longer identifies a district.",
   "entries": [
     {
       "code": "BA",

@@ -1,0 +1,18 @@
+{
+  "aus": { "serial": "523·NL7", "label": "Queensland", "shape": "medium", "ink": "#771634", "border": "#771634", "bottom": "QUEENSLAND – SUNSHINE STATE", "source": "https://www.burdekin.qld.gov.au/files/assets/public/v/1/about-council/documents/agendas-and-minutes/2020825ordinarycouncilcorrespondence.pdf#page=8" },
+  "fji": { "serial": "FQ·587", "label": "Private car", "shape": "medium", "top": "FIJI" },
+  "fsm": { "serial": "P1736", "label": "Chuuk", "shape": "short", "ink": "#ffffff", "paper": "#087344", "border": "#ffffff", "top": "Chuuk State", "bottom": "World’s Greatest Wreck Diving" },
+  "gu": { "serial": "AT 1234", "label": "Agat", "shape": "short", "top": "GUAM U.S.A.", "bottom": "Tano Y Chamorro", "area": "AT", "pattern": "[A-Z]{2}", "source": "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Guam" },
+  "kir": { "serial": "TC 1257", "label": "South Tarawa", "shape": "medium", "ink": "#ffffff", "paper": "#141414", "source": "https://matriculasdelmundo.com/en/kiribati.html" },
+  "mh": { "serial": "6617", "label": "Private car", "shape": "short", "ink": "#ffe16b", "paper": "#19649d", "top": "REPUBLIC OF THE MARSHALL ISLANDS", "bottom": "YOKWE" },
+  "mp": { "serial": "ADK 563", "label": "Private car", "shape": "short", "ink": "#202c50", "top": "HAFA ADAI", "topColor": "#1961a1", "bottom": "C.N.M.I.·U.S.A." },
+  "nau": { "serial": "AAA 595", "label": "Private car", "shape": "medium", "top": "NAURU", "source": "https://ronlaw.gov.nr/assets/docs/acts/2014/Motor%20Traffic%20Act%202014_serv6.pdf#page=83" },
+  "nz": { "serial": "DMN112", "label": "Private car", "shape": "medium" },
+  "png": { "serial": "MAE-123", "label": "Private car", "shape": "medium", "source": "https://rta.gov.pg/pdfs/licences%26approvals/RTR_RegistrationOfMotorVehicles2017.pdf#page=19" },
+  "pw": { "serial": "AS·776", "label": "Aimeliik", "shape": "short", "top": "AIMELIIK STATE", "bottom": "REPUBLIC OF PALAU" },
+  "sol": { "serial": "MB·5335", "label": "Private car", "shape": "medium", "paper": "#ffe01b", "bottom": "SOLOMON ISLANDS – THE HAPI ISLES" },
+  "to": { "serial": "C 10792", "label": "Private car", "shape": "medium", "ink": "#ffffff", "paper": "#111111", "border": "#ffffff", "bottom": "TONGA" },
+  "tuv": { "serial": "A 0441", "label": "Private car", "shape": "medium", "ink": "#ffffff", "paper": "#1e1f21", "source": "https://matriculasdelmundo.com/tuvalu.html" },
+  "vu": { "serial": "7906", "label": "Private car", "shape": "medium", "ink": "#ffffff", "paper": "#111111", "border": "#ffffff", "bottom": "Republic of Vanuatu" },
+  "ws": { "serial": "41523", "label": "Private car", "shape": "medium", "top": "SAMOA", "bottom": "Penina ole Pasefika", "source": "https://www.samoapolice.ws/wp-content/uploads/2021/05/FINAL-RFQ-for-Supply-and-Delivery-of-Number-Plates-MPPC.pdf#page=11" }
+}

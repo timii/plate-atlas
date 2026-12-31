@@ -2,7 +2,6 @@
 import EmptyState from '@/components/shared/EmptyState.vue'
 import MapIcon from '@/assets/icons/MapIcon.vue'
 import CodeChip from '@/components/shared/CodeChip.vue'
-import InfoCard from '@/components/detail/InfoCard.vue'
 import type { ICountryDetailExampleImage } from '@/models/country.model'
 import { getCachedDetailImageObjectUrl } from '@/pwa/offlineDetailImages'
 import { useDetailsStore } from '@/stores/details'
@@ -19,8 +18,7 @@ type PreviewImage = {
   title: string
 }
 
-const props = defineProps<{
-  countryName: string
+defineProps<{
   hasCodes: boolean
 }>()
 const emit = defineEmits<{ showOnMap: [linkId: string] }>()
@@ -48,12 +46,6 @@ const previewObjectUrls = ref<Record<string, string>>({})
 const thumbnailObjectUrls = ref<Record<string, string>>({})
 // restore the page scroll state after the preview modal closes
 let previousBodyOverflow = ''
-
-const countryNameInSentence = computed(() => {
-  return props.countryName === 'No country or territory found'
-    ? 'this country or territory'
-    : props.countryName
-})
 
 function imageTitle(imageObj: ExampleImage): string {
   return imageObj.title || 'Plate sample'
@@ -186,10 +178,10 @@ async function onPreviewError(failureKey: string) {
   markFailedImage(failedPreviewKeys, failureKey)
 }
 
-function openPreview(imageObj: ExampleImage) {
-  // restore focus to the thumbnail trigger after closing the dialog
+function openPreview(imageObj: ExampleImage, event: MouseEvent) {
+  // touch browsers can activate the thumbnail without focusing it
   previouslyFocusedEl.value =
-    document.activeElement instanceof HTMLElement ? document.activeElement : null
+    event.currentTarget instanceof HTMLElement ? event.currentTarget : null
   zoomed.value = false
   previewImage.value = previewSource(imageObj)
 }
@@ -311,10 +303,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="detail-examples" :class="{ mixed: hasCodes }">
-    <h2 v-if="hasCodes" id="plate-examples" tabindex="-1">Plate examples</h2>
-    <InfoCard v-if="!hasCodes" title="Plate format">
-      <p>These examples show common plate formats in {{ countryNameInSentence }}.</p>
-    </InfoCard>
+    <h2 id="plate-examples" tabindex="-1">Plate examples</h2>
 
     <template v-if="exampleImages && exampleImages.length > 0">
       <section
@@ -323,9 +312,7 @@ onBeforeUnmount(() => {
         class="group"
       >
         <header class="group-head">
-          <component :is="hasCodes ? 'h3' : 'h2'">{{
-            formatCategoryHeading(imageCategory.category)
-          }}</component>
+          <h3>{{ formatCategoryHeading(imageCategory.category) }}</h3>
           <p v-if="!hasCodes || imageCategory.images.length > 1" class="group-count">
             {{ countLabel(imageCategory.images.length) }}
           </p>
@@ -342,7 +329,7 @@ onBeforeUnmount(() => {
               class="sample-hit"
               :data-example-area="imageObj.areaCode"
               :aria-label="`Open preview for ${imageTitle(imageObj)}`"
-              @click="openPreview(imageObj)"
+              @click="openPreview(imageObj, $event)"
             >
               <div class="plate-wrap">
                 <img
@@ -537,7 +524,7 @@ onBeforeUnmount(() => {
   padding-bottom: calc(var(--atlas-spacing-xs) + 0.04rem);
 }
 
-.group-head h2 {
+.detail-examples:not(.mixed) .group-head h3 {
   margin: 0;
   font-size: clamp(0.88rem, 0.84rem + 0.18vw, 0.96rem);
   font-weight: 520;
@@ -826,7 +813,7 @@ onBeforeUnmount(() => {
     min-height: 2.15rem;
   }
 
-  .group-head h2 {
+  .detail-examples:not(.mixed) .group-head h3 {
     font-size: 0.84rem;
   }
 
@@ -861,7 +848,7 @@ onBeforeUnmount(() => {
     gap: var(--atlas-spacing-sm);
   }
 
-  .group-head h2 {
+  .detail-examples:not(.mixed) .group-head h3 {
     flex: 1 1 auto;
     min-width: 0;
     font-size: 0.82rem;

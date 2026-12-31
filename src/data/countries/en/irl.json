@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the one- or two-letter county/city code in the middle of the plate, between the year block and the serial number (Format: 231-D-12345 or 231-DL-12345).",
+  "format": "The one or two letters between the year and the serial number identify the county or city. The Irish name appears above the serial.",
   "entries": [
     {
       "code": "C",

@@ -1,5 +1,5 @@
 {
-  "format": "The letters identify a state or territory. A number after them identifies the transport office. For example, MH is Maharashtra and MH-02 is Mumbai West. Office coverage includes Maharashtra, Delhi, Kerala, Tamil Nadu and Rajasthan. Select a state to see office towns. Several offices can share a city marker.",
+  "format": "The first two letters identify a state or territory. The number after them identifies the transport office. Office coverage includes Maharashtra, Delhi, Kerala, Tamil Nadu and Rajasthan. Select a state to see office towns. Several offices can share a city marker.",
   "entries": [
     {
       "code": "AN",
