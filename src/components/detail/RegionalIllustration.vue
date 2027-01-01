@@ -20,6 +20,9 @@ const inset = computed(() =>
 // Reserve the separator's actual space, including on plates with unequal group lengths.
 const groups = computed(() => {
   const { serial, emblem } = props.plate
+  if (props.plate.artwork === 'outback')
+    return serial.split(' ').map((text, i) => ({ text, x: 92 + i * 168, width: 132 }))
+
   if (!emblem && props.plate.artwork !== 'texas')
     return [{ text: serial, x: 260 + inset.value / 2, width: 468 - inset.value }]
   const split = serial.indexOf(' ')
@@ -171,8 +174,48 @@ const nunavut = computed(() => props.plate.artwork === 'nunavut')
       paint-order="stroke"
       >{{ group.text }}</text
     >
+    <g v-if="plate.emblem === 'tasmania'" :fill="plate.bottomColor">
+      <text
+        x="109"
+        y="172"
+        font-size="24"
+        style="font-weight: 400"
+        textLength="122"
+        lengthAdjust="spacingAndGlyphs"
+        >Tasmania –</text
+      >
+      <!-- Hand-lettered “Explore the possibilities” on the H-series plate. -->
+      <g
+        transform="translate(178 151)"
+        fill="none"
+        :stroke="plate.bottomColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M14 2L2 1L3 20L14 18M2 11L11 10M17 8L27 20M27 7L16 20
+          M31 8L32 26M32 13C43 -3 48 22 32 19M46 0L47 20
+          M57 7C48 7 49 23 58 20C66 17 63 7 57 7M67 8L68 20Q69 7 76 8
+          M79 15C98 10 82 2 79 12Q76 25 91 18"
+        />
+        <path
+          d="M106 3Q105 25 113 19M101 10L112 8M116 1L117 20Q126 -3 127 20
+          M131 15C150 11 135 2 131 12Q129 25 143 17"
+        />
+        <path
+          d="M155 8L156 26M155 13C167 -4 173 21 156 19
+          M176 8C168 6 167 23 177 20C185 17 181 7 176 8
+          M194 8C185 5 181 13 190 14S194 23 185 19M207 7C198 6 195 12 203 14S207 22 198 19
+          M212 9L213 20M212 3V4M218 1L219 20C219 7 230 3 229 14Q228 21 219 20
+          M234 9V20M234 3V4M240 0L241 19M247 8L248 20M247 3V4
+          M255 3Q254 24 262 19M251 10L261 8M266 9L267 20M266 3V4
+          M271 15C290 10 275 2 271 12Q269 25 283 17M295 8C286 4 282 13 291 14S295 23 286 19"
+        />
+      </g>
+    </g>
     <text
-      v-if="plate.bottom"
+      v-else-if="plate.bottom"
       x="260"
       :y="height - footer * 0.33"
       :fill="plate.bottomColor ?? 'currentColor'"

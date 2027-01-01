@@ -33,6 +33,20 @@ for (const country of ['usa', 'cdn', 'aus']) {
   })
 }
 
+test('Australian serial groups and captions match the illustrated issues', () => {
+  const { entries, illustrations } = readDirectory('aus')
+  const example = (code: string) =>
+    standardPlate('aus', required(entries.find((entry) => entry.code === code)), illustrations)
+
+  const territory = example('NORTHERN TERRITORY')
+  assert.equal(territory.artwork, 'outback')
+  assert.match(territory.serial, /^[A-Z]{2} \d{2} [A-Z]{2}$/)
+
+  // The accessible caption must match the hand-drawn slogan.
+  assert.equal(example('TASMANIA').bottom, 'Tasmania – Explore the possibilities')
+  assert.match(example('JERVIS BAY TERRITORY').label, /2016 centenary/)
+})
+
 test('a regional match replaces the country example without changing its fallback', () => {
   const { entries, illustrations } = readDirectory('usa')
   const texas = required(entries.find((entry) => entry.code === 'TEXAS'))
