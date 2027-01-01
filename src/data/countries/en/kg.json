@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading two-digit prefix at the beginning of the plate (Format: 01 123ABC).",
+  "format": "Read the two digits above the flag and KG in the left panel. Bishkek uses 01. Osh city uses 02 and the surrounding region uses 06.",
   "entries": [
     {
       "code": "01",

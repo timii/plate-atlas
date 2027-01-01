@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial. The letter S is reserved for government-owned vehicles (Format: ABC 1234).",
+  "format": "The illustration follows the 2018 Land Transportation Office table. The first letter identifies the region, including V for Mimaropa, Y for Cordillera and Z for Caraga. Letters can change meaning across series. S is reserved for government vehicles.",
   "entries": [
     {
       "code": "A",

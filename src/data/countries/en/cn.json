@@ -1,5 +1,5 @@
 {
-  "format": "The first two characters identify a provincial series and a locality. Some markers show a prefecture seat. Shared or non-geographic series can be listed under a province without a marker.",
+  "format": "The first character identifies the province or equivalent region. The letter identifies a series, sometimes shared by several places. Check the vehicle class too. Beijing restricts 京B, and 粤Z is a cross-border series.",
   "entries": [
     {
       "code": "京A",
@@ -1196,7 +1196,7 @@
     },
     {
       "code": "鲁W",
-      "name": "Linyi extra (临沂增补号段)"
+      "name": "Linyi (临沂增补号段) · Small cars since March 2024"
     },
     {
       "code": "鲁R",

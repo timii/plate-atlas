@@ -1,20 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
+import serbianCodes from '../src/data/serbian-codes.json'
 import { normalizeCountryCode } from '../src/utils/favoriteStorage'
 import { standardPlate } from '../src/utils/standardPlate'
 import { readDirectory, readDetails, overview, illustrations, required } from './data'
 
 const { countries } = overview()
-
-test('area lookup keeps unconfirmed passenger layouts on the labelled example', () => {
-  const plateFor = (key: string, code: string) =>
-    standardPlate(key, required(readDirectory(key).entries.find((entry) => entry.code === code)))
-
-  assert.equal(plateFor('tm', 'AK'), standardPlate('tm'))
-  assert.equal(plateFor('tm', 'MR').serial, 'AB 1234 MR')
-  assert.equal(plateFor('prk', '함북'), standardPlate('prk'))
-  assert.equal(plateFor('prk', '평양').area, '평양')
-})
 
 test('gallery previews have individual accessible titles and keep trailers separate', () => {
   for (const country of countries) {
@@ -80,4 +71,46 @@ test('Myanmar defaults to Patheingyi and preserves uncertainty for Yangon select
     assert.equal(plate.top, code)
     assert.match(plate.label, code === 'YGN-38' ? /Provisional/ : /Township unconfirmed/)
   }
+})
+
+test('area lookup keeps unconfirmed passenger layouts on the labelled example', () => {
+  const plateFor = (key: string, code: string) =>
+    standardPlate(key, required(readDirectory(key).entries.find((entry) => entry.code === code)))
+
+  assert.equal(plateFor('tm', 'AK'), standardPlate('tm'))
+  assert.equal(plateFor('tm', 'MR').serial, 'AB 1234 MR')
+  assert.equal(plateFor('prk', '함북'), standardPlate('prk'))
+  assert.equal(plateFor('prk', '평양').area, '평양')
+  assert.equal(plateFor('mw', 'NN'), standardPlate('mw'))
+  assert.equal(plateFor('mw', 'MHG').serial, 'MHG 4528')
+  assert.equal(plateFor('tj', '06'), standardPlate('tj'))
+  assert.equal(plateFor('tj', '05').serial, '2345 AB 05')
+  assert.equal(plateFor('kg', '06').band, '06')
+  assert.equal(plateFor('kg', '06').serial, '234 ABC')
+  assert.equal(plateFor('cn', '鲁W').serial, '鲁W·12345')
+  for (const code of ['AY', 'BZ', 'EI', 'NX', 'ΝΧ']) {
+    assert.equal(plateFor('gr', code), standardPlate('gr'))
+  }
+})
+
+test('Philippine illustrations follow the LTO regional table for the 2018 series', () => {
+  const illustrated = readDirectory('rp').entries.filter(
+    (entry) => standardPlate('rp', entry).area === entry.code,
+  )
+  assert.equal(
+    illustrated
+      .map((entry) => entry.code)
+      .sort()
+      .join(''),
+    'BCDEFGHIJKLMNVYZ',
+  )
+})
+
+test('every Serbian district has a matching Cyrillic code for the shield', () => {
+  const codes = readDirectory('srb').entries.map((entry) => entry.code)
+  assert.deepEqual(Object.keys(serbianCodes).sort(), codes.sort())
+  assert.equal(new Set(Object.values(serbianCodes)).size, codes.length)
+  assert.equal(serbianCodes.BG, 'БГ')
+  assert.equal(serbianCodes.BČ, 'БЧ')
+  assert.equal(serbianCodes.BĆ, 'БЋ')
 })

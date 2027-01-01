@@ -15,6 +15,7 @@ export interface StandardPlate {
   bandColor?: string
   bandRight?: boolean
   side?: string
+  stamp?: string
   shape?: string
   top?: string
   topColor?: string

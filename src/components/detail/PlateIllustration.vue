@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, useId, type Directive } from 'vue'
 import type { StandardPlate } from '@/utils/standardPlate'
+import serbianCodes from '@/data/serbian-codes.json'
 import FeSerial from './FeSerial.vue'
 import CaliforniaSerial from './CaliforniaSerial.vue'
 
@@ -31,6 +32,9 @@ const eu = computed(() =>
 const bandWidth = computed(() => {
   if (!props.plate.band) return 0
   if (props.country === 'hkj') return 96
+  if (props.country === 'brn') return 110
+  if (props.country === 'kg') return 134
+  if (props.country === 'mc') return 120
   return height.value > 130 ? 70 : 44
 })
 const plainBand = computed(
@@ -39,12 +43,12 @@ const plainBand = computed(
 const stackedBand = computed(() => ['cu', 'rh', 'q', 'irq', 'kwt'].includes(props.country))
 // an emblem or a plain identifier strip should never acquire a national flag
 const flagBand = computed(() =>
-  'am az brn ge il ir kg kz nep tj tm uz by fo gbm is md n ua ang bf cgo dy eak eat eau eaz eth g gh gw lb mw rg rim rm rmm rn ru sn ssd tg wag wal'
+  'am az ge il ir kz nep tj tm uz by fo gbm is md n ua ang bf cgo dy eak eat eau eaz eth g gh gw lb mw rg rim rm rmm rn ru sn ssd tg wag wal'
     .split(' ')
     .includes(props.country),
 )
 const rightWidth = computed(() =>
-  ['rus', 'ir', 'kz', 'lar', 'rmm'].includes(props.country)
+  ['rus', 'ir', 'kz', 'lar', 'rmm', 'brn'].includes(props.country)
     ? 100
     : props.plate.side !== undefined
       ? 50
@@ -54,6 +58,9 @@ const center = computed(
   () => (520 - rightWidth.value + (props.plate.bandRight ? -1 : 1) * bandWidth.value) / 2,
 )
 const width = computed(() => 520 - bandWidth.value - rightWidth.value - 44)
+const cyrillic: Record<string, string> = serbianCodes
+const groups = computed(() => props.plate.serial.split(' '))
+const lowerGroups = computed(() => props.plate.line?.split(' '))
 const header = computed(() => (props.plate.top ? height.value * 0.2 : 0))
 const footer = computed(() => (props.plate.bottom ? height.value * 0.18 : 0))
 const row = computed(
@@ -86,7 +93,16 @@ const vFitSerial: Directive<SVGTextElement, number> = (element, { value }) => {
     fill="currentColor"
     role="img"
     :aria-label="
-      ['Illustration', plate.top, plate.serial, plate.line, plate.side, plate.bottom]
+      [
+        'Illustration',
+        country === 'kg' ? plate.band : plate.top,
+        plate.serial,
+        country === 'srb' && plate.area ? cyrillic[plate.area] : undefined,
+        plate.line,
+        plate.side,
+        plate.bottom,
+        plate.stamp,
+      ]
         .filter(Boolean)
         .join(' ')
     "
@@ -123,7 +139,66 @@ const vFitSerial: Directive<SVGTextElement, number> = (element, { value }) => {
         :width="bandWidth - 12"
         :height="bandWidth * 0.52"
       />
-      <g v-if="stackedBand" :fill="plainBand ? '#182638' : 'white'">
+      <g v-if="country === 'brn'">
+        <image :href="flag" x="12" y="25" width="94" height="56" />
+        <rect x="12" y="25" width="94" height="56" fill="none" stroke="#afb1c0" />
+      </g>
+      <g v-else-if="country === 'kg'">
+        <text x="66" y="60" font-size="63">{{ plate.band }}</text>
+        <image :href="flag" x="24" y="68" width="42" height="26" />
+        <text x="91" y="92" font-size="26">KG</text>
+        <path d="M133 2V104" stroke="currentColor" stroke-width="3" />
+      </g>
+      <g v-else-if="country === 'ksa'">
+        <path d="M0 0V256" stroke="currentColor" stroke-width="4" />
+        <path
+          d="M35 40V18M16 22Q35 6 54 22M19 30Q35 12 51 30M35 18 26 8M35 18 44 8M15 38Q30 49 55 54M55 38Q40 49 15 54"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="4"
+        />
+        <text x="35" y="73" font-size="15">السعودية</text>
+        <text v-for="(letter, i) in plate.band" :key="i" x="35" :y="110 + i * 34" font-size="37">
+          {{ letter }}
+        </text>
+        <rect x="12" y="188" width="46" height="18" fill="#adb3be" />
+        <circle cx="35" cy="228" r="16" />
+      </g>
+      <g v-else-if="country === 'rl'" fill="white">
+        <text x="22" y="25" font-size="16">{{ plate.band }}</text>
+        <path d="M22 34 12 45H16L8 54H13L5 63H20L17 71H27L24 63H39L31 54H36L28 45H32Z" />
+        <text x="22" y="89" font-size="12">خصوصي</text>
+      </g>
+      <g v-else-if="country === 'pk'">
+        <path d="M8 172V91M21 172V74M49 172V74M62 172V91" stroke="#f8efe2" stroke-width="3" />
+        <path d="M3 172 35 127 67 172Z" fill="#f3eadc" />
+        <path d="M35 127 45 172H25Z" fill="#a2a3ae" />
+      </g>
+      <g v-else-if="country === 'mc'">
+        <rect
+          x="25"
+          y="15"
+          width="82"
+          height="140"
+          rx="8"
+          fill="#fff"
+          stroke="currentColor"
+          stroke-width="3"
+        />
+        <g v-for="rowIndex in 3" :key="rowIndex" :transform="`translate(39 ${rowIndex * 21 + 7})`">
+          <path
+            v-for="i in 5"
+            :key="i"
+            :transform="`translate(${(i - 1) * 13.5} 0)`"
+            d="M0 -10 6 0 0 10 -6 0Z"
+            fill="#bc2326"
+          />
+        </g>
+        <text x="66" y="100" font-size="22">{{ plate.stamp }}</text>
+        <rect x="29" y="104" width="74" height="47" fill="currentColor" />
+        <text x="66" y="141" fill="white" font-size="34">{{ plate.band }}</text>
+      </g>
+      <g v-else-if="stackedBand" :fill="plainBand ? '#182638' : 'white'">
         <text
           v-for="(letter, i) in plate.band"
           :key="i"
@@ -153,7 +228,13 @@ const vFitSerial: Directive<SVGTextElement, number> = (element, { value }) => {
         {{ plate.band }}
       </text>
     </g>
-    <g v-if="country === 'wal'" fill="white">
+    <g v-if="country === 'brn'">
+      <text x="461" y="43" font-size="32">{{ plate.side }}</text>
+      <text x="461" y="90" font-size="32" textLength="98" lengthAdjust="spacingAndGlyphs">
+        BAHRAIN
+      </text>
+    </g>
+    <g v-else-if="country === 'wal'" fill="white">
       <rect x="468" y="2" width="50" height="106" fill="#141414" />
       <text v-for="(letter, i) in plate.side" :key="i" x="493" :y="32 + i * 33" font-size="30">
         {{ letter }}
@@ -218,6 +299,103 @@ const vFitSerial: Directive<SVGTextElement, number> = (element, { value }) => {
         v-else-if="country === 'usa' && plate.serial === '8ABC123'"
         :expanded="expanded"
       />
+      <g v-else-if="country === 'ksa'">
+        <path d="M2 130H448M252 2V258" stroke="currentColor" stroke-width="4" />
+        <text x="127" y="95" font-size="93">{{ groups[0] }}</text>
+        <text x="350" y="90" font-size="60">{{ groups.slice(1).join(' ') }}</text>
+        <text x="127" y="235" font-size="98" textLength="218" lengthAdjust="spacingAndGlyphs">
+          {{ lowerGroups?.[0] }}
+        </text>
+        <text x="350" y="235" font-size="98" textLength="164" lengthAdjust="spacingAndGlyphs">
+          {{ lowerGroups?.[1] }}
+        </text>
+      </g>
+      <g v-else-if="country === 'afg'">
+        <text x="68" y="76" font-size="53">{{ groups[0] }}</text>
+        <text x="264" y="100" font-size="98">{{ groups[1] }}</text>
+        <text x="454" y="75" font-size="60">{{ groups[2] }}</text>
+        <g fill="none" stroke="#87948a" stroke-width="2">
+          <path
+            d="M28 148V123H54V132H60V102H76V132H82V123H108V148H76V140A8 8 0 0 0 60 140V148ZM25 123H57M79 123H111M58 103H78M60 113H76M22 152H114"
+          />
+          <path
+            d="M34 128V143M41 128V143M48 128V143M88 128V143M95 128V143M102 128V143M68 117V127M68 102V95H75"
+          />
+        </g>
+        <text x="68" y="217" font-size="46">{{ plate.area }}</text>
+        <text x="264" y="221" font-size="99" textLength="246" lengthAdjust="spacingAndGlyphs">
+          {{ lowerGroups?.[1] }}
+        </text>
+        <text x="454" y="215" font-size="44">{{ lowerGroups?.[2] }}</text>
+      </g>
+      <g v-else-if="country === 'cy'" font-size="92">
+        <text x="162" y="88" textLength="192" lengthAdjust="spacingAndGlyphs">{{ groups[0] }}</text>
+        <text
+          v-for="(part, i) in plate.stamp?.split('/')"
+          :key="i"
+          x="285"
+          :y="56 + i * 29"
+          font-size="26"
+        >
+          {{ part }}
+        </text>
+        <text x="405" y="88" textLength="175" lengthAdjust="spacingAndGlyphs">{{ groups[1] }}</text>
+      </g>
+      <g v-else-if="country === 'fl'" font-size="90">
+        <text x="96" y="88">{{ groups[0] }}</text>
+        <path d="M173 47H207V74L190 82 173 74Z" fill="#d22e3f" />
+        <path d="M173 47H207V64H173Z" fill="#f9d833" />
+        <path
+          d="M179 44 175 32Q190 19 205 32L201 44Z"
+          fill="#bc2131"
+          stroke="#eee"
+          stroke-width="3"
+        />
+        <path d="M190 19V41M185 23H195M179 43H201" stroke="#f7dd60" stroke-width="3" />
+        <text x="355" y="88" textLength="242" lengthAdjust="spacingAndGlyphs">{{ groups[1] }}</text>
+      </g>
+      <g v-else-if="country === 'srb' && plate.area">
+        <text x="110" y="87" font-size="80" textLength="96" lengthAdjust="spacingAndGlyphs">
+          {{ plate.area }}
+        </text>
+        <path d="M174 18H210V47Q210 59 192 64Q174 59 174 47Z" fill="#c62025" />
+        <path d="M192 18V63M174 40H210" stroke="white" stroke-width="4" />
+        <path
+          d="M179 24H185V34H179M205 24H199V34H205M179 46H185V55H180M205 46H199V55H204"
+          stroke="white"
+          stroke-width="2"
+          fill="none"
+        />
+        <text x="192" y="91" font-size="24">{{ cyrillic[plate.area] }}</text>
+        <text x="363" y="87" font-size="86" textLength="272" lengthAdjust="spacingAndGlyphs">
+          {{ groups[1] }}
+        </text>
+      </g>
+      <g v-else-if="country === 'rsm'">
+        <path d="M26 53Q8 86 55 113Q102 86 84 53" fill="none" stroke="#558253" stroke-width="6" />
+        <path
+          d="M33 53H77V84L55 103 33 84Z"
+          fill="#61aace"
+          stroke="currentColor"
+          stroke-width="3"
+        />
+        <path d="M42 81V63M55 77V58M68 81V63" stroke="white" stroke-width="7" />
+        <path d="M39 44 33 25 48 32 55 17 62 32 77 25 71 44Z" fill="#c39944" />
+        <text
+          v-for="(part, i) in plate.bottom?.split('\n')"
+          :key="i"
+          x="55"
+          :y="132 + i * 16"
+          font-size="12"
+          textLength="82"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          {{ part }}
+        </text>
+        <text x="304" y="136" font-size="146" textLength="378" lengthAdjust="spacingAndGlyphs">
+          {{ plate.serial }}
+        </text>
+      </g>
       <g
         v-else-if="country === 'nl' && plate.serial === 'GHK-12-Z'"
         transform="translate(67 20)"

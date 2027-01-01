@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the final two-digit suffix at the end of the plate (Format: 1234AB56).",
+  "format": "The last two digits identify the region. Dushanbe uses 01 and 05. Sughd uses 02. Some directories also list 06 for Sughd, but its release remains unconfirmed.",
   "entries": [
     {
       "code": "01",
@@ -23,7 +23,7 @@
     },
     {
       "code": "06",
-      "name": "Sughd Region (Суғд)"
+      "name": "Sughd Region (Суғд) · Unconfirmed series"
     },
     {
       "code": "07",

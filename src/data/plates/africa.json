@@ -27,7 +27,7 @@
   "ma": { "serial": "52746 | أ\u200e | 8", "label": "Casablanca Hay Hassani · Earlier domestic series", "area": "8", "pattern": "[0-9]{1,2}" },
   "moc": { "serial": "ABC 458 MC", "label": "Maputo City", "area": "MC", "pattern": "[A-Z]{2}", "paper": "#e6f4ff" },
   "ms": { "serial": "7746 OC 20", "label": "Front plate" },
-  "mw": { "serial": "LL 4528", "label": "Lilongwe", "area": "LL", "pattern": "[A-Z]{2,3}", "paper": "#ffcf29", "band": " ", "bandColor": "#ffcf29" },
+  "mw": { "serial": "LL 4528", "label": "Lilongwe", "area": "LL", "pattern": "(?!NN$)[A-Z]{2,3}", "paper": "#ffcf29", "band": " ", "bandColor": "#ffcf29" },
   "nam": { "serial": "N 8254 W", "label": "Windhoek", "area": "W", "pattern": "[A-Z]{1,2}", "paper": "#ffcf29" },
   "rca": { "serial": "DB 756 BG", "label": "Bangui", "area": "BG", "pattern": "[A-Z]{2}", "band": "RCA", "bandColor": "#ffffff", "source": "https://matriculasdelmundo.com/matriculas/paises/republica-centroafricana.jpg" },
   "rcb": { "serial": "287 FH 4", "label": "Brazzaville · Front plate", "area": "4", "pattern": "[0-9]{1,2}", "band": "RC", "bandColor": "#ffffff" },

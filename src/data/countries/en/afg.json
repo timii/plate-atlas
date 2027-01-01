@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial.",
+  "format": "The left column gives the province in two scripts. HRT stands for Herat. The digits repeat in the centre, and PRV identifies a private vehicle.",
   "entries": [
     {
       "code": "BDN",
