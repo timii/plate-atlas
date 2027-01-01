@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { RouterLink, useRoute } from 'vue-router'
 import countriesJson from '@/data/current-license-plates.json'
@@ -17,6 +17,7 @@ import PageHeader from '@/components/shared/PageHeader.vue'
 import EmptyState from '@/components/shared/EmptyState.vue'
 import { type CountryGroupBy, type CountrySortMode, useCountriesStore } from '@/stores/countries'
 import { getToneStyle } from '@/constants/continentTone'
+import { useMoreCountries } from '@/composables/useMoreCountries'
 import { preloadCountryDetails } from '@/utils/countryDetailsLoader'
 import { pickMirroredAssetUrl } from '@/utils/assetUrl'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
@@ -53,6 +54,12 @@ const results = ref<HTMLElement>()
 const filtered = computed(() => favoritesOnly.value || selectedContinent.value !== 'all')
 const seriesLabels = { historical: 'Historical', special: 'Special', reference: 'Reference' }
 
+const vMoreCountries = useMoreCountries((key) => {
+  if (searching.value) return
+  const group = resultGroups.value.find((group) => group.key === key)
+  if (group) countriesStore.showMore(group.key, group.rows.length)
+})
+
 function focusFirstResult(event: KeyboardEvent) {
   if (!searching.value || event.isComposing || !results.value) return
   event.preventDefault()
@@ -63,7 +70,9 @@ async function showMore(event: MouseEvent, key: string, shown: number) {
   const rows = (event.currentTarget as HTMLButtonElement).parentElement
   countriesStore.showMore(key, shown)
   await nextTick()
-  rows?.children[shown]?.querySelector('a')?.focus()
+  const next = rows?.children[shown]
+  const link = next instanceof HTMLAnchorElement ? next : next?.querySelector('a')
+  link?.focus()
 }
 
 function searchWorldwide() {
@@ -214,14 +223,20 @@ function rowId(country: ICountry) {
   return 'country-' + normalizeCountryCode(country.code).replaceAll(' ', '-')
 }
 
-if (
-  countriesJson.countries.some((country) => rowId(country) === target.value) &&
-  !matchingCountries.value.some((country) => rowId(country) === target.value)
-) {
-  selectedContinent.value = 'all'
-  favoritesOnly.value = false
-  searchTerm.value = ''
-}
+watch(
+  target,
+  (id) => {
+    const linked = countriesJson.countries.find((country) => rowId(country) === id)
+    if (!linked) return
+    if (!matchingCountries.value.some((country) => rowId(country) === id)) {
+      selectedContinent.value = 'all'
+      favoritesOnly.value = false
+      searchTerm.value = ''
+    }
+    countriesStore.revealCountry(linked.code)
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -240,6 +255,7 @@ if (
             v-model:text="searchTerm"
             input-id="overview-search-input"
             placeholder="Country, area or plate code"
+            @focusin="countriesStore.loadAreas"
             @keydown.down="focusFirstResult"
             aria-labelledby="overview-search-label"
           />
@@ -433,10 +449,16 @@ if (
             <button
               v-if="group.total > group.rows.length"
               type="button"
+              v-more-countries
+              :data-group="group.key"
               class="show-more"
               @click="showMore($event, group.key, group.rows.length)"
             >
-              Show more areas
+              {{
+                group.rows.some((row) => row.area)
+                  ? 'Show more areas'
+                  : 'Show more countries and territories'
+              }}
             </button>
           </div>
         </article>

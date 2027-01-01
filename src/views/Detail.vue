@@ -17,7 +17,6 @@ import PlateExample from '@/components/detail/PlateExample.vue'
 import { pickMirroredAssetUrl } from '@/utils/assetUrl'
 import DetailExampleImagesContent from '@/components/detail/DetailExampleImagesContent.vue'
 import { getContinentTone, getToneStyle } from '@/constants/continentTone'
-import { cacheCountryDetailImages } from '@/pwa/offlineDetailImages'
 import { hasCountryDetailsFile, loadCountryDetails } from '@/utils/countryDetailsLoader'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
 import { countryCodeLabel as displayCountryCode, seriesKey } from '@/utils/countryCode'
@@ -189,10 +188,6 @@ async function loadDetailsFor(code: string) {
       : countryDetails.examples
     if (examples?.length) {
       detailsStore.exampleImages = examples
-      // cache country images from page code so first mobile loads do not depend on service worker control
-      cacheCountryDetailImages(examples).catch((error) => {
-        console.error('failed to cache detail images', error)
-      })
     }
 
     if (isOfTypeExampleImages(countryDetails)) {
@@ -203,9 +198,15 @@ async function loadDetailsFor(code: string) {
     if (isOfTypeCodes(countryDetails)) {
       const layer = await stateMaps['/src/data/maps/' + code + '.json']?.().catch(() => undefined)
       if (countryCode.value !== code) return
+      const shortCodes = new Map<string, string | undefined>()
+      for (const shape of layer?.shapes ?? []) {
+        for (const area of shape.codes) {
+          if (!shortCodes.has(area)) shortCodes.set(area, shape.short)
+        }
+      }
       detailsStore.details = countryDetails.entries.map((entry) => ({
         ...entry,
-        short: layer?.shapes.find((s) => s.codes.includes(entry.code))?.short,
+        short: shortCodes.get(entry.code),
       }))
       const selected = detailsStore.details.find((e) => e.code === route.query.area)
       const previousSearch = window.history.state?.detailSearch

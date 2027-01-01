@@ -20,23 +20,31 @@ const directory = countries.map((country) => {
   }
 })
 const regions = directory.flatMap(({ key, country }) =>
-  (index[key] ?? []).map((entry) => ({
-    key,
-    country,
-    area: entry.code,
-    code: entry.short || entry.code,
-    kind: entry.kind,
-    label: entry.name,
-    series: seriesKey(entry.short || entry.code),
-    identifier: seriesKey(entry.code),
-    name: entry.alias ? entry.name + ' · ' + entry.alias : entry.name,
-    search: normalize([entry.code, entry.short, entry.alias, entry.name, entry.local].join(' ')),
-  })),
+  (index[key] ?? []).map((entry) => {
+    const identifier = seriesKey(entry.code)
+    return {
+      key,
+      country,
+      area: entry.code,
+      code: entry.short || entry.code,
+      kind: entry.kind,
+      label: entry.name,
+      series: entry.short ? seriesKey(entry.short) : identifier,
+      identifier,
+      name: entry.alias ? entry.name + ' · ' + entry.alias : entry.name,
+      search: normalize([entry.code, entry.short, entry.alias, entry.name, entry.local].join(' ')),
+    }
+  }),
 )
 export type Hit = (typeof directory)[number]
 export type AreaHit = (typeof regions)[number]
 export const hitId = (row: Hit) => row.key + '/' + row.area
-const byId = new Map([...directory, ...regions].map((row) => [hitId(row), row]))
+// the overview search does not need the map's saved and recent lookup
+let byId: Map<string, Hit | AreaHit> | undefined
+function hitsById() {
+  byId ??= new Map([...directory, ...regions].map((row) => [hitId(row), row]))
+  return byId
+}
 
 function stored(key: string) {
   try {
@@ -45,7 +53,7 @@ function stored(key: string) {
       const ids = value
         .filter((id): id is string => typeof id === 'string')
         .map((id) => (id.startsWith('ua/') ? 'ua/' + ukraineArea(id.slice(3)) : id))
-      return [...new Set(ids.filter((id) => byId.has(id)))]
+      return [...new Set(ids.filter((id) => hitsById().has(id)))]
     }
   } catch {
     /* Storage may be disabled. */
@@ -64,7 +72,7 @@ function persist(key: string, ids: string[]) {
   }
 }
 export function toggleSaved(id: string) {
-  if (!byId.has(id)) return
+  if (!hitsById().has(id)) return
   saved.value = saved.value.includes(id)
     ? saved.value.filter((x) => x !== id)
     : [id, ...saved.value]
@@ -100,7 +108,7 @@ export function areaMatches(text: string) {
 
 export function resultsFor(text: string) {
   const q = normalize(text).replace(/\*$/, '?')
-  const rows = (ids: string[]) => ids.flatMap((id) => byId.get(id) ?? [])
+  const rows = (ids: string[]) => ids.flatMap((id) => hitsById().get(id) ?? [])
   if (!q)
     return [
       { title: 'Saved areas', rows: rows(saved.value) },

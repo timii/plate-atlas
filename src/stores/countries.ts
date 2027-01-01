@@ -24,6 +24,7 @@ interface ResultGroup {
   key: string
   label: string
   rows: ResultRow[]
+  exact: boolean
 }
 
 const continentOrder = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania'] as const
@@ -113,12 +114,17 @@ export const useCountriesStore = defineStore('countries', () => {
   const searching = computed(() => Boolean(query.value))
   const loadingAreas = computed(() => searching.value && !lookup.value && !lookupFailed.value)
 
+  let loading = false
   async function loadAreas() {
+    if (lookup.value || loading) return
+    loading = true
     lookupFailed.value = false
     try {
       lookup.value = await import('@/components/map/lookup')
     } catch {
       lookupFailed.value = true
+    } finally {
+      loading = false
     }
   }
 
@@ -158,7 +164,7 @@ export const useCountriesStore = defineStore('countries', () => {
   )
   const hasResults = computed(() => matchingCountries.value.length + areaCount.value > 0)
 
-  function groupsFor(label: string, rows: ResultRow[]): ResultGroup[] {
+  function groupsFor(label: string, rows: ResultRow[], exact = false): ResultGroup[] {
     if (!rows.length) return []
 
     const name = (row: ResultRow) => row.area?.label ?? row.country.country
@@ -167,7 +173,7 @@ export const useCountriesStore = defineStore('countries', () => {
     // keep the international identifier above local codes with the same spelling
     rows.sort((a, b) => Number(!!a.area) - Number(!!b.area) || field(a).localeCompare(field(b)))
 
-    if (groupBy.value === 'none') return [{ key: label, label, rows }]
+    if (groupBy.value === 'none') return [{ key: label, label, rows, exact }]
 
     const groups = new Map<string, ResultRow[]>()
     for (const row of rows) {
@@ -180,7 +186,12 @@ export const useCountriesStore = defineStore('countries', () => {
 
     return [...groups.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([key, rows]) => ({ key: label + key, label: label ? label + ' · ' + key : key, rows }))
+      .map(([key, rows]) => ({
+        key: label + key,
+        label: label ? label + ' · ' + key : key,
+        rows,
+        exact,
+      }))
   }
 
   const groups = computed(() => {
@@ -199,7 +210,7 @@ export const useCountriesStore = defineStore('countries', () => {
     const { exact: codes, partial } = matchingAreas.value
     const direct = [...exact, ...codes.map(areaRow)]
     return [
-      ...groupsFor(direct.length === 1 ? 'Exact match' : 'Exact matches', direct),
+      ...groupsFor(direct.length === 1 ? 'Exact match' : 'Exact matches', direct, true),
       ...groupsFor(searching.value ? 'Countries and territories' : '', rest),
       ...groupsFor('Areas', partial.map(areaRow)),
     ]
@@ -207,16 +218,28 @@ export const useCountriesStore = defineStore('countries', () => {
 
   // preserve expanded groups when returning from a map or detail page
   const limits = ref<Record<string, number>>({})
-  watch([query, groupBy, sortMode, selectedContinent, favoritesOnly], () => {
-    limits.value = {}
-  })
+  watch(
+    [query, groupBy, sortMode, selectedContinent, favoritesOnly],
+    () => {
+      limits.value = {}
+    },
+    { flush: 'sync' },
+  )
 
   const resultGroups = computed(() =>
-    groups.value.map(({ key, label, rows }) => {
-      const limit = rows.some((row) => row.area) ? (limits.value[key] ?? 20) : rows.length
+    groups.value.map(({ key, label, rows, exact }) => {
+      const initial = searching.value ? 20 : 40
+      const limit = exact ? rows.length : Math.max(initial, limits.value[key] ?? 0)
       return { key, label, total: rows.length, rows: rows.slice(0, limit) }
     }),
   )
+
+  function revealCountry(code: string) {
+    for (const { key, rows } of groups.value) {
+      const index = rows.findIndex((row) => !row.area && row.country.code === code)
+      if (index >= 0) limits.value[key] = Math.max(limits.value[key] ?? 20, index + 1)
+    }
+  }
 
   function showMore(key: string, shown: number) {
     limits.value[key] = shown + 40
@@ -251,9 +274,7 @@ export const useCountriesStore = defineStore('countries', () => {
     }
 
     if (favoriteCodeSet.value.has(normalizedCode)) {
-      setFavoriteCodes(
-        favorites.value.filter((favoriteCode) => favoriteCode !== normalizedCode),
-      )
+      setFavoriteCodes(favorites.value.filter((favoriteCode) => favoriteCode !== normalizedCode))
       return
     }
 
@@ -282,6 +303,7 @@ export const useCountriesStore = defineStore('countries', () => {
     matchingCountries,
     resultGroups,
     showMore,
+    revealCountry,
     areaCount,
     searching,
     loadingAreas,

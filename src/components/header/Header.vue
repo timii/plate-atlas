@@ -35,7 +35,7 @@ let mobileMediaQuery: MediaQueryList | null = null
 const offlineImagesComplete = computed(() => offlineImageStatus.value === 'complete')
 const offlineImagesTitle = computed(() => {
   if (offlineImagesComplete.value) {
-    return 'All plate images downloaded'
+    return 'All plate images available offline'
   }
 
   if (offlineImageStatus.value === 'checking') {
@@ -58,7 +58,7 @@ function applyOfflineImageSummary(summary: IOfflineImageSummary) {
     return
   }
 
-  offlineImageStatus.value = summary.missingImages === 0 ? 'complete' : 'missing'
+  offlineImageStatus.value = summary.compact.missingImages === 0 ? 'complete' : 'missing'
 }
 
 function refreshOfflineStatus() {

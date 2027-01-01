@@ -5,7 +5,7 @@ import CodeChip from '@/components/shared/CodeChip.vue'
 import type { ICountryDetailExampleImage } from '@/models/country.model'
 import { getCachedDetailImageObjectUrl } from '@/pwa/offlineDetailImages'
 import { useDetailsStore } from '@/stores/details'
-import { pickMirroredAssetUrl } from '@/utils/assetUrl'
+import { photoSizes, pickMirroredAssetUrl, thumbnailUrl } from '@/utils/assetUrl'
 import { storeToRefs } from 'pinia'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
@@ -13,6 +13,7 @@ type ExampleImage = ICountryDetailExampleImage
 
 type PreviewImage = {
   failureKey: string
+  placeholder: string
   localPath: string
   src: string
   title: string
@@ -37,6 +38,7 @@ const areaNames = computed(
 
 const previewImage = ref<PreviewImage | null>(null)
 const zoomed = ref(false)
+const previewLoaded = ref(false)
 const previewPanelRef = ref<HTMLElement | null>(null)
 const previewCloseRef = ref<HTMLButtonElement | null>(null)
 const previouslyFocusedEl = ref<HTMLElement | null>(null)
@@ -61,7 +63,7 @@ function thumbnailSrc(imageObj: ExampleImage): string {
     return cachedSrc
   }
 
-  return pickMirroredAssetUrl(imageObj.thumbLocal)
+  return thumbnailUrl(imageObj.thumbLocal)
 }
 
 function previewSource(imageObj: ExampleImage): PreviewImage {
@@ -69,6 +71,7 @@ function previewSource(imageObj: ExampleImage): PreviewImage {
 
   return {
     failureKey: imageKey(imageObj, 'preview'),
+    placeholder: hasThumbnailSource(imageObj) ? thumbnailSrc(imageObj) : '',
     localPath,
     src: previewObjectUrls.value[imageKey(imageObj, 'preview')] ?? pickMirroredAssetUrl(localPath),
     title: imageTitle(imageObj),
@@ -148,7 +151,7 @@ async function onThumbnailError(imageObj: ExampleImage) {
   const fallbackUrl = await getCachedImageFallbackUrl(
     thumbnailObjectUrls,
     imageKey(imageObj, 'thumb'),
-    thumbnailSrc(imageObj),
+    pickMirroredAssetUrl(imageObj.thumbLocal),
   )
 
   if (!fallbackUrl) {
@@ -161,12 +164,14 @@ async function onPreviewError(failureKey: string) {
     return
   }
 
+  const current = previewImage.value
   const fallbackUrl = await getCachedImageFallbackUrl(
     previewObjectUrls,
     failureKey,
     pickMirroredAssetUrl(previewImage.value.localPath),
   )
 
+  if (current !== previewImage.value) return
   if (fallbackUrl) {
     previewImage.value = {
       ...previewImage.value,
@@ -175,14 +180,45 @@ async function onPreviewError(failureKey: string) {
     return
   }
 
+  if (current.placeholder && current.placeholder !== current.src) {
+    previewImage.value = { ...current, src: current.placeholder }
+    return
+  }
   markFailedImage(failedPreviewKeys, failureKey)
 }
 
+let preloadTimer: number | undefined
+
+function cancelPreload() {
+  window.clearTimeout(preloadTimer)
+}
+
+function preloadPreview(image: ExampleImage, event: PointerEvent) {
+  cancelPreload()
+  if (event.pointerType !== 'mouse' || !navigator.onLine) return
+
+  const path = image.fullSizeLocal ?? image.thumbLocal
+  if (!path || !photoSizes[path]?.[1] || photoSizes[path][0] > 512 * 1024) return
+  const { connection } = navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string }
+  }
+  if (connection?.saveData || (connection?.effectiveType && connection.effectiveType !== '4g')) return
+
+  // wait for a deliberate hover and let visible images take network priority
+  preloadTimer = window.setTimeout(() => {
+    const preview = new Image()
+    preview.fetchPriority = 'low'
+    preview.src = pickMirroredAssetUrl(path)
+  }, 200)
+}
+
 function openPreview(imageObj: ExampleImage, event: MouseEvent) {
+  cancelPreload()
   // touch browsers can activate the thumbnail without focusing it
   previouslyFocusedEl.value =
     event.currentTarget instanceof HTMLElement ? event.currentTarget : null
   zoomed.value = false
+  previewLoaded.value = false
   previewImage.value = previewSource(imageObj)
 }
 
@@ -275,25 +311,29 @@ function removePreviewListeners() {
 }
 
 // keep the preview modal lifecycle in one place for scroll lock and focus handoff
-watch(previewImage, async (value) => {
-  if (value) {
-    previousBodyOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    addPreviewListeners()
+watch(
+  () => !!previewImage.value,
+  async (value) => {
+    if (value) {
+      previousBodyOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      addPreviewListeners()
+
+      await nextTick()
+      previewCloseRef.value?.focus()
+      return
+    }
+
+    document.body.style.overflow = previousBodyOverflow
+    removePreviewListeners()
 
     await nextTick()
-    previewCloseRef.value?.focus()
-    return
-  }
-
-  document.body.style.overflow = previousBodyOverflow
-  removePreviewListeners()
-
-  await nextTick()
-  previouslyFocusedEl.value?.focus()
-})
+    previouslyFocusedEl.value?.focus()
+  },
+)
 
 onBeforeUnmount(() => {
+  cancelPreload()
   document.body.style.overflow = previousBodyOverflow
   removePreviewListeners()
   revokeObjectUrls(previewObjectUrls.value)
@@ -329,6 +369,8 @@ onBeforeUnmount(() => {
               class="sample-hit"
               :data-example-area="imageObj.areaCode"
               :aria-label="`Open preview for ${imageTitle(imageObj)}`"
+              @pointerenter="preloadPreview(imageObj, $event)"
+              @pointerleave="cancelPreload"
               @click="openPreview(imageObj, $event)"
             >
               <div class="plate-wrap">
@@ -419,12 +461,20 @@ onBeforeUnmount(() => {
           <strong>Image not cached</strong>
           <span>This plate image has not been cached yet</span>
         </div>
-        <img
-          v-else
-          :src="previewImage.src"
-          :alt="previewImage.title"
-          @error="onPreviewError(previewImage.failureKey)"
-        />
+        <template v-else>
+          <img
+            v-show="previewLoaded || !previewImage.placeholder"
+            :src="previewImage.src"
+            :alt="previewImage.title"
+            @load="previewLoaded = true"
+            @error="onPreviewError(previewImage.failureKey)"
+          />
+          <img
+            v-if="!previewLoaded && previewImage.placeholder"
+            :src="previewImage.placeholder"
+            :alt="previewImage.title"
+          />
+        </template>
       </div>
     </div>
   </div>

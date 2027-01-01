@@ -4,7 +4,7 @@ import { computed, nextTick, ref, watch, onBeforeUnmount } from 'vue'
 import Close from '@/assets/icons/Close.vue'
 import countriesJson from '@/data/current-license-plates.json'
 import type { ICountry, ICountryData } from '@/models/country.model'
-import type { ICountryOfflineImageStatus, IOfflineImageSummary } from '@/pwa/offlineDetailImages'
+import type { IOfflineImageSummary, PhotoQuality } from '@/pwa/offlineDetailImages'
 import {
   cacheDetailImageUrls,
   downloadableDetailImageCountries,
@@ -43,9 +43,18 @@ const downloadableCountries = computed<ICountry[]>(() => {
   return downloadableDetailImageCountries(sourceCountries)
 })
 
-const missingCountries = computed<ICountryOfflineImageStatus[]>(() => {
-  return summary.value?.missingCountries ?? []
-})
+const quality = ref<PhotoQuality>('compact')
+const packs = [
+  { id: 'compact', name: 'Compact' },
+  { id: 'original', name: 'Originals' },
+] as const
+const selectedPack = computed(() => summary.value?.[quality.value])
+const missingCountries = computed(() => selectedPack.value?.missingCountries ?? [])
+
+function downloadSize(bytes: number) {
+  if (!bytes) return 'Ready'
+  return bytes < 100000 ? Math.ceil(bytes / 1000) + ' kB' : (bytes / 1000000).toFixed(1) + ' MB'
+}
 
 const missingImageUrls = computed(() => {
   return missingCountries.value.flatMap((country) => country.missingUrls)
@@ -60,27 +69,22 @@ const progressLabel = computed(() => {
     return 'Offline image storage is unavailable'
   }
 
-  if (summary.value.missingImages === 0) {
+  if (selectedPack.value?.missingImages === 0) {
     return `${summary.value.countriesWithImages} countries ready for offline image viewing`
   }
 
-  return `${summary.value.missingCountries.length} countries need image downloads`
+  return `${missingCountries.value.length} countries need image downloads`
 })
 
 const detailLabel = computed(() => {
-  if (!summary.value?.cacheAvailable) {
-    return 'This browser does not expose image cache storage for the app'
-  }
+  if (!summary.value) return 'Checking saved images…'
+  if (!summary.value.cacheAvailable) return 'Offline storage is unavailable in this browser'
 
-  if (!summary.value) {
-    return 'Plate Atlas is comparing local plate images with the offline cache'
-  }
-
-  if (summary.value.missingImages === 0) {
+  if (selectedPack.value?.missingImages === 0) {
     return `${summary.value.totalImages} images stored for offline use`
   }
 
-  return `${summary.value.missingImages} images remaining`
+  return `${selectedPack.value?.missingImages} images remaining`
 })
 
 const canDownload = computed(() => {
@@ -130,9 +134,9 @@ async function downloadRemainingImages() {
       downloadedCount.value = count
     })
     await refreshSummary()
-  } catch (error) {
-    state.value = 'error'
-    errorMessage.value = error instanceof Error ? error.message : 'Unable to download plate images'
+  } catch {
+    await refreshSummary()
+    errorMessage.value = 'Download interrupted. Retry to save the remaining images.'
   }
 }
 
@@ -156,7 +160,7 @@ function onDocumentKeydown(event: KeyboardEvent) {
   }
 
   const focusableElements = panelRef.value.querySelectorAll<HTMLElement>(
-    'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+    'button:not([disabled]), input:checked:not(:disabled), [href], [tabindex]:not([tabindex="-1"])',
   )
 
   if (focusableElements.length === 0) {
@@ -218,7 +222,7 @@ watch(
       document.body.style.overflow = 'hidden'
       syncOnlineState()
       addDialogListeners()
-      await refreshSummary()
+      if (state.value !== 'downloading') await refreshSummary()
 
       await nextTick()
       closeButtonRef.value?.focus()
@@ -269,6 +273,23 @@ onBeforeUnmount(() => {
           </header>
 
           <div class="offline-action-row">
+            <fieldset v-if="summary?.cacheAvailable" class="quality" :disabled="state !== 'ready'">
+              <legend class="sr-only">Offline image quality and remaining download size</legend>
+              <label v-for="pack in packs" :key="pack.id">
+                <input type="radio" name="photo-quality" v-model="quality" :value="pack.id" />
+                <span
+                  >{{ pack.name
+                  }}<small>{{ downloadSize(summary[pack.id].missingBytes) }}</small></span
+                >
+              </label>
+            </fieldset>
+            <p v-if="summary?.cacheAvailable" class="quality-hint">
+              {{
+                quality === 'compact'
+                  ? 'Smaller images for browsing. Full detail is available online.'
+                  : 'Full detail for zooming offline. Saved originals are reused.'
+              }}
+            </p>
             <section class="offline-status" role="status">
               <p>{{ detailLabel }}</p>
               <p v-if="state === 'downloading'" class="download-progress">
@@ -285,7 +306,7 @@ onBeforeUnmount(() => {
               >
                 <span :style="{ width: downloadProgressPercent }" />
               </div>
-              <p v-if="state === 'error'" class="error-copy">{{ errorMessage }}</p>
+              <p v-if="errorMessage" class="error-copy">{{ errorMessage }}</p>
             </section>
 
             <button
@@ -294,7 +315,15 @@ onBeforeUnmount(() => {
               :disabled="!canDownload"
               @click="downloadRemainingImages"
             >
-              Download images
+              {{
+                state === 'downloading'
+                  ? 'Downloading…'
+                  : selectedPack?.missingImages === 0
+                    ? 'Saved offline'
+                    : isOnline
+                      ? 'Download images'
+                      : 'Reconnect to download'
+              }}
             </button>
           </div>
 
@@ -303,7 +332,10 @@ onBeforeUnmount(() => {
             <ul class="missing-list">
               <li v-for="country in missingCountries" :key="country.code" class="missing-item">
                 <span class="country-name">{{ country.country }}</span>
-                <span class="image-count">{{ country.missingUrls.length }} images</span>
+                <span class="image-count"
+                  >{{ country.missingUrls.length }}
+                  {{ country.missingUrls.length === 1 ? 'image' : 'images' }}</span
+                >
               </li>
             </ul>
           </section>
@@ -397,6 +429,40 @@ onBeforeUnmount(() => {
   display: grid;
   align-items: stretch;
   gap: var(--atlas-spacing-sm);
+}
+
+.quality {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--atlas-spacing-sm);
+  min-width: 0;
+}
+.quality label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-control);
+  cursor: pointer;
+  font-size: 0.9rem;
+  min-height: var(--atlas-touch-target);
+}
+.quality label:has(:checked) {
+  background: var(--atlas-control-hover);
+  border-color: var(--atlas-text);
+}
+.quality input {
+  accent-color: var(--atlas-text);
+}
+.quality small,
+.quality-hint {
+  display: block;
+  color: var(--atlas-muted);
+  font-size: 0.8rem;
+}
+.quality-hint {
+  line-height: 1.4;
 }
 
 .offline-status {
@@ -585,6 +651,19 @@ onBeforeUnmount(() => {
 
   .download-button {
     justify-content: center;
+  }
+}
+
+@media (max-height: 520px) {
+  .offline-panel {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .missing-section,
+  .missing-list {
+    overflow: visible;
+    min-height: auto;
   }
 }
 </style>

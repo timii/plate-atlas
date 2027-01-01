@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useMoreCountries } from '@/composables/useMoreCountries'
 import { getToneStyle } from '@/constants/continentTone'
 import { pickMirroredAssetUrl } from '@/utils/assetUrl'
 import { resultsFor, remember, hitId, type Hit } from './lookup'
@@ -24,8 +25,20 @@ watch([() => props.query, () => props.continent], () => {
 function limit(title: string) {
   return (
     limits.value[title] ??
-    (title === 'Saved areas' ? 4 : title === 'Areas' ? 24 : props.query ? 16 : 220)
+    (title === 'Saved areas' ? 4 : title === 'Areas' ? 24 : props.query ? 16 : 40)
   )
+}
+
+const vMoreCountries = useMoreCountries((title) => {
+  if (!props.query && title === 'Countries and territories') limits.value[title] = limit(title) + 40
+})
+
+async function showMore(title: string, event: MouseEvent) {
+  const section = (event.currentTarget as HTMLButtonElement).parentElement
+  const previous = limit(title)
+  limits.value[title] = previous + 40
+  await nextTick()
+  section?.querySelectorAll<HTMLButtonElement>('.hit')[previous]?.focus()
 }
 </script>
 <template>
@@ -64,6 +77,7 @@ function limit(title: string) {
         <img
           v-if="hit.country.flagThumbLocal"
           :src="pickMirroredAssetUrl(hit.country.flagThumbLocal)"
+          loading="lazy"
           alt=""
         />
         <span
@@ -78,8 +92,10 @@ function limit(title: string) {
       </button>
       <button
         v-if="group.rows.length > limit(group.title)"
+        v-more-countries
+        :data-group="group.title"
         class="more"
-        @click="limits[group.title] = limit(group.title) + 40"
+        @click="showMore(group.title, $event)"
       >
         Show more {{ group.title.toLowerCase() }}
       </button>

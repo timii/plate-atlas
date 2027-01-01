@@ -1,12 +1,12 @@
 import type { ICountryDetailCode, ICountryDetailExampleImages } from '@/models/country.model'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { normalize, seriesKey } from '@/utils/countryCode'
 
 export type DetailSortMode = 'name' | 'code'
 
 export const useDetailsStore = defineStore('details', () => {
-  const details = ref<(ICountryDetailCode & { short?: string })[]>([])
+  const details = shallowRef<(ICountryDetailCode & { short?: string })[]>([])
   const exampleImages = ref<ICountryDetailExampleImages[]>([])
   const searchTerm = ref<string>('')
   const sortMode = ref<DetailSortMode>('name')
@@ -23,10 +23,12 @@ export const useDetailsStore = defineStore('details', () => {
       series !== '' && seriesKey(entry.short ?? entry.code) === series
 
     // include both code and name in the search target
-    const filtered = details.value.filter((detail) => {
-      const target = normalize([detail.code, detail.name, detail.alias, detail.short].join(' '))
-      return target.includes(normalizedSearch) || exact(detail)
-    })
+    const filtered = !normalizedSearch
+      ? details.value
+      : details.value.filter((detail) => {
+          const target = normalize([detail.code, detail.name, detail.alias, detail.short].join(' '))
+          return target.includes(normalizedSearch) || exact(detail)
+        })
 
     // Keep an exact code from the map ahead of partial matches such as KR and KRA.
     return [...filtered].sort((a, b) => {

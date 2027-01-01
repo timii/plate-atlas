@@ -3,7 +3,7 @@
 /* bundled rubik family */
 @font-face {
   font-family: 'Rubik';
-  src: url('./fonts/Rubik/Rubik-VariableFont_wght.ttf') format('truetype');
+  src: url('@rubik/Rubik-VariableFont_wght.woff2') format('woff2');
   font-weight: 300 900;
   font-style: normal;
   font-display: swap;
@@ -11,7 +11,7 @@
 
 @font-face {
   font-family: 'Rubik';
-  src: url('./fonts/Rubik/Rubik-Italic-VariableFont_wght.ttf') format('truetype');
+  src: url('@rubik/Rubik-Italic-VariableFont_wght.woff2') format('woff2');
   font-weight: 300 900;
   font-style: italic;
   font-display: swap;

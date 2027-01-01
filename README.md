@@ -22,7 +22,7 @@
 
 Plate Atlas is a free, open-source reference for international vehicle registration codes and license plate examples.
 
-Search by country, territory, area name or code, filter by continent, save favorites and explore the map. Open an illustration for a larger view and a description of the format where available. Photo galleries include older and special plates. Images can be downloaded for offline use.
+Search by country, territory, area name or code, filter by continent, save favorites and explore the map. Open an illustration for a larger view and a description of the format where available. Photo galleries include older and special plates. Galleries use smaller images for large photos and preserve vector artwork. Open a preview for full resolution online. On desktop, hovering over a photo for 200 ms can preload its original if it is at most 512 KiB. On mobile, choose Compact (about 11.7 MB) to browse all 345 photos offline or Originals (about 106.7 MB) for full-resolution zoom. The download screen shows how much remains and reuses saved images when you upgrade.
 
 The [dataset](./src/data/current-license-plates.json) was updated on **December 31, 2026**. It covers **211 countries and territories**, each with an illustration. There are 114 regional directories with 6,602 entries, including historical series and special codes. The 107 galleries contain 345 images.
 
@@ -38,6 +38,8 @@ Corrections and improvements are welcome. If you notice inaccurate plate data, m
 - [Open a pull request](https://github.com/timii/plate-atlas/pulls)
 
 Use TypeScript for application code, maintenance scripts and tests. Run `npm ci` at the repository root to install all development tools. Run `npm run type-check`, `npm run lint` and `npm test` before submitting changes. Lint applies fixes. Vitest runs the unit and dataset checks, and the standalone scripts run through tsx. See the [map maintenance guide](./scripts/maps/README.md) for the generator and browser checks.
+
+Vite generates WebP thumbnails with Sharp when they save space, encodes the Rubik fonts as WOFF2 and converts eligible SVG map paths to relative coordinates without rounding. Production builds bundle flags for offline use. The original photos, fonts and map data stay unchanged.
 
 > When working on the dataset, rerun `npm run sync-images` if you add or update remote image references so the local mirrors stay in sync.
 

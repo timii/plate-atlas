@@ -12,6 +12,9 @@ const types: Record<string, string> = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.json': 'application/json',
   '.webmanifest': 'application/manifest+json',
 }
 
@@ -111,7 +114,10 @@ async function testUpdates(engine: BrowserType) {
     const image = page.locator('.detail-examples img').first()
     await image.waitFor()
     const src = await image.getAttribute('src')
-    assert.ok(src && migrated.includes(new URL(src, url).href))
+    assert.ok(src)
+    const original = new URL(src.replace('.thumb.webp', ''), url)
+    original.searchParams.delete('size')
+    assert.ok(migrated.includes(original.href))
     await page.evaluate(() => localStorage.setItem('plate-atlas:favorites:v1', '["bru"]'))
 
     release++
@@ -145,6 +151,18 @@ async function testUpdates(engine: BrowserType) {
     await button('Close the about dialog').click()
     await notice.getByRole('button', { name: 'Update now' }).click()
     await page.locator('html[data-release="3"]').waitFor({ state: 'attached' })
+
+    // simulate a compact download without an original for the third photo
+    const compact = page.locator('.detail-examples img').nth(2)
+    const thumbnail = await compact.getAttribute('src')
+    assert.ok(thumbnail?.includes('.thumb.webp'))
+    await compact.evaluate(async (img: HTMLImageElement) => {
+      const cache = await caches.open('plate-atlas-detail-images')
+      await cache.add(img.src)
+      const original = new URL(img.src.replace('.thumb.webp', ''))
+      original.searchParams.delete('size')
+      await cache.delete(original)
+    })
     await context.setOffline(true)
     await page.reload()
     await image.waitFor()
@@ -153,6 +171,16 @@ async function testUpdates(engine: BrowserType) {
       () =>
         (document.querySelector<HTMLImageElement>('.detail-examples img')?.naturalWidth ?? 0) > 0,
     )
+    // the preview must keep the saved thumbnail when full resolution is unavailable
+    await page.locator('.sample-hit').nth(2).click()
+    await page.waitForFunction((src) => {
+      const images = document.querySelectorAll<HTMLImageElement>('.preview-media img')
+      return (
+        images.length === 1 && images[0].getAttribute('src') === src && images[0].naturalWidth > 0
+      )
+    }, thumbnail)
+    await page.keyboard.press('Escape')
+    await page.locator('.preview-media').waitFor({ state: 'hidden' })
     assert.deepEqual(errors, [])
     console.log(engine.name(), 'passed')
   } finally {

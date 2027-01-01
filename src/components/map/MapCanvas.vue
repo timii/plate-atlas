@@ -36,17 +36,30 @@ const controls = ref<HTMLElement>()
 const controlBounds = shallowRef<{ left: number; top: number; bottom: number }>()
 defineExpose({ focus: () => canvas.value?.focus({ preventScroll: true }) })
 const transform = shallowRef(zoomIdentity)
+const labelTransform = shallowRef(zoomIdentity)
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 let frame = 0
 let beforeSelection: Viewpoint | undefined
 let pendingTap: number | undefined
+const pendingShape = shallowRef<MapShape>()
+
+function stopMoving() {
+  cancelAnimationFrame(frame)
+  frame = 0
+}
+
+function clearTap() {
+  window.clearTimeout(pendingTap)
+  pendingShape.value = undefined
+}
+
 function capture(): Viewpoint {
   const [x, y] = transform.value.invert([width.value / 2, height.value / 2])
   return { x: x / fit.value, y: y / fit.value, k: transform.value.k }
 }
 function moveTo(destination: Viewpoint, animate = true) {
   if (!canvas.value || !fit.value) return
-  cancelAnimationFrame(frame)
+  stopMoving()
   const svg = select(canvas.value)
   const from = capture()
   const start = performance.now()
@@ -63,6 +76,7 @@ function moveTo(destination: Viewpoint, animate = true) {
         .scale(k),
     )
     frame = t < 1 ? requestAnimationFrame(draw) : 0
+    if (!frame) labelTransform.value = transform.value
   }
   draw(start)
 }
@@ -87,7 +101,10 @@ const fit = computed(
   () => Math.min(width.value / props.layer.width, height.value / props.layer.height) * 0.96,
 )
 const scale = computed(() => fit.value * transform.value.k)
-const fontSize = computed(() => (width.value < 500 && transform.value.k < 2 ? 11 : 13))
+function labelSize(zoom: number) {
+  return width.value < 500 && zoom < 2 ? 11 : 13
+}
+const fontSize = computed(() => labelSize(transform.value.k))
 
 const isMarker = (shape: MapShape) => !props.world && !shape.path
 const features = computed(() =>
@@ -133,9 +150,11 @@ function clearHint() {
   pointed.value = undefined
 }
 const visibleLabels = computed(() => {
-  if (!scale.value || props.labels === 'none') return []
-  const compact = height.value < 320 && props.layer.borders && transform.value.k < 2
-  const size = fontSize.value
+  // reuse the layout while moving and resolve collisions at the final zoom
+  const labelScale = fit.value * labelTransform.value.k
+  if (!labelScale || props.labels === 'none') return []
+  const compact = height.value < 320 && props.layer.borders && labelTransform.value.k < 2
+  const size = labelSize(labelTransform.value.k)
   const placed: {
     x: number
     y: number
@@ -146,7 +165,7 @@ const visibleLabels = computed(() => {
     dy: number
   }[] = []
   const screen = (shape: MapShape) =>
-    transform.value.apply([shape.x * fit.value, shape.y * fit.value])
+    labelTransform.value.apply([shape.x * fit.value, shape.y * fit.value])
   const points = features.value.filter((f) => isMarker(f.shape)).map((f) => screen(f.shape))
   const priority = (shape: MapShape) =>
     shape === pointed.value || shape === cursor.value
@@ -165,8 +184,8 @@ const visibleLabels = computed(() => {
     const { shape, item } = feature
     if (!feature.label || !item) continue
     let label = feature.label
-    const radius = shape.r * scale.value
-    if (props.labels === 'auto' && transform.value.k >= 3) {
+    const radius = shape.r * labelScale
+    if (props.labels === 'auto' && labelTransform.value.k >= 3) {
       const detail =
         label.toLowerCase() === feature.place.toLowerCase()
           ? feature.place
@@ -184,7 +203,7 @@ const visibleLabels = computed(() => {
         (compact && props.labels !== 'names'
           ? size * 0.32
           : Math.max(size * 0.48, half * (props.labels === 'names' ? 0.85 : 0.78)))
-    if (callout && !priority(shape) && (transform.value.k < 3 || radius < 2.5)) continue
+    if (callout && !priority(shape) && (labelTransform.value.k < 3 || radius < 2.5)) continue
     const offsets = marker
       ? [
           [0, -21],
@@ -226,15 +245,18 @@ const behavior = zoom<SVGSVGElement, unknown>()
   .clickDistance(4)
   .on('zoom', (event: D3ZoomEvent<SVGSVGElement, unknown>) => {
     if (event.sourceEvent) {
-      cancelAnimationFrame(frame)
-      window.clearTimeout(pendingTap)
+      stopMoving()
+      clearTap()
     }
     transform.value = event.transform
     hover.value = ''
   })
+  .on('end', () => {
+    if (!frame) labelTransform.value = transform.value
+  })
 
 function zoomBy(factor: number) {
-  cancelAnimationFrame(frame)
+  stopMoving()
   if (canvas.value) select(canvas.value).call(behavior.scaleBy, factor)
 }
 
@@ -369,8 +391,8 @@ onMounted(() => {
   observer.observe(canvas.value)
 })
 onBeforeUnmount(() => {
-  window.clearTimeout(pendingTap)
-  cancelAnimationFrame(frame)
+  clearTap()
+  stopMoving()
   observer.disconnect()
   if (fit.value) emit('remember', props.viewId, beforeSelection ?? capture())
 })
@@ -436,7 +458,8 @@ function startExploring() {
 }
 
 function navigate(event: KeyboardEvent) {
-  cancelAnimationFrame(frame)
+  stopMoving()
+  labelTransform.value = transform.value
   if (!canvas.value || event.altKey || event.ctrlKey || event.metaKey) return
   if (!cursor.value) startExploring()
   const current = cursor.value
@@ -487,10 +510,10 @@ function tap(event: MouseEvent, shape?: MapShape) {
     y = event.clientY - box.top
   const twice =
     event.timeStamp - lastTap.time < 300 && Math.hypot(x - lastTap.x, y - lastTap.y) < 22
-  window.clearTimeout(pendingTap)
+  clearTap()
   lastTap = { x, y, time: twice ? -Infinity : event.timeStamp }
   if (twice) {
-    cancelAnimationFrame(frame)
+    stopMoving()
     select(canvas.value).call(behavior.scaleBy, event.shiftKey ? 0.5 : 2, [x, y])
     return
   }
@@ -499,7 +522,13 @@ function tap(event: MouseEvent, shape?: MapShape) {
     shape = nearestTarget(x, y, targets.value)?.shape
   }
   const picked = shape
-  if (picked) pendingTap = window.setTimeout(() => choose(picked), 300)
+  if (!picked) return
+  // acknowledge the first tap while allowing a second one to zoom
+  pendingShape.value = picked
+  pendingTap = window.setTimeout(() => {
+    pendingShape.value = undefined
+    choose(picked)
+  }, 300)
 }
 
 function choose(shape: MapShape) {
@@ -558,6 +587,7 @@ function isSelected(shape: MapShape) {
             :key="i"
             :class="{
               active: isSelected(shape),
+              pending: pendingShape === shape,
               available: item,
               unmatched: !item && !world,
               'state-context': contextState && shape.state === contextState,
@@ -777,6 +807,8 @@ circle {
   fill: transparent;
   stroke: none;
 }
+.geography .pending path,
+.geography .pending circle,
 .regional .active path,
 .active path,
 .active circle {

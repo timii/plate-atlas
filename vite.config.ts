@@ -1,6 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
-import { createHash } from 'node:crypto'
-import { join, relative } from 'node:path'
+import { compactMaps } from './scripts/maps/compact'
+import { plateAssets } from './scripts/plateAssets'
 import { readFileSync, readdirSync } from 'node:fs'
 import { version } from './package.json'
 import type { Plugin } from 'vite'
@@ -53,21 +53,6 @@ function plateIndex(): Plugin {
   }
 }
 
-// give each offline photo a stable URL until its contents change
-function detailImageRevisions() {
-  const directory = fileURLToPath(new URL('./public/images/detail/', import.meta.url))
-  const revisions: Record<string, string> = {}
-
-  for (const file of readdirSync(directory, { recursive: true, withFileTypes: true })) {
-    if (!file.isFile()) continue
-    const path = join(file.parentPath, file.name)
-    const key = 'images/detail/' + relative(directory, path).replaceAll('\\', '/')
-    revisions[key] = createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16)
-  }
-
-  return revisions
-}
-
 // keep local dev at root while production builds target GitHub Pages repo path
 // https://vite.dev/config/
 export default defineConfig(({ command }) => {
@@ -78,9 +63,25 @@ export default defineConfig(({ command }) => {
     define: {
       __APP_VERSION__: JSON.stringify(version),
       __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
-      __IMAGE_REVISIONS__: command === 'build' ? detailImageRevisions() : {},
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          // combine small directories while keeping large map updates independent
+          manualChunks(id, { getModuleInfo }) {
+            const match = id.match(/\/src\/data\/(countries\/en|maps|subregions)\/([^/]+)\.json$/)
+            if (!match || match[2] === 'world') return
+            const [, directory, code] = match
+            if (directory !== 'countries/en' && (getModuleInfo(id)?.code?.length ?? 0) > 32000)
+              return
+            return (directory === 'countries/en' ? 'details-' : 'regions-') + code[0]
+          },
+        },
+      },
     },
     plugins: [
+      plateAssets(),
+      compactMaps(),
       plateIndex(),
       vue(),
       vueDevTools(),

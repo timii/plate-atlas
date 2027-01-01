@@ -31,9 +31,8 @@ import {
   type MapLayer,
   type MapShape,
 } from '@/components/map/layers'
-import world from '@/data/maps/world.json'
 import { isOfTypeCodes, isOfTypeExampleImages, type ICountryDetails } from '@/models/country.model'
-import { pickMirroredAssetUrl } from '@/utils/assetUrl'
+import { pickMirroredAssetUrl, thumbnailUrl } from '@/utils/assetUrl'
 import { loadCountryDetails } from '@/utils/countryDetailsLoader'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
 import { countryCodeLabel, normalize, seriesKey } from '@/utils/countryCode'
@@ -70,12 +69,27 @@ const sourceQuery = computed(() => (continent.value ? { continent: continent.val
 const visibleCountries = computed(() =>
   countries.filter((c) => !continent.value || c.continent === continent.value),
 )
-const worldMap = computed(() =>
-  continentLayer(
-    world,
-    country.value ? '' : continent.value,
-    new Set(visibleCountries.value.map((c) => normalizeCountryCode(c.code))),
-  ),
+const world = shallowRef<MapLayer>()
+const worldFailed = ref(false)
+
+async function loadWorld() {
+  if (world.value) return
+  worldFailed.value = false
+  try {
+    world.value = (await import('@/data/maps/world.json')).default
+  } catch {
+    worldFailed.value = true
+  }
+}
+
+const worldMap = computed(
+  () =>
+    world.value &&
+    continentLayer(
+      world.value,
+      country.value ? '' : continent.value,
+      new Set(visibleCountries.value.map((c) => normalizeCountryCode(c.code))),
+    ),
 )
 function filterContinent(name: string) {
   if (settings.value) {
@@ -88,7 +102,9 @@ const failed = ref(false)
 const localFailed = ref(false)
 const search = ref('')
 const selected = shallowRef<MapShape>()
-const countryShape = computed(() => world.shapes.find((shape) => shape.codes.includes(key.value)))
+const countryShape = computed(() =>
+  world.value?.shapes.find((shape) => shape.codes.includes(key.value)),
+)
 const selectedCode = ref('')
 const panel = ref<HTMLElement>()
 const lookup = ref<InstanceType<typeof SearchBar>>()
@@ -185,6 +201,7 @@ const areaData = computed(() =>
 const linkedExamples = computed(
   () => areaData.value?.examples?.flatMap((group) => group.images) ?? [],
 )
+const unavailablePhotos = ref(new Set<string>())
 const examples = computed(() =>
   details.value && isOfTypeExampleImages(details.value) ? details.value : [],
 )
@@ -204,6 +221,7 @@ const regional = computed(() =>
     ? (region.value.layer ?? contextLayer(region.value.parent, baseLayer.value))
     : baseLayer.value,
 )
+const activeLayer = computed(() => regional.value ?? worldMap.value)
 const hasMarkers = computed(() => regional.value?.shapes.some((shape) => !shape.path))
 const contextOnly = computed(() => !!region.value && !region.value.layer)
 const parentSelection = computed(() => region.value?.parent.codes.includes(selectedCode.value))
@@ -332,7 +350,9 @@ function exact(code: string) {
     !!mapped.value.get(code)?.some((s) => s.short && seriesKey(s.short) === seriesQuery.value)
   )
 }
+const restoredCode = ref('')
 const areaResults = computed(() => {
+  if (!query.value && !region.value) return areaData.value?.entries ?? []
   const results =
     areaData.value?.entries.filter((area) => {
       if (region.value && !region.value.codes.has(area.code)) return false
@@ -401,6 +421,7 @@ watch(
     onCleanup(() => {
       stale = true
     })
+    unavailablePhotos.value.clear()
     baseLayer.value = undefined
     localLayers.value = {}
     details.value = undefined
@@ -414,10 +435,11 @@ watch(
     borders.value = true
     selectedCode.value = ''
     selected.value = undefined
-    if (!country.value) return
+    if (!country.value) return loadWorld()
 
     // Keep the text lookup available if a boundary file fails to load.
     const layer = regions[`/src/data/maps/${code}.json`]
+    if (!layer) loadWorld()
     const [detailResult, mapResult, localResult] = await Promise.allSettled([
       loadCountryDetails(code),
       layer?.(),
@@ -426,8 +448,9 @@ watch(
     if (stale) return
     if (detailResult.status === 'rejected') {
       failed.value = true
-      return
+      return loadWorld()
     }
+    if (mapResult.status === 'rejected') loadWorld()
     details.value = detailResult.value
     if (mapResult.status === 'fulfilled' && mapResult.value) {
       baseLayer.value = mapResult.value
@@ -452,6 +475,7 @@ watch(
 
 // Both the country result and the world breadcrumb disappear on navigation.
 watch([key, continent, () => region.value?.id], ([code, , id], [previous, , last]) => {
+  restoredCode.value = ''
   if (code === previous && id !== last) search.value = ''
   if (settings.value) settings.value.open = false
   sidebarHidden.value = false
@@ -555,6 +579,7 @@ watch([details, regional, () => route.query], async () => {
     if (hadSelection) {
       const previous: LookupPosition | undefined = window.history.state?.mapLookup
       if (previous?.path === route.fullPath) {
+        restoredCode.value = previous.code
         search.value = previous.query
         level.value = previous.level
         await nextTick()
@@ -749,7 +774,7 @@ function clearArea() {
           </svg>
         </div>
         <MapCanvas
-          v-else
+          v-else-if="activeLayer"
           ref="canvasRef"
           :key="viewId"
           :view-id="viewId"
@@ -757,7 +782,7 @@ function clearArea() {
           @remember="(id, view) => cameras.set(id, view)"
           :labels="labels"
           :borders="borders"
-          :layer="regional ?? worldMap"
+          :layer="activeLayer"
           :world="!regional"
           :items="items"
           :local-counts="localCounts"
@@ -768,6 +793,10 @@ function clearArea() {
           :context-state="regional ? selection[0]?.contextState : undefined"
           @choose="choose"
         />
+        <button v-else-if="worldFailed" type="button" class="retry-world" @click="loadWorld">
+          Retry loading map
+        </button>
+        <span v-else role="status" class="sr-only">Loading map</span>
 
         <button
           v-if="level === 0 && (!country || areaData)"
@@ -970,7 +999,12 @@ function clearArea() {
               :class="{ 'long-codes': longCodes }"
               :key="viewId + query"
             >
-              <CodeResults :entries="areaResults" :query="query" v-slot="{ entry: area, index: i }">
+              <CodeResults
+                :restore-code="restoredCode"
+                :entries="areaResults"
+                :query="query"
+                v-slot="{ entry: area, index: i }"
+              >
                 <h3 v-if="query && i === 0 && exact(area.code)">Exact code</h3>
                 <h3 v-else-if="i > 0 && exact(areaResults[i - 1]!.code) && !exact(area.code)">
                   Other matches
@@ -1002,11 +1036,13 @@ function clearArea() {
               <h2>{{ group.category }}</h2>
               <figure v-for="plate in group.images" :key="plate.url">
                 <img
-                  v-if="plate.thumbLocal"
-                  :src="pickMirroredAssetUrl(plate.thumbLocal)"
+                  v-if="plate.thumbLocal && !unavailablePhotos.has(plate.url)"
+                  :src="thumbnailUrl(plate.thumbLocal)"
+                  @error="unavailablePhotos.add(plate.url)"
                   :alt="plate.title || group.category"
                   loading="lazy"
                 />
+                <small v-else>Image not cached</small>
                 <figcaption v-if="plate.title">{{ plate.title }}</figcaption>
               </figure>
             </section>
@@ -1019,6 +1055,11 @@ function clearArea() {
 </template>
 
 <style scoped>
+.retry-world {
+  margin: 1rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .links,
 .identity,
 .legend,
@@ -1144,7 +1185,7 @@ details p {
 .results button[aria-pressed='true'] {
   background: color-mix(in oklab, var(--tone) 21%, transparent);
 }
-.areas button {
+.areas button[data-area] {
   display: grid;
   grid-template-columns: var(--code-chip-width, 3.5rem) minmax(0, 1fr);
 }

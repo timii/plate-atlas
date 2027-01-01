@@ -12,6 +12,8 @@ import { type DetailSortMode, useDetailsStore } from '@/stores/details'
 import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 
+const savedArea = window.history.state?.detailArea
+const restoreCode = typeof savedArea === 'string' ? savedArea : undefined
 const detailsStore = useDetailsStore()
 const { mappedDetailsLength, allDetailsLength, mappedDetails, searchTerm, sortMode } =
   storeToRefs(detailsStore)
@@ -95,7 +97,12 @@ function onSortToggle(nextOpen: boolean) {
       :class="{ 'rows--long-codes': hasLongCodes }"
       aria-label="regional code rows"
     >
-      <CodeResults :entries="mappedDetails" :query="searchTerm" v-slot="{ entry: detail }">
+      <CodeResults
+        :restore-code="restoreCode"
+        :entries="mappedDetails"
+        :query="searchTerm"
+        v-slot="{ entry: detail }"
+      >
         <RouterLink
           :id="'area-' + encodeURIComponent(detail.code)"
           class="row"

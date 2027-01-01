@@ -82,7 +82,12 @@ try {
   await page.getByRole('button', { name: 'Search worldwide' }).click()
   await areaLinks.first().waitFor()
   await searchInput.press('Escape')
-  await page.locator('#country-ind').waitFor()
+  // a keyboard user must be able to reach countries beyond the initial batch
+  await page.locator('.show-more').focus()
+  await page.keyboard.press('Enter')
+  await page.locator('.row:focus').waitFor()
+  await page.goto('/overview#country-zw')
+  await page.locator('#country-zw').waitFor()
   assert.equal(await areaLinks.count(), 0)
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/overview/invalid')
@@ -410,6 +415,7 @@ try {
   await page.goto('/map/f')
   const entries = readDirectory('f').entries.length
   await page.getByText('Map unavailable. Search all ' + entries + ' entries below.').waitFor()
+  await expandCodes(page)
   assert.equal(await page.locator('.areas button').count(), entries)
   await page.unroute(franceMap)
 
@@ -692,6 +698,12 @@ async function checkTitle(page: Page, label: string) {
   assert.equal(await page.locator('meta[name="twitter:title"]').getAttribute('content'), title)
 }
 
+// verify later rows are reachable before comparing every code with the dataset
+async function expandCodes(page: Page) {
+  const more = page.locator('.areas .more-codes')
+  while (await more.count()) await more.dispatchEvent('click')
+}
+
 async function checkMapTargets(page: Page) {
   await page.goto('/map')
   const countries = overview().countries
@@ -710,13 +722,16 @@ async function checkMapTargets(page: Page) {
       await page.locator('.links a:last-child').getAttribute('href'),
       '/overview#country-' + key.replaceAll(' ', '-'),
     )
-    if (!examples)
+    if (!examples) {
+      await expandCodes(page)
       assert.equal(await page.locator('.areas button').count(), details.entries.length, key)
+    }
     const groups = examples ? {} : (details.groups ?? {})
     for (const [id, codes] of Object.entries(groups)) {
       await page.locator(`.geography g[data-region="${id}"]`).dispatchEvent('click')
       await page.waitForURL((url) => url.searchParams.get('region') === id)
       await page.locator('.region-summary').waitFor({ state: 'attached' })
+      await expandCodes(page)
       const actual = await page
         .locator('.areas button')
         .evaluateAll((buttons) => buttons.map((b) => b.dataset.area))

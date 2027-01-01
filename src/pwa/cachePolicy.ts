@@ -2,11 +2,12 @@ import type { ManifestOptions } from 'vite-plugin-pwa'
 
 export const pwaStaticAssetPatterns: string[] = [
   '**/*.{js,css,html,ico,png,svg,webmanifest,woff,woff2,ttf}',
-  // precache overview flags because they are core list context
-  'images/overview/**/*',
+  'flags.json',
 ]
 
 export const pwaStaticAssetIgnores: string[] = [
+  // the worker serves individual flags from one precached bundle
+  'images/overview/**/*',
   // keep plate images out of the install-time cache
   'images/detail/**/*',
 ]
