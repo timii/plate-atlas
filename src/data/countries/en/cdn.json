@@ -1,5 +1,22 @@
 {
-  "format": "The regional identifier is the issuing province or territory name shown on the plate design (typically top or bottom text), while the serial number is separate.",
+  "format": "Look for the province or territory name above or below the serial. This Ontario example has four letters and three digits separated by a crown.",
+  "illustrations": {
+    "reviewedAt": "2027-01-01",
+    "designs": {
+      "ALBERTA": { "serial": "BKT 5274", "ink": "#153f89", "top": "Alberta", "bottom": "STRONG AND FREE", "sky": "#8ecaf5", "artwork": "lake", "emblem": "rose", "bottomColor": "#fff", "source": "https://www.alberta.ca/alberta-standard-licence-plate", "format": "The November 2026 design shows Moraine Lake behind the serial and a wild rose between the groups." },
+      "BRITISH COLUMBIA": { "serial": "K42 3BT", "ink": "#103b87", "top": "Beautiful British Columbia", "emblem": "bc", "source": "https://partners.icbc.com/assets/5GMseymkqs8E4Otb8osoGQ/bulletin-33-new-licence-plate-configurations.pdf#page=2", "format": "The 2025 series uses one letter, three digits and two letters, split by the provincial flag." },
+      "MANITOBA": { "serial": "KBR 243", "ink": "#103b87", "top": "Manitoba", "bottom": "Friendly Manitoba", "sky": "#bce9fa", "artwork": "river", "source": "https://www.mpi.mb.ca/personalized-licence-plates/", "format": "Three letters and three digits appear over a river landscape." },
+      "NEW BRUNSWICK": { "serial": "KNB 243", "ink": "#ba1d29", "top": "New • Nouveau Brunswick", "topColor": "#176145", "artwork": "brunswick", "source": "https://www2.gnb.ca/content/dam/gnb/Departments/ed/pdf/K12/curric/FSL/KindergartenLearningExperiencesToIntroduceFrenchLanguageAndCulture.pdf#page=26", "format": "The bilingual province name sits above three red letters and three digits." },
+      "NEWFOUNDLAND AND LABRADOR": { "serial": "JKT 253", "ink": "#103b87", "bottom": "Newfoundland Labrador", "artwork": "pitcher", "source": "https://www.releases.gov.nl.ca/releases/2007/business/0402n05.htm", "format": "The provincial name appears below three letters and three digits." },
+      "NORTHWEST TERRITORIES": { "serial": "326481", "ink": "#132e75", "top": "SPECTACULAR", "bottom": "NORTHWEST TERRITORIES", "artwork": "nwt", "source": "https://www.fin.gov.nt.ca/sites/fin/files/metrsp2010-11.pdf#page=36", "format": "The polar bear faces right. Six blue digits run across the body above the territory name." },
+      "NOVA SCOTIA": { "serial": "GKR 372", "ink": "#103b87", "top": "NOVA SCOTIA", "bottom": "Canada’s Ocean Playground", "emblem": "schooner", "source": "https://news.novascotia.ca/en/2011/10/28/province-redesigns-vehicle-licence-plates", "format": "The Bluenose schooner separates three letters from three numbers." },
+      "NUNAVUT": { "serial": "014 829", "ink": "#1155a1", "top": "Nunavut", "artwork": "nunavut", "source": "https://www.gov.nu.ca/en/newsroom/government-nunavut-unveils-new-polar-bear-licence-plate-design-2025-05-26", "format": "The 2025 bear faces left. A red inuksuk separates the two groups of digits." },
+      "PRINCE EDWARD ISLAND": { "serial": "243 KLT", "ink": "#175032", "top": "PRINCE EDWARD ISLAND", "bottom": "CANADA", "emblem": "island", "source": "https://www.princeedwardisland.ca/en/news/province-unveils-new-license-plates", "format": "The 2022 design pairs three digits with three green letters." },
+      "QUEBEC": { "serial": "KBR 42T", "ink": "#142965", "top": "Québec", "bottom": "Je me souviens", "border": "#142965", "artwork": "quebec", "source": "https://saaq.gouv.qc.ca/blob/saaq/documents/publications/drivers-handbook.pdf#page=81", "format": "The fleur-de-lis and Québec appear above the registration. The motto runs along the bottom." },
+      "SASKATCHEWAN": { "serial": "547 KBR", "ink": "#147846", "top": "Saskatchewan", "bottom": "Land of Living Skies", "emblem": "wheat", "source": "https://sgi.sk.ca/documents/37148/138373/personalized_plates_app.pdf/877b7440-f88f-448e-a250-78fa40054871#page=1", "format": "Wheat separates three digits and three green letters." },
+      "YUKON": { "serial": "KBR42", "ink": "#171717", "top": "The Klondike", "bottom": "Yukon", "bottomPaper": "#9cd8f7", "bottomColor": "#c52728", "artwork": "yukon", "source": "https://yukonassembly.ca/sites/default/files/inline-files/Journals-27-5-1989-11-16-1990-05-14.PDF#page=58", "format": "The illustrated prospector sits to the left of the five characters." }
+    }
+  },
   "entries": [
     {
       "code": "ALBERTA",

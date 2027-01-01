@@ -6,12 +6,13 @@ import IconButton from '@/components/shared/IconButton.vue'
 import type { ICountryDetailCode } from '@/models/country.model'
 import { useDetailsStore } from '@/stores/details'
 import { northernIrelandFormat } from '@/utils/geographicSearch'
-import { northernIrelandPlate, standardPlate } from '@/utils/standardPlate'
+import { northernIrelandPlate, standardPlate, type RegionalPlates } from '@/utils/standardPlate'
 import PlateIllustration from './PlateIllustration.vue'
 
 const props = defineProps<{
   country: string
   area?: ICountryDetailCode
+  illustrations?: RegionalPlates
   format: string
   flag: string
 }>()
@@ -22,7 +23,7 @@ const plate = computed(() => {
 
   // show a tag from the selected nation instead of the default English office
   const area = store.nation ? store.mappedDetails[0] : props.area
-  return standardPlate(props.country, area)
+  return standardPlate(props.country, area, props.illustrations)
 })
 const matchesArea = computed(
   () => props.area && !props.area.kind && props.area.code === plate.value.area,
@@ -37,6 +38,7 @@ const caption = computed(() => {
       text: northernIreland.value ? 'Rear' : place + ' · Rear',
     }
   if (matchesArea.value) {
+    if (props.illustrations) return { title: place + ' plate', text: detail ?? 'Passenger' }
     const side = props.country === 'uk' || props.country === 'd' ? 'Rear' : undefined
     return { title: place + ' plate', text: detail ?? side ?? 'Code ' + plate.value.area }
   }
@@ -139,7 +141,9 @@ function showGallery() {
             No matching illustration for <bdi>{{ area.name }}</bdi
             >.
           </p>
-          <p v-if="format">{{ northernIreland ? northernIrelandFormat : format }}</p>
+          <p v-if="format">
+            {{ northernIreland ? northernIrelandFormat : (plate.format ?? format) }}
+          </p>
           <button
             v-if="mobile && store.exampleImages.length"
             class="gallery"

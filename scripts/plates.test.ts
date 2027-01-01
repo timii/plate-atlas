@@ -1,9 +1,56 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
 import { normalizeCountryCode } from '../src/utils/favoriteStorage'
-import { readDirectory, readDetails, overview, illustrations } from './data'
+import { standardPlate } from '../src/utils/standardPlate'
+import { readDirectory, readDetails, overview, illustrations, required } from './data'
 
 const { countries } = overview()
+
+for (const country of ['usa', 'cdn', 'aus']) {
+  test(`${country} has a passenger illustration for every listed jurisdiction`, () => {
+    const { entries, illustrations } = readDirectory(country)
+    assert.ok(illustrations)
+    assert.match(illustrations.reviewedAt, /^\d{4}-\d{2}-\d{2}$/)
+    const fallback = standardPlate(country)
+    assert.ok(fallback.area)
+    assert.deepEqual(
+      [...Object.keys(illustrations.designs), fallback.area].sort(),
+      entries.map((entry) => entry.code).sort(),
+    )
+    for (const entry of entries) {
+      const plate = standardPlate(country, entry, illustrations)
+      assert.equal(plate.area, entry.code)
+      assert.ok(plate.serial.trim() && plate.label.startsWith(entry.name.split(' (')[0]))
+      assert.equal(plate.shape, fallback.shape)
+      assert.equal(new URL(required(plate.source)).protocol, 'https:')
+      if (plate === fallback) continue
+      assert.ok(plate.format?.trim(), entry.code)
+      assert.ok(plate.top || plate.bottom, entry.code)
+      assert.equal(plate.pattern, undefined)
+      if (plate.emblem || plate.artwork === 'texas' || plate.artwork === 'nunavut')
+        assert.match(plate.serial, /^[A-Z0-9]+ [A-Z0-9]+(?: [A-Z0-9]+)?$/, entry.code)
+    }
+  })
+}
+
+test('a regional match replaces the country example without changing its fallback', () => {
+  const { entries, illustrations } = readDirectory('usa')
+  const texas = required(entries.find((entry) => entry.code === 'TEXAS'))
+  const california = standardPlate('usa')
+  const plate = standardPlate('usa', texas, illustrations)
+  assert.equal(plate.artwork, 'texas')
+  assert.equal(plate.bottom, 'The Lone Star State')
+  assert.match(plate.serial, /^[A-Z]{3} \d{4}$/)
+  assert.equal(plate.topColor, undefined)
+  assert.equal(california.artwork, 'california')
+  assert.equal(california.serial, '8ABC123')
+  assert.equal(standardPlate('usa', texas), california)
+  for (const kind of ['special', 'reference', 'historical'] as const) {
+    assert.equal(standardPlate('usa', { ...texas, kind }, illustrations), california)
+  }
+  assert.equal(standardPlate('usa', { code: 'TX', name: 'Texas' }, illustrations), california)
+  assert.equal(standardPlate('d', { code: 'M', name: 'Munich' }).serial, 'M AB 1234')
+})
 
 test('gallery previews have individual accessible titles and keep trailers separate', () => {
   for (const country of countries) {

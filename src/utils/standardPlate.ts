@@ -23,9 +23,26 @@ export interface StandardPlate {
   bottomPaper?: string
   bottomColor?: string
   line?: string
+  artwork?: string
+  emblem?: string
+  sky?: string
+  format?: string
+  source?: string
   // a fixed regional design can identify its area without allowing substitutions
   area?: string
   pattern?: string
+}
+
+export interface RegionalPlates {
+  reviewedAt: string
+  designs: Record<
+    string,
+    Omit<StandardPlate, 'area' | 'pattern' | 'label'> & {
+      source: string
+      format: string
+      issue?: string
+    }
+  >
 }
 
 export const northernIrelandPlate: StandardPlate = {
@@ -42,19 +59,35 @@ const plates: Record<string, StandardPlate> = {
   ...oceania,
 }
 
-export function standardPlate(country: string, match?: ICountryDetailCode): StandardPlate {
+export function standardPlate(
+  country: string,
+  match?: ICountryDetailCode,
+  regions?: RegionalPlates,
+): StandardPlate {
   const plate = plates[country]
   const { area, pattern } = plate
   if (
     !match ||
     match.kind ||
-    !area ||
-    !pattern ||
     match.code === area ||
-    !new RegExp('^(?:' + pattern + ')$', 'u').test(match.code) ||
     /reserved series|currently unused/i.test(match.name)
   )
     return plate
+
+  // Only share proportions. A regional design must never inherit another issuer's markings.
+  const regional = regions?.designs[match.code]
+  if (regional) {
+    const { issue, ...design } = regional
+    const place = match.name.split(' (')[0]
+    return {
+      shape: plate.shape,
+      ...design,
+      area: match.code,
+      label: issue ? place + ' · ' + issue : place,
+    }
+  }
+
+  if (!area || !pattern || !new RegExp('^(?:' + pattern + ')$', 'u').test(match.code)) return plate
 
   const result = { ...plate, label: match.name, area: match.code }
   // the Irish county name in parentheses must change with the county code

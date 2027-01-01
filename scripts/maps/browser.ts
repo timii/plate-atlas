@@ -619,21 +619,34 @@ try {
       query && query !== '0' ? /plate\s+Rear/ : /^(Berlin shown|Standard plate)/,
     )
   }
-  // a fixed illustration must not steal the selected area's map link
   await page.goto('/overview/usa?area=TEXAS')
-  assert.match(await caption.innerText(), /California shown\s+No illustration for Texas/)
+  assert.match(await caption.innerText(), /Texas plate\s+Passenger/)
   assert.equal(await page.locator('.map-link').getAttribute('href'), '/map/usa?area=TEXAS')
   await toggle.click()
-  await page.getByText('No matching illustration for Texas.').waitFor()
+  await page.locator('.plate-details').getByText('The Lone Star State', { exact: true }).waitFor()
+  assert.match(await page.locator('.description').innerText(), /Texas Classic/)
+  assert.equal(
+    await illustration.getAttribute('aria-label'),
+    'Illustration TEXAS BKT 5274 The Lone Star State',
+  )
   await codeSearch.fill('CA')
+  await page.locator('.plate-details').getByText('dmv.ca.gov', { exact: true }).waitFor()
+  assert.match(await page.locator('.description').innerText(), /123ABC4/)
   assert.match(await caption.innerText(), /California plate\s+Rear/)
   assert.equal(await page.locator('.fallback').count(), 0)
+  await codeSearch.fill('Virginia')
+  assert.match(await caption.innerText(), /Virginia plate/)
+  assert.equal(await page.locator('.map-link').getAttribute('href'), '/map/usa?area=VIRGINIA')
   await codeSearch.fill('New')
   assert.match(await caption.innerText(), /Standard plate/)
   assert.equal(await page.locator('.map-link').getAttribute('href'), '/map/usa')
   await codeSearch.press('Escape')
   assert.equal(await codeSearch.inputValue(), '')
   assert.match(await caption.innerText(), /Standard plate/)
+  // A fixed illustration must not steal the selected area's map link.
+  await page.goto('/overview/mex?area=01')
+  assert.match(await caption.innerText(), /Mexico City shown\s+No illustration for Aguascalientes/)
+  assert.equal(await page.locator('.map-link').getAttribute('href'), '/map/mex?area=01')
   await page.goto('/overview/e?area=B')
   assert.match(await caption.innerText(), /Standard plate\s+No illustration for B/)
   await toggle.click()
