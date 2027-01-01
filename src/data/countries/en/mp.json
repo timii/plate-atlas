@@ -1,11 +1,11 @@
 [
   {
-    "category": "Current passenger license plates",
-    "format": "Current passenger plates use the format ABC 123. Public sources describe the current series as coded by administrative division, but do not provide a reliable current island-prefix mapping. Plates show HAFA ADAI at the top and C.N.M.I.-U.S.A. at the bottom.",
+    "category": "Passenger plate",
+    "format": "The plate reads HAFA ADAI above the serial and C.N.M.I.-U.S.A. below it. The prefix ADK has no confirmed island assignment.",
     "images": [
       {
         "url": "http://www.plateshack.com/y2k/Northern_Marianas/cnmi2020.jpg",
-        "title": "Current passenger format example",
+        "title": "ADK 563 · March 2020 sticker",
         "thumbLocal": "images/detail/mp/mp-01-01.jpg",
         "fullSizeLocal": "images/detail/mp/mp-01-01.jpg"
       }

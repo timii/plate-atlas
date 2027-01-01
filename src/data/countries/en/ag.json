@@ -1,33 +1,33 @@
 [
   {
-    "category": "Current private license plates",
-    "format": "Current private plates use black characters on white and show the slogan \"LAND OF SEA AND SUN\".",
+    "category": "Private vehicle",
+    "format": "The private plate shows black characters on white and the slogan \"LAND OF SEA AND SUN\".",
     "images": [
       {
         "url": "https://www.plateshack.com/y2k/Antigua/ant2017.jpeg",
-        "title": "Current private plate format example",
+        "title": "A 2432 · In use in February 2017",
         "thumbLocal": "images/detail/ag/ag-01-01.jpeg",
         "fullSizeLocal": "images/detail/ag/ag-01-01.jpeg"
       }
     ]
   },
   {
-    "category": "Current government license plates",
+    "category": "Government vehicle",
     "images": [
       {
         "url": "https://www.plateshack.com/y2k/Antigua/antgovt2020.jpg",
-        "title": "Current government plate format example",
+        "title": "G 2002 · In use in February 2020",
         "thumbLocal": "images/detail/ag/ag-02-01.jpg",
         "fullSizeLocal": "images/detail/ag/ag-02-01.jpg"
       }
     ]
   },
   {
-    "category": "Current taxi license plates",
+    "category": "Taxi",
     "images": [
       {
         "url": "https://www.plateshack.com/y2k/Antigua/anttaxi2020.jpg",
-        "title": "Current taxi plate format example",
+        "title": "TX 999 · Black on yellow, seen in February 2020",
         "thumbLocal": "images/detail/ag/ag-03-01.jpg",
         "fullSizeLocal": "images/detail/ag/ag-03-01.jpg"
       }

@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading Hangul city or province prefix at the start of the plate serial (for example 평양-4506 or 함북 33-968).",
+  "format": "The first Hangul characters identify the city or province. The yellow private-car example is documented in Pyongyang. Private plates in other areas are unconfirmed.",
   "entries": [
     {
       "code": "평양",

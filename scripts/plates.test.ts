@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
 import { normalizeCountryCode } from '../src/utils/favoriteStorage'
-import { readDirectory, readDetails, overview, illustrations } from './data'
+import { standardPlate } from '../src/utils/standardPlate'
+import { readDirectory, readDetails, overview, illustrations, required } from './data'
 
 const { countries } = overview()
+
+test('area lookup keeps unconfirmed passenger layouts on the labelled example', () => {
+  const plateFor = (key: string, code: string) =>
+    standardPlate(key, required(readDirectory(key).entries.find((entry) => entry.code === code)))
+
+  assert.equal(plateFor('tm', 'AK'), standardPlate('tm'))
+  assert.equal(plateFor('tm', 'MR').serial, 'AB 1234 MR')
+  assert.equal(plateFor('prk', '함북'), standardPlate('prk'))
+  assert.equal(plateFor('prk', '평양').area, '평양')
+})
 
 test('gallery previews have individual accessible titles and keep trailers separate', () => {
   for (const country of countries) {

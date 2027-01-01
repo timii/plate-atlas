@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the final two letters at the end of the plate (Format: AB 1234 CD).",
+  "format": "On the illustrated series, the last two letters identify the region. Reports link plates beginning with AK to Arkadag. An AK suffix is unconfirmed.",
   "entries": [
     {
       "code": "AG",
@@ -11,7 +11,7 @@
     },
     {
       "code": "AK",
-      "name": "Arkadag (Arkadag)"
+      "name": "Arkadag"
     },
     {
       "code": "BN",

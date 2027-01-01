@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the separate two-digit province code shown in a box/sticker area on the right end of the plate, after the main serial.",
+  "format": "On the earlier CGO series, the two digits at the right identify the province. The secure plates launched in January 2026 also carry a province number and add a QR code.",
   "entries": [
     {
       "code": "01",

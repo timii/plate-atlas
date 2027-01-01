@@ -1,28 +1,28 @@
 [
   {
-    "category": "Current standard passenger license plates (2014-present)",
+    "category": "Vertical country name",
     "images": [
       {
         "url": "https://www.plateshack.com/y2k/Haiti/haitiprivebb68161-2021.jpg",
-        "title": "Current private/passenger plate example",
+        "title": "BB-68161 · Private car (2021 photo)",
         "thumbLocal": "images/detail/rh/rh-01-01.jpg",
         "fullSizeLocal": "images/detail/rh/rh-01-01.jpg"
       }
     ]
   },
   {
-    "category": "Previous standard passenger license plates (2006-2013)",
+    "category": "Earlier plates with department names",
     "images": [
       {
         "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Haiti_2010_License_Plate.jpg",
-        "title": "Private plate with department legend",
+        "title": "AA 88043 · Ouest",
         "thumbLocal": "images/detail/rh/rh-02-01.jpg",
         "fullSizeLocal": "images/detail/rh/rh-02-01.jpg"
       }
     ]
   },
   {
-    "category": "Earlier standard passenger license plates (1929-2005)",
+    "category": "Historic passenger plates",
     "images": [
       {
         "url": "http://www.worldlicenseplates.com/jpglps/CA_HAIT_GI1.jpg",

@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the state letter/code in the left block (for example Arabic 'خ' and Latin 'KH' for Khartoum), separated from the serial digits on the right.",
+  "format": "On the bilingual example, خ and KH both identify Khartoum. The state began replacing prewar plates. The new layout and other states’ codes need confirmation.",
   "entries": [
     {
       "code": "KH",

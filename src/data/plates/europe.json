@@ -29,7 +29,7 @@
   "irl": { "serial": "241-D-12345", "label": "Dublin", "band": "IRL", "top": "BAILE ÁTHA CLIATH", "area": "D", "pattern": "[A-Z]{1,2}" },
   "is": { "serial": "MO R58", "label": "Passenger car", "ink": "#103474", "border": "#103474", "band": "IS", "bandColor": "#fafafa", "source": "https://www.olavsplates.com/iceland.html" },
   "l": { "serial": "AB 1234", "label": "Passenger car", "paper": "#ffca0a", "band": "L" },
-  "lt": { "serial": "MKT 123", "label": "National series", "band": "LT" },
+  "lt": { "serial": "MKT 123", "label": "2004–2023 design", "band": "LT" },
   "lv": { "serial": "AB-1234", "label": "Passenger car", "band": "LV" },
   "m": { "serial": "ACF 110", "label": "Passenger car", "band": "M" },
   "mc": { "serial": "1234", "label": "Rear plate", "ink": "#1760a2", "border": "#1760a2", "bottom": "PRINCIPAUTÉ DE MONACO", "shape": "medium", "band": "MC", "bandColor": "#ffffff" },
