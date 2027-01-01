@@ -58,3 +58,26 @@ test('each country has one standard illustration in its own continent', () => {
     }
   }
 })
+
+test('Dakar department selections replace the whole panel and preserve the national serial', () => {
+  const { entries } = readDirectory('sn')
+  const example = standardPlate('sn')
+  for (const code of ['DK 01', 'DK 04']) {
+    const plate = standardPlate('sn', required(entries.find((entry) => entry.code === code)))
+    assert.equal(plate.area, code)
+    assert.equal(plate.side, code)
+    assert.equal(plate.serial, example.serial)
+  }
+  const saintLouis = required(entries.find((entry) => entry.code === 'SL'))
+  assert.equal(standardPlate('sn', saintLouis), example)
+})
+
+test('Myanmar defaults to Patheingyi and preserves uncertainty for Yangon selections', () => {
+  const { entries } = readDirectory('mya')
+  assert.equal(standardPlate('mya').top, 'MDY-17')
+  for (const code of ['YGN-9', 'YGN-22', 'YGN-36', 'YGN-38', 'YGN-41', 'YGN-44']) {
+    const plate = standardPlate('mya', required(entries.find((entry) => entry.code === code)))
+    assert.equal(plate.top, code)
+    assert.match(plate.label, code === 'YGN-38' ? /Provisional/ : /Township unconfirmed/)
+  }
+})

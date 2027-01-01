@@ -26,7 +26,7 @@
   "mal": { "serial": "BCK 1234", "label": "Selangor", "area": "B", "pattern": "[ABCDJKMNPRTVW]", "paper": "#151618", "ink": "#ffffff" },
   "mgl": { "serial": "1234 УБА", "label": "Ulaanbaatar", "area": "УБ", "pattern": "[А-ЯӨҮ]{2}" },
   "mv": { "serial": "P3665", "top": "AB1A", "label": "Private car", "shape": "short", "paper": "#14141a", "ink": "#ffffff", "border": "#ffffff" },
-  "mya": { "serial": "5J-2345", "top": "YGN-38", "bottom": "TOYOTA COROLLA", "label": "Dagon Township · Provisional", "area": "YGN-38", "pattern": "[A-Z]{3}-[0-9]{1,2}", "shape": "short", "paper": "#171717", "ink": "#ffffff", "border": "#ffffff" },
+  "mya": { "serial": "5J-2345", "top": "MDY-17", "bottom": "TOYOTA COROLLA", "label": "Patheingyi Township (Mandalay)", "area": "MDY-17", "pattern": "[A-Z]{3}-[0-9]{1,2}", "shape": "short", "paper": "#171717", "ink": "#ffffff", "border": "#ffffff", "source": "https://ieeexplore.ieee.org/document/10533090/" },
   "nep": { "serial": "B AB 1234", "label": "Bagmati Province · Embossed series", "area": "BAGMATI", "top": "BAGMATI", "shape": "short", "band": "NEP", "bandColor": "#ffffff" },
   "prk": { "serial": "평양 3276", "label": "Pyongyang", "area": "평양", "paper": "#ffcf1c" },
   "om": { "serial": "91169 A عُمان", "label": "Private car", "ink": "#20223a", "paper": "#f9c20b" },

@@ -57,6 +57,9 @@ export function standardPlate(country: string, match?: ICountryDetailCode): Stan
     return plate
 
   const result = { ...plate, label: match.name, area: match.code }
+  // a Dakar department selection replaces both lines of the panel
+  if (country === 'sn') return { ...result, side: match.code }
+
   // the Irish county name in parentheses must change with the county code
   if (country === 'irl') {
     const county = match.name.match(/\(([^)]+)\)$/)?.[1]
