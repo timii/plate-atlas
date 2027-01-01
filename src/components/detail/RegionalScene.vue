@@ -230,7 +230,7 @@ const pine = 'M0 0L-13 25H-8L-20 46H-11L-26 72H-4V87H4V72H26L11 46H20L8 25H13Z'
       v-else-if="art === 'outback'"
       d="M176 66L183 76L176 86L169 76ZM344 66L351 76L344 86L337 76Z"
     />
-    <g v-else-if="art === 'swan'" fill="white" font-size="21">
+    <g v-else-if="art === 'swan'" data-identifier fill="white" font-size="21">
       <text x="146" y="30" textLength="148">WESTERN</text>
       <text x="383" y="30" textLength="164">AUSTRALIA</text>
       <circle cx="260" cy="27" r="23" fill="#efc954" />

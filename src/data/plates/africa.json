@@ -14,7 +14,7 @@
   "eat": { "serial": "T 995 AGT", "label": "Private car", "paper": "#ffd02e", "band": " ", "bandColor": "#ffd02e" },
   "eau": { "serial": "UA 181AY", "label": "Digital front plate", "source": "https://nymynet.com/uganda-digital-number-plates-explained-what-ug-lg-cd-ua-uma-and-numbers-mean/", "band": " ", "bandColor": "#ffffff" },
   "eaz": { "serial": "Z 248 FT", "label": "Private car", "band": "EAZ", "bandColor": "#ffffff" },
-  "eg": { "serial": "١٢٣\u200e | ب س م", "label": "Cairo", "area": "No suffix (3 digits + 3 letters)", "shape": "medium", "top": "EGYPT   مصر", "topPaper": "#63bfe9", "topColor": "#101820" },
+  "eg": { "serial": "١٢٣\u200e | ب س م", "label": "Cairo", "area": "No suffix (3 digits + 3 letters)", "shape": "medium", "top": "EGYPT   مصر", "topPaper": "#63bfe9", "topColor": "#101820", "source": "https://www.matriculasdelmundo.com/en/egypt.html" },
   "er": { "serial": "Z9876", "top": "ER 1", "topPaper": "#00a4df", "label": "Passenger car", "shape": "short", "source": "https://matriculasdelmundo.com/eritrea.html" },
   "eth": { "serial": "AAA 4826", "label": "National series", "band": "ETH", "bandColor": "#ffffff", "source": "https://matriculasdelmundo.com/en/ethiopia.html" },
   "g": { "serial": "DY-247-AB", "label": "National series", "paper": "#ffce2d", "band": "RG", "bandRight": true, "bandColor": "#ffffff" },

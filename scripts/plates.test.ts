@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
 import { normalizeCountryCode } from '../src/utils/favoriteStorage'
-import { standardPlate } from '../src/utils/standardPlate'
+import { northernIrelandPlate, plateIdentifier, standardPlate } from '../src/utils/standardPlate'
 import { readDirectory, readDetails, overview, illustrations, required } from './data'
 
 const { countries } = overview()
@@ -20,6 +20,9 @@ for (const country of ['usa', 'cdn', 'aus']) {
     for (const entry of entries) {
       const plate = standardPlate(country, entry, illustrations)
       assert.equal(plate.area, entry.code)
+      const hint = required(plateIdentifier(country, plate))
+      const field = hint.above ? plate.top : plate.bottom
+      assert.ok(field?.includes(hint.code), entry.code)
       assert.ok(plate.serial.trim() && plate.label.startsWith(entry.name.split(' (')[0]))
       assert.equal(plate.shape, fallback.shape)
       assert.equal(new URL(required(plate.source)).protocol, 'https:')
@@ -32,6 +35,122 @@ for (const country of ['usa', 'cdn', 'aus']) {
     }
   })
 }
+
+test('identifier positions follow the illustrated slot even when characters repeat', () => {
+  for (const [country, code, start, above] of [
+    ['d', 'B', 0, false],
+    ['d', 'ZI', 0, false],
+    ['d', 'BÜD', 0, false],
+    ['irl', 'D', 4, false],
+    ['irl', 'DL', 4, false],
+    ['by', '1', 8, false],
+    ['bht', '2', 3, false],
+    ['mgl', 'УБ', 5, false],
+    ['j', '品川', 0, true],
+    ['mya', 'YGN-13', 0, true],
+    ['t', 'กรุงเทพมหานคร', 0, false],
+  ] as const) {
+    const entry = required(readDirectory(country).entries.find((entry) => entry.code === code))
+    const plate = standardPlate(country, entry)
+    const hint = required(plateIdentifier(country, plate))
+    assert.equal(hint.code, code)
+    assert.equal(hint.start, start)
+    assert.equal(hint.above, above)
+    assert.equal(hint.text.slice(start, start + code.length), code)
+  }
+  const krasnodar = standardPlate('rus', { code: '123', name: 'Krasnodar Krai' })
+  assert.equal(plateIdentifier('rus', krasnodar)?.text, '123')
+  assert.equal(plateIdentifier('mex', standardPlate('mex'))?.code, 'Ciudad de México')
+  assert.equal(plateIdentifier('uk', northernIrelandPlate), undefined)
+  for (const key of ['nl', 'e']) assert.equal(plateIdentifier(key, standardPlate(key)), undefined)
+})
+
+test('location hints point to the printed example without assigning it to the selection', () => {
+  for (const [country, selection, code] of [
+    ['ci', '', '01'],
+    ['rn', '', 'AZ'],
+    ['mya', 'YGN-44', 'YGN-44'],
+    ['cn', '新R', '新R'],
+    ['mex', '01', 'Ciudad de México'],
+    ['ir', '10 (۱۰)', '۲۰'],
+    ['nep', 'KOSHI', 'BAGMATI'],
+    ['nep', 'BAGMATI 01', 'BAGMATI'],
+    ['nep', 'KOSHI 05', 'BAGMATI'],
+    ['sn', 'DL', 'DK'],
+    ['wan', 'EDO', 'LAGOS'],
+    ['wan', 'PHC', 'KJA'],
+  ]) {
+    const entry = selection
+      ? required(readDirectory(country).entries.find((e) => e.code === selection))
+      : undefined
+    const plate = standardPlate(country, entry)
+    const hint = required(plateIdentifier(country, plate, entry))
+    assert.equal(hint.code, code)
+    assert.ok(hint.example)
+    assert.equal(hint.text.slice(hint.start, hint.start + code.length), code)
+    if (selection !== code) assert.equal(plate, standardPlate(country))
+  }
+})
+
+test('Senegal separates the department number from the region above it', () => {
+  for (const code of ['DK', 'DK 01', 'DK 04']) {
+    const entry = required(readDirectory('sn').entries.find((e) => e.code === code))
+    const plate = standardPlate('sn', entry)
+    const hint = required(plateIdentifier('sn', plate, entry))
+    assert.equal(plate.side, code === 'DK' ? 'DK 01' : code)
+    assert.equal(hint.above, code === 'DK')
+    assert.equal(hint.code, code.split(' ').at(-1))
+    assert.equal(hint.text, hint.code)
+  }
+})
+
+test('South African town prefixes and provincial suffixes use distinct examples', () => {
+  for (const entry of readDirectory('za').entries) {
+    if (entry.kind) continue
+    const plate = standardPlate('za', entry)
+    const hint = required(plateIdentifier('za', plate, entry))
+    const town = entry.name.includes('(Western Cape')
+    assert.equal(hint.code, town ? 'CA' : 'GP')
+    assert.equal(plate.area, hint.code)
+    assert.equal(hint.start, town ? 0 : plate.serial.length - 2)
+    assert.equal(plate.serial.slice(hint.start, hint.start + 2), hint.code)
+    if (entry.code === 'WP') assert.match(required(hint.example), /personalised.*WP/i)
+  }
+})
+
+test('Egypt uses the whole pattern or the first one or two Arabic letters in reading order', () => {
+  for (const entry of readDirectory('eg').entries) {
+    const plate = standardPlate('eg', entry)
+    const hint = required(plateIdentifier('eg', plate, entry))
+    assert.equal(hint.text, plate.serial)
+    if (entry.code.startsWith('No suffix')) {
+      const cairo = plate.label === 'Cairo'
+      assert.equal(plate.area, entry.code)
+      assert.equal(hint.code, plate.serial)
+      assert.equal(hint.patternLabel, cairo ? '3 digits and 3 letters' : '4 digits and 2 letters')
+      assert.match(plate.serial, cairo ? /^١٢٣\u200e \| ب س م$/ : /^١٢٣٤\u200e \| ب م$/)
+    } else {
+      const pair = entry.code.indexOf(' ') === 2
+      assert.equal(plate.label, pair ? 'Qena' : 'Alexandria')
+      assert.equal(hint.code, pair ? 'ص أ' : 'س')
+      assert.equal(hint.start, plate.serial.indexOf('| ') + 2)
+      assert.ok(plate.serial.startsWith(hint.code, hint.start))
+    }
+  }
+})
+
+test('a different series or unsupported selection gets no hint', () => {
+  for (const [country, code] of [
+    ['ci', '01'],
+    ['rn', '1'],
+    ['za', 'CCT'],
+    ['d', '0'],
+    ['ind', 'MH'],
+  ]) {
+    const entry = required(readDirectory(country).entries.find((e) => e.code === code))
+    assert.equal(plateIdentifier(country, standardPlate(country, entry), entry), undefined)
+  }
+})
 
 test('Australian serial groups and captions match the illustrated issues', () => {
   const { entries, illustrations } = readDirectory('aus')
