@@ -333,6 +333,8 @@ test('area lookup keeps unconfirmed passenger layouts on the labelled example', 
   assert.equal(plateFor('kg', '06').band, '06')
   assert.equal(plateFor('kg', '06').serial, '234 ABC')
   assert.equal(plateFor('cn', '鲁W').serial, '鲁W·12345')
+  assert.equal(plateFor('cn', '闽K').serial, '闽K·56789')
+  assert.equal(plateFor('cn', '津I'), standardPlate('cn'))
   for (const code of ['AY', 'BZ', 'EI', 'NX', 'ΝΧ']) {
     assert.equal(plateFor('gr', code), standardPlate('gr'))
   }

@@ -1,5 +1,5 @@
 {
-  "format": "The regional identifier is the leading code prefix at the beginning of the plate serial (Format: MAE-123).",
+  "format": "The first letter in MAE-123 stands for Madang. The coverage of H in the Highlands and the use of JWK on private cars in Jiwaka remain unconfirmed.",
   "entries": [
     {
       "code": "B",
@@ -40,7 +40,7 @@
     },
     {
       "code": "JWK",
-      "name": "Jiwaka Province"
+      "name": "Jiwaka Province · Passenger use unconfirmed"
     },
     {
       "code": "K",

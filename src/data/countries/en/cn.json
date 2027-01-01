@@ -172,7 +172,7 @@
     },
     {
       "code": "津I",
-      "name": "Tianjin (天津)"
+      "name": "Tianjin (天津) · Passenger use unconfirmed"
     },
     {
       "code": "津J",
@@ -308,7 +308,7 @@
     },
     {
       "code": "闽K",
-      "name": "Pingtan / provincial-level agencies (平潭 / 省级机关)",
+      "name": "Pingtan / provincial-level agencies (平潭 / 省级机关) · Pingtan small cars from January 2014",
       "alias": "Tancheng"
     },
     {
@@ -386,7 +386,7 @@
     },
     {
       "code": "粤E",
-      "name": "Foshan (佛山)"
+      "name": "Foshan (佛山) · Earlier plates include 粤X for Shunde and 粤Y for Nanhai"
     },
     {
       "code": "粤F",
@@ -707,7 +707,7 @@
     },
     {
       "code": "鄂W",
-      "name": "Wuhan extra (武汉增补号段)"
+      "name": "Wuhan (武汉增补号段) · Introduced in April 2022 for small cars excluding new-energy vehicles"
     },
     {
       "code": "鄂B",
@@ -1412,7 +1412,7 @@
     },
     {
       "code": "浙M",
-      "name": "Hangzhou extra (杭州增补号段)"
+      "name": "Hangzhou (杭州增补号段) · Introduced in October 2024 for small cars excluding new-energy vehicles"
     },
     {
       "code": "浙B",

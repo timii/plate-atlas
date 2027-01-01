@@ -353,6 +353,8 @@ export function standardPlate(
   // german plates allow at most eight characters including the district
   if (country === 'd' && match.code.length === 3) result.serial = match.code + ' AB 123'
   if (country === 'pl' && match.code.length === 3) result.serial = match.code + ' 1A23'
+  // Pingtan's initial small-car block ran from 50001 to 89999
+  if (country === 'cn' && match.code === '闽K') result.serial = '闽K·56789'
   // Santiago switched to letters before digits while the other islands retained the old order
   if (country === 'cv') result.serial = match.code + '-24-AB'
   if (country === 'vi' && match.code === 'J') result.serial = 'J AY 123'
