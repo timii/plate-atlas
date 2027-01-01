@@ -1,1 +1,0 @@
-const e=[{category:"SOM series",images:[{url:"https://upload.wikimedia.org/wikipedia/commons/2/21/Somalia_vehicle_registration_plate.jpg",title:"Passenger plate with Arabic and Latin lettering",thumbLocal:"images/detail/so/so-01-01.jpg",fullSizeLocal:"images/detail/so/so-01-01.jpg"}]}];export{e as default};

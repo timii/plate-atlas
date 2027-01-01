@@ -1,1 +1,0 @@
-const e=[{category:"Numeric plate example",images:[{url:"https://commons.wikimedia.org/wiki/Special:FilePath/Dominica_vehicle_registration_plate.jpg",title:"Number 570 with no visible vehicle-class prefix",thumbLocal:"images/detail/wd/wd-01-01.jpg",fullSizeLocal:"images/detail/wd/wd-01-01.jpg"}]}];export{e as default};

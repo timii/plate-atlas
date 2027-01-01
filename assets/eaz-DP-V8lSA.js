@@ -1,1 +1,0 @@
-const a=[{category:"Zanzibar motorcycle plate",images:[{url:"https://commons.wikimedia.org/wiki/Special:FilePath/Motorbike_license_plate_of_Zanzibar_(Tanzania).jpg",title:"Two-line motorcycle plate",thumbLocal:"images/detail/eaz/eaz-01-01.jpg",fullSizeLocal:"images/detail/eaz/eaz-01-01.jpg"}]}];export{a as default};

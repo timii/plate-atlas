@@ -1,1 +1,0 @@
-const a=[{category:"Passenger plates",images:[{url:"https://www.plateshack.com/y2k/Marshall_Islands/marshall2019.jpg",title:"Yokwe design with April 2019 sticker",thumbLocal:"images/detail/mh/mh-01-01.jpg",fullSizeLocal:"images/detail/mh/mh-01-01.jpg"}]}];export{a as default};
