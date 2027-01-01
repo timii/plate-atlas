@@ -3,7 +3,7 @@ import { computed, nextTick, useId, type Directive } from 'vue'
 import type { StandardPlate } from '@/utils/standardPlate'
 import serbianCodes from '@/data/serbian-codes.json'
 import FeSerial from './FeSerial.vue'
-import CaliforniaSerial from './CaliforniaSerial.vue'
+import RegionalIllustration from './RegionalIllustration.vue'
 
 const props = defineProps<{
   plate: StandardPlate
@@ -12,6 +12,8 @@ const props = defineProps<{
   flag: string
 }>()
 const id = useId()
+const regional = computed(() => ['usa', 'cdn', 'aus'].includes(props.country))
+const bear = computed(() => ['nunavut', 'nwt'].includes(props.plate.artwork ?? ''))
 const height = computed(() => {
   switch (props.plate.shape) {
     case 'square':
@@ -19,7 +21,7 @@ const height = computed(() => {
     case 'short':
       return 260
     case 'medium':
-      return 174
+      return props.country === 'aus' ? 186 : 174
     default:
       return 110
   }
@@ -86,7 +88,7 @@ const vFitSerial: Directive<SVGTextElement, number> = (element, { value }) => {
 <template>
   <svg
     class="plate-art"
-    :class="{ expanded }"
+    :class="{ expanded, bear }"
     :viewBox="`0 0 520 ${height}`"
     :style="{ color: plate.ink ?? '#151617' }"
     text-anchor="middle"
@@ -115,7 +117,15 @@ const vFitSerial: Directive<SVGTextElement, number> = (element, { value }) => {
         <stop offset="1" stop-color="#10121b" stop-opacity=".16" />
       </linearGradient>
     </defs>
-    <rect x="2" y="2" width="516" :height="height - 4" rx="10" :fill="plate.paper ?? '#fbfbf8'" />
+    <rect
+      v-if="!bear"
+      x="2"
+      y="2"
+      width="516"
+      :height="height - 4"
+      rx="10"
+      :fill="plate.paper ?? '#fbfbf8'"
+    />
     <g v-if="plate.band" :transform="`translate(${plate.bandRight ? 518 - bandWidth : 2} 2)`">
       <rect :width="bandWidth" :height="height - 4" rx="5" :fill="plate.bandColor ?? '#093d99'" />
       <g v-if="eu" fill="#ffda40" transform="translate(22 29)">
@@ -144,7 +154,7 @@ const vFitSerial: Directive<SVGTextElement, number> = (element, { value }) => {
         <rect x="12" y="25" width="94" height="56" fill="none" stroke="#afb1c0" />
       </g>
       <g v-else-if="country === 'kg'">
-        <text x="66" y="60" font-size="63">{{ plate.band }}</text>
+        <text x="66" y="60" font-size="63" data-identifier>{{ plate.band }}</text>
         <image :href="flag" x="24" y="68" width="42" height="26" />
         <text x="91" y="92" font-size="26">KG</text>
         <path d="M133 2V104" stroke="currentColor" stroke-width="3" />
@@ -288,15 +298,17 @@ const vFitSerial: Directive<SVGTextElement, number> = (element, { value }) => {
       <circle v-if="country === 'i'" cx="493" cy="27" r="13" fill="#ebc84b" />
     </g>
 
-    <g class="lettering">
+    <g :class="{ lettering: !regional || plate.artwork === 'california' }">
       <FeSerial
         v-if="['d', 'eth', 'eak'].includes(country)"
         :seals="country === 'd'"
         :serial="plate.serial"
         :expanded="expanded"
       />
-      <CaliforniaSerial
-        v-else-if="country === 'usa' && plate.serial === '8ABC123'"
+      <RegionalIllustration
+        v-else-if="regional"
+        :plate="plate"
+        :height="height"
         :expanded="expanded"
       />
       <g v-else-if="country === 'ksa'">
@@ -504,7 +516,7 @@ const vFitSerial: Directive<SVGTextElement, number> = (element, { value }) => {
       </g>
     </g>
     <rect
-      v-if="expanded"
+      v-if="expanded && !bear"
       x="5"
       y="5"
       width="510"
@@ -516,6 +528,7 @@ const vFitSerial: Directive<SVGTextElement, number> = (element, { value }) => {
       stroke-width="2"
     />
     <rect
+      v-if="!bear"
       x="2"
       y="2"
       width="516"
@@ -539,6 +552,9 @@ const vFitSerial: Directive<SVGTextElement, number> = (element, { value }) => {
 }
 .plate-art :deep(text) {
   font-weight: 700;
+}
+.plate-art.bear {
+  box-shadow: none;
 }
 .expanded .lettering {
   filter: drop-shadow(0 1.5px 1px #16192752);

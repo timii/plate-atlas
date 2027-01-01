@@ -6,6 +6,7 @@ defineProps<{ expanded: boolean }>()
   <g fill="#cc292c">
     <g
       transform="translate(96 3) scale(1.47 1)"
+      data-identifier
       stroke="currentColor"
       style="color: #cc292c"
       stroke-width="4"

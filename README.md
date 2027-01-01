@@ -26,7 +26,9 @@ Search by country, territory, area name or code, filter by continent, save favor
 
 The [dataset](./src/data/current-license-plates.json) was updated on **January 1, 2027**. It covers **211 countries and territories**, each with an illustration. There are 114 regional directories with 6,602 entries, including historical series and special codes. The 107 galleries contain 345 images.
 
-The **Standard plate** shows a typical example. In 69 directories the example can change with a supported code. Another 28 have an illustration for one specific area. If the selected area has no illustration, the card identifies the example shown and the map link still opens the selection. For example, Texas keeps the California illustration. Illustrations simplify lettering, emblems and proportions. Example numbers do not establish that a specific registration was issued.
+The **Standard plate** shows a typical example. In 69 directories, supported codes change the lettering. The United States, Canada and Australia have individual illustrations for all 73 listed jurisdictions. Search for a name or abbreviation such as Texas or TX to see the plate and its identifying features. Another 25 directories have an illustration for one specific area. If the selected area has no illustration, the card identifies the example shown and the map link still opens the selection.
+
+Illustrations simplify lettering, emblems, scenery and proportions. They show one passenger design per jurisdiction, including some dated examples. They do not establish that a specific registration was issued or that the design is the latest available. See the [regional sources and limitations](./NOTICE.md#regional-illustrations).
 
 The list and map load more rows as you scroll. England, Northern Ireland, Scotland and Wales appear alphabetically as links into the United Kingdom directory. They share its favorite and count as one UK entry in the inventory. England, Scotland and Wales filter Great Britain’s issuing offices. Northern Ireland has its own format example. Search also recognizes alternative names such as Czechia, South Korea and Holland.
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import type { RegionalPlates } from '@/utils/standardPlate'
 import { onBeforeRouteLeave, useRoute } from 'vue-router'
 import places from 'virtual:plate-places'
 import { ukNation } from '@/utils/geographicSearch'
@@ -33,7 +34,10 @@ const matchedArea = computed(() => {
   // a unique name or alias should select the same area as its code
   const results = detailsStore.mappedDetails
   if (results.length === 1) return results[0]
-  const matches = results.filter((e) => seriesKey(e.short ?? e.code) === query)
+  // Full names can also match another jurisdiction, e.g. Virginia and West Virginia.
+  const matches = results.filter(
+    (e) => seriesKey(e.code) === query || (e.short && seriesKey(e.short) === query),
+  )
   if (matches.length === 1) return matches[0]
 
   // Preserve a selected Greek series without guessing between lookalikes in a fresh search.
@@ -48,6 +52,7 @@ const loading = ref(false)
 const detailStatus = ref<DetailStatus>('loading')
 const countryHasCodes = ref(false)
 const formatDescription = ref('')
+const illustrations = shallowRef<RegionalPlates>()
 const detailErrorMessage = ref('')
 
 const countryCode = computed(() =>
@@ -152,6 +157,7 @@ function ensureCountriesLoaded() {
 function resetDetailContent() {
   detailsStore.searchTerm = ''
   formatDescription.value = ''
+  illustrations.value = undefined
   countryHasCodes.value = false
   detailsStore.details = []
   detailsStore.exampleImages = []
@@ -206,6 +212,7 @@ async function loadDetailsFor(code: string) {
           ? previousSearch
           : (selected?.short ?? selected?.code ?? ukNation(code, area) ?? '')
       formatDescription.value = countryDetails.format
+      illustrations.value = countryDetails.illustrations
       countryHasCodes.value = true
       detailStatus.value = 'ready'
       return
@@ -367,6 +374,7 @@ watch(
             :key="countryCode"
             :country="countryCode"
             :area="matchedArea"
+            :illustrations="illustrations"
             :format="formatDescription"
             :flag="pickMirroredAssetUrl(selectedCountry?.flagThumbLocal)"
           />

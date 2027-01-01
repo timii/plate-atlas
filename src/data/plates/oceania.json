@@ -1,5 +1,5 @@
 {
-  "aus": { "serial": "523·NL7", "label": "Queensland", "area": "QUEENSLAND", "shape": "medium", "ink": "#771634", "border": "#771634", "bottom": "QUEENSLAND – SUNSHINE STATE", "source": "https://www.burdekin.qld.gov.au/files/assets/public/v/1/about-council/documents/agendas-and-minutes/2020825ordinarycouncilcorrespondence.pdf#page=8" },
+  "aus": { "serial": "523·NL7", "label": "Queensland", "area": "QUEENSLAND", "shape": "medium", "ink": "#771634", "border": "#771634", "bottom": "QUEENSLAND – SUNSHINE STATE", "source": "https://statements.qld.gov.au/statements/90234" },
   "fji": { "serial": "FQ·587", "label": "Private car", "shape": "medium", "top": "FIJI" },
   "fsm": { "serial": "P1736", "label": "Chuuk", "area": "CHUUK", "shape": "short", "ink": "#ffffff", "paper": "#087344", "border": "#ffffff", "top": "Chuuk State", "bottom": "World’s Greatest Wreck Diving" },
   "gu": { "serial": "AT 321", "label": "Agat", "shape": "short", "top": "GUAM U.S.A.", "bottom": "Tano Y Chamorro", "area": "AT", "pattern": "[A-Z]{2}", "source": "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Guam" },

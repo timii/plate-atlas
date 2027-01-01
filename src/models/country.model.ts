@@ -1,3 +1,5 @@
+import type { RegionalPlates } from '@/utils/standardPlate'
+
 export interface ICountry {
   code: string // country code (such as "A" for Austria)
   country: string // country name
@@ -42,6 +44,7 @@ export interface ICountryDetailCode {
 }
 
 export interface ICountryDetailCodesWithFormat {
+  illustrations?: RegionalPlates
   format: string // description of where the regional identifier appears on the plate
   entries: ICountryDetailCode[] // list of area/region codes for the country
   groups?: Record<string, string[]> // parent code, prefix or outline ID to local identifiers

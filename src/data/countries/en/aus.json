@@ -1,5 +1,18 @@
 {
-  "format": "The regional identifier is the state or territory name printed on the plate (typically at the top), while the serial registration number is separate.",
+  "format": "Look for the state or territory name, often below the serial. Queensland uses maroon lettering and the Sunshine State slogan.",
+  "illustrations": {
+    "reviewedAt": "2027-01-01",
+    "designs": {
+      "ACT": { "serial": "YNS·24L", "ink": "#103b87", "top": "ACT", "bottom": "CANBERRA – THE BUSH CAPITAL", "border": "#103b87", "source": "https://www.accesscanberra.act.gov.au/driving-transport-and-parking/numberplates/ordering-numberplates", "format": "ACT passenger plates start with Y. The slogan varies." },
+      "JERVIS BAY TERRITORY": { "serial": "YJJ·12B", "ink": "#103b87", "top": "ACT", "bottom": "JERVIS BAY TERRITORY 1915–2015", "border": "#103b87", "source": "https://www.infrastructure.gov.au/territories-regions-cities/territories/jervis_bay/community/bulletins/bulletins-2016/bulletin-2016-02", "format": "Jervis Bay’s limited 2016 centenary issue paired the YJJ prefix with the dates 1915–2015.", "issue": "2016 centenary" },
+      "NEW SOUTH WALES": { "serial": "DX·42·KT", "ink": "#101010", "bottom": "NEW SOUTH WALES", "paper": "#ffda0b", "border": "#101010", "source": "https://www.transport.nsw.gov.au/system/files/media/documents/2022/10-2376-2613-part-1.pdf#page=114", "format": "This yellow general issue plate groups two letters, two digits and two letters." },
+      "NORTHERN TERRITORY": { "serial": "CD 45 KR", "ink": "#9a3823", "bottom": "N.T. OUTBACK AUSTRALIA", "border": "#9a3823", "artwork": "outback", "source": "https://nt.gov.au/driving/rego/existing-nt-registration/rego-check", "format": "Small diamonds separate two letters, two digits and two letters on this ochre and white plate." },
+      "SOUTH AUSTRALIA": { "serial": "S345·CTN", "ink": "#111", "bottom": "SOUTH AUSTRALIA", "source": "https://ezyplates.sa.gov.au/plate-styles/general-issue-number-plates", "format": "The general issue series starts with S, followed by three digits and three letters." },
+      "TASMANIA": { "serial": "H 38 DK", "ink": "#103b87", "bottom": "Tasmania – Explore the possibilities", "bottomColor": "#151718", "border": "#103b87", "emblem": "tasmania", "source": "https://globallicenseplates.com/en/countries/australia/states/tasmania/", "format": "A Tasmanian tiger separates the first letter from two digits and two letters. The slogan below is handwritten." },
+      "VICTORIA": { "serial": "1TZ 4BK", "ink": "#0951a4", "bottom": "VICTORIA – THE EDUCATION STATE", "border": "#0951a4", "emblem": "vic", "source": "https://www.vicroads.vic.gov.au/registrations/number-plates/general-issue-plates", "format": "The VIC triangle separates two groups, each with a digit and two letters." },
+      "WESTERN AUSTRALIA": { "serial": "1HKR·428", "ink": "#183b90", "top": "WESTERN AUSTRALIA", "artwork": "swan", "border": "#103b87", "topPaper": "#103b87", "topColor": "#fff", "source": "https://www.transport.wa.gov.au/licensing/plates/standard/state", "format": "The ordinary state series shows a swan in the header. Regional issues have other prefixes." }
+    }
+  },
   "entries": [
     {
       "code": "ACT",

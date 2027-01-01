@@ -58,6 +58,7 @@ const strokes: Record<string, string> = {
     <g
       v-for="(letter, i) of groups.join('')"
       :key="i"
+      :data-identifier="expanded && seals && i < district.length ? '' : undefined"
       :transform="`translate(${56 + i * pitch + offset(i)} 17) scale(${(pitch - 10) / 48} 1)`"
     >
       <path v-if="'ÄÖÜ'.includes(letter)" d="M10 -6h10m8 0h10" stroke-width="8" />

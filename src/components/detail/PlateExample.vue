@@ -1,17 +1,24 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch, type Directive } from 'vue'
 import ChevronDown from '@/assets/icons/ChevronDown.vue'
 import Close from '@/assets/icons/Close.vue'
 import IconButton from '@/components/shared/IconButton.vue'
 import type { ICountryDetailCode } from '@/models/country.model'
 import { useDetailsStore } from '@/stores/details'
+import { normalize } from '@/utils/countryCode'
 import { northernIrelandFormat } from '@/utils/geographicSearch'
-import { northernIrelandPlate, standardPlate } from '@/utils/standardPlate'
+import {
+  northernIrelandPlate,
+  plateIdentifier,
+  standardPlate,
+  type RegionalPlates,
+} from '@/utils/standardPlate'
 import PlateIllustration from './PlateIllustration.vue'
 
 const props = defineProps<{
   country: string
   area?: ICountryDetailCode
+  illustrations?: RegionalPlates
   format: string
   flag: string
 }>()
@@ -22,11 +29,98 @@ const plate = computed(() => {
 
   // show a tag from the selected nation instead of the default English office
   const area = store.nation ? store.mappedDetails[0] : props.area
-  return standardPlate(props.country, area)
+  return standardPlate(props.country, area, props.illustrations)
 })
 const matchesArea = computed(
   () => props.area && !props.area.kind && props.area.code === plate.value.area,
 )
+const identifier = computed(() => {
+  if (!props.area && store.searchTerm.trim() && !store.nation) return
+  return plateIdentifier(props.country, plate.value, props.area)
+})
+const missingIllustration = computed(() => {
+  const { area } = props
+  if (!area || matchesArea.value || identifier.value?.code === area.code) return
+  // several codes can share the same place name
+  if (['ir', 'za', 'eg', 'pl'].includes(props.country)) return area.code + ' · ' + area.name
+  return area.name.replace(/^(.+) \(\1\)$/, '$1')
+})
+const guidance = computed(() => {
+  if (!identifier.value) return
+  if (identifier.value.example) return identifier.value.example
+  if (props.country === 'd')
+    return 'is the district code. Look for one to three letters before the seals.'
+  if (props.country === 'irl' && identifier.value.code === 'DL')
+    return 'is the county code. Look between the year and the serial number. County and city codes use one or two letters.'
+  return undefined
+})
+const explanation = computed(() => {
+  if (northernIreland.value) return northernIrelandFormat
+  const format = plate.value.format ?? props.format
+  // the specific guidance replaces the generic opening sentence
+  if (!guidance.value) return format
+  if (props.country === 'eg' && !identifier.value?.patternLabel) return format.split('. ')[0] + '.'
+  const notes = format.replace(/^[^.]+\.(?: |$)/, '')
+  return props.country === 'ri' ? notes.replace(/^In AB 1234 C the code is AB\. /, '') : notes
+})
+const identification = computed(() => {
+  const { label, pattern, area } = plate.value
+  if (guidance.value) return label
+  if (!identifier.value) return pattern ? area + ' · ' + label : label
+  const name = label.split(' · ')[0]
+  return normalize(name) === normalize(identifier.value.code)
+    ? label.slice(name.length)
+    : ' · ' + label
+})
+
+// wait for the sheet to open and the serial to fit before measuring in SVG coordinates
+const vBracket: Directive<HTMLElement, NonNullable<typeof identifier.value>> = (
+  element,
+  { value },
+) => {
+  nextTick(() => {
+    const svg = element.parentElement?.querySelector('svg')
+    if (!svg) return
+    element.hidden = true
+    const drawings = svg.querySelectorAll('[data-identifier]')
+    let left: number
+    let right: number
+    if (drawings.length) {
+      const bounds = svg.getBoundingClientRect()
+      left = (drawings[0].getBoundingClientRect().left - bounds.left) / bounds.width
+      right =
+        (drawings[drawings.length - 1].getBoundingClientRect().right - bounds.left) / bounds.width
+    } else {
+      const text = [...svg.querySelectorAll('text')].find((node) => node.textContent === value.text)
+      if (!text) return
+      const width = svg.viewBox.baseVal.width
+      // the ends of a mixed-direction serial need not be its outermost glyphs
+      if (value.patternLabel) {
+        const bounds = text.getBBox()
+        left = bounds.x / width
+        right = (bounds.x + bounds.width) / width
+      } else {
+        const prefix = value.text.slice(0, value.start)
+        const count = text.getNumberOfChars()
+        // firefox skips the direction mark in Egypt and Morocco, so count back from the end
+        const start = prefix.includes('\u200e')
+          ? count - value.text.slice(value.start).length
+          : prefix.replace(/ +/g, ' ').length
+        const end = start + value.code.length - 1
+        if (start < 0 || end >= count) return
+        const first = text.getStartPositionOfChar(start).x
+        const last = text.getEndPositionOfChar(end).x
+        left = Math.min(first, last) / width
+        right = Math.max(first, last) / width
+      }
+    }
+    if (right <= left) return
+    element.hidden = false
+    element.style.left = left * 100 + '%'
+    element.style.width = (right - left) * 100 + '%'
+  })
+}
+
 const caption = computed(() => {
   const label = plate.value.label.replace(/\s+\([^()]+\)$/, '').replace(/(Front|Rear) plate$/, '$1')
   const compact = props.country === 'ang' ? label.replace(/ (Province|Municipality)$/, '') : label
@@ -37,11 +131,19 @@ const caption = computed(() => {
       text: northernIreland.value ? 'Rear' : place + ' · Rear',
     }
   if (matchesArea.value) {
+    if (identifier.value?.patternLabel)
+      return { title: place + ' plate', text: identifier.value.patternLabel }
+    if (props.illustrations) return { title: place + ' plate', text: detail ?? 'Passenger' }
     const side = props.country === 'uk' || props.country === 'd' ? 'Rear' : undefined
     return { title: place + ' plate', text: detail ?? side ?? 'Code ' + plate.value.area }
   }
   if (props.area) {
-    const selected = props.area.kind ? props.area.code : props.area.name.split(' (')[0]
+    if (identifier.value?.code === props.area.code)
+      return { title: props.area.name.split(' (')[0] + ' plate', text: place + ' example' }
+    const selected =
+      props.area.kind || ['za', 'eg', 'pl'].includes(props.country)
+        ? props.area.code
+        : props.area.name.split(' (')[0]
     return {
       title: plate.value.area ? place + ' shown' : 'Standard plate',
       text: 'No illustration for ' + selected,
@@ -129,17 +231,35 @@ function showGallery() {
         </header>
         <div class="artwork" :class="{ short }">
           <PlateIllustration :plate="plate" :country="country" :flag="flag" expanded />
+          <span
+            v-if="identifier"
+            v-bracket="identifier"
+            class="bracket"
+            :class="{ above: identifier.above }"
+            aria-hidden="true"
+          />
         </div>
         <div class="description">
           <p class="identification">
-            <template v-if="plate.pattern">{{ plate.area }} · </template>
-            {{ plate.label }} <span>· Illustration</span>
+            <strong v-if="identifier && !guidance"
+              ><bdi>{{ identifier.code }}</bdi></strong
+            >{{ identification }}
+            <span> · Illustration</span>
           </p>
-          <p v-if="area && !matchesArea" class="fallback">
-            No matching illustration for <bdi>{{ area.name }}</bdi
+          <p v-if="missingIllustration" class="fallback">
+            No matching illustration for <bdi>{{ missingIllustration }}</bdi
             >.
           </p>
-          <p v-if="format">{{ northernIreland ? northernIrelandFormat : format }}</p>
+          <p v-if="format">
+            <template v-if="identifier && guidance">
+              <template v-if="identifier.example">In this example, </template>
+              <strong
+                ><bdi>{{ identifier.patternLabel ?? identifier.code }}</bdi></strong
+              >
+              {{ guidance }}
+            </template>
+            {{ explanation }}
+          </p>
           <button
             v-if="mobile && store.exampleImages.length"
             class="gallery"
@@ -246,12 +366,32 @@ header {
   display: none;
 }
 .artwork {
+  position: relative;
   width: 100%;
   max-width: 32.5rem;
   margin: auto;
 }
 .artwork.short {
   max-width: 20rem;
+}
+.bracket {
+  position: absolute;
+  top: calc(100% + 4px);
+  height: 6px;
+  border: 2px solid var(--tone);
+  border-top: 0;
+  border-radius: 0 0 3px 3px;
+}
+.bracket.above {
+  top: auto;
+  bottom: calc(100% + 4px);
+  transform: rotate(180deg);
+}
+.description strong {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline 2px var(--tone);
+  text-underline-offset: 0.22em;
 }
 .description {
   color: var(--muted);
@@ -334,6 +474,9 @@ header {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     padding: 0.6rem 1.1rem calc(1.25rem + env(safe-area-inset-bottom));
+  }
+  .artwork:has(.bracket.above) {
+    margin-top: 0.375rem;
   }
   header {
     display: flex;
