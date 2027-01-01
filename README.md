@@ -28,9 +28,9 @@ The [dataset](./src/data/current-license-plates.json) was updated on **January 1
 
 The **Standard plate** shows a typical example. In 69 directories the example can change with a supported code. Another 28 have an illustration for one specific area. If the selected area has no illustration, the card identifies the example shown and the map link still opens the selection. For example, Texas keeps the California illustration. Illustrations simplify lettering, emblems and proportions. Example numbers do not establish that a specific registration was issued.
 
-Scroll to load more rows automatically in both the list and the map. England, Northern Ireland, Scotland and Wales appear alphabetically as links into the United Kingdom directory. They share its favorite and count as one UK entry in the inventory. England, Scotland and Wales filter Great Britain’s issuing offices. Northern Ireland has its own format example. The [geographic search review](./docs/audit/geographic-search.md) lists other supported names and remaining gaps.
+The list and map load more rows as you scroll. England, Northern Ireland, Scotland and Wales appear alphabetically as links into the United Kingdom directory. They share its favorite and count as one UK entry in the inventory. England, Scotland and Wales filter Great Britain’s issuing offices. Northern Ireland has its own format example. Search also recognizes alternative names such as Czechia, South Korea and Holland.
 
-The [country audit](./docs/audit/README.md) records evidence and outstanding questions for each entry.
+**Data accuracy.** The December 2026 review covered all 211 entries. Sources supported the main passenger plate design and serial format for 147 entries. For the other 64, evidence was incomplete or conflicting, or the current use of the design needed confirmation.
 
 ## Contributing
 
