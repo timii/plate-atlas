@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, nextTick, useId, type Directive } from 'vue'
 import type { StandardPlate } from '@/utils/standardPlate'
 import FeSerial from './FeSerial.vue'
 import CaliforniaSerial from './CaliforniaSerial.vue'
@@ -67,9 +67,13 @@ const serialSize = computed(() =>
     148,
   ),
 )
-const numberWidth = computed(() =>
-  Math.min(width.value, props.plate.serial.length * serialSize.value * 0.67),
-)
+// measure after the mobile dialog opens and only condense serials that would overflow
+const vFitSerial: Directive<SVGTextElement, number> = (element, { value }) => {
+  nextTick(() => {
+    element.removeAttribute('textLength')
+    if (element.getComputedTextLength() > value) element.setAttribute('textLength', String(value))
+  })
+}
 </script>
 
 <template>
@@ -291,7 +295,8 @@ const numberWidth = computed(() =>
           :y="header + row * (country === 'bd' ? 0.6 : 0.5)"
           dominant-baseline="central"
           :font-size="serialSize"
-          :textLength="numberWidth"
+          v-fit-serial="width"
+          :letter-spacing="/^[A-Z0-9 -]+$/.test(plate.serial) ? 3 : undefined"
           lengthAdjust="spacingAndGlyphs"
         >
           {{ plate.serial }}
@@ -302,7 +307,7 @@ const numberWidth = computed(() =>
           :y="header + row * 1.5"
           dominant-baseline="central"
           :font-size="serialSize"
-          :textLength="width"
+          v-fit-serial="width"
           lengthAdjust="spacingAndGlyphs"
         >
           {{ plate.line }}

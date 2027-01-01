@@ -1,0 +1,21 @@
+{
+  "e": {
+    "Canary Islands · Canarias": ["GC", "TF"],
+    "Catalonia · Catalunya · Cataluña": ["B", "GE", "GI", "L", "T"],
+    "Basque Country · Euskadi · País Vasco": ["BI", "SS", "VI"]
+  },
+  "f": {
+    "Corsica": ["2A", "2B"],
+    "French Guiana": ["973"]
+  },
+  "i": {
+    "Sicily · Sicilia": ["AG", "CL", "CT", "EN", "ME", "PA", "RG", "SR", "TP"],
+    "Sardinia · Sardegna": ["CA", "NU", "OG", "OR", "OT", "SS", "SU", "VS"]
+  },
+  "uk": {
+    "London": ["LA", "LB", "LC", "LD", "LE", "LF", "LG", "LH", "LJ", "LK", "LL", "LM", "LN", "LO", "LP", "LR", "LS", "LT", "LU", "LV", "LW", "LX", "LY"]
+  },
+  "usa": {
+    "Washington DC · Washington D.C. · Washington, D.C.": ["DISTRICT OF COLUMBIA"]
+  }
+}

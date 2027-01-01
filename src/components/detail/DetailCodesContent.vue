@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { northernIrelandFormat } from '@/utils/geographicSearch'
 import MapIcon from '@/assets/icons/MapIcon.vue'
 import CodeResults from '@/components/shared/CodeResults.vue'
 import CodeChip from '@/components/shared/CodeChip.vue'
@@ -80,7 +81,8 @@ function onSortToggle(nextOpen: boolean) {
 
       <template #footer>
         <div class="summary">
-          <p class="count">
+          <p v-if="detailsStore.nation === 'Northern Ireland'" class="count">Separate series</p>
+          <p v-else class="count">
             <span>{{ mappedDetailsLength }}</span> of <span>{{ allDetailsLength }}</span>
             {{ hasReferences ? 'entries' : 'codes' }}
           </p>
@@ -122,6 +124,9 @@ function onSortToggle(nextOpen: boolean) {
       </CodeResults>
     </section>
 
+    <p v-else-if="detailsStore.nation === 'Northern Ireland'" role="status">
+      {{ northernIrelandFormat }}
+    </p>
     <EmptyState
       v-else
       title="No regions match these filters"

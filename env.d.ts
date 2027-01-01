@@ -7,12 +7,11 @@ declare const __PHOTO_SIZES__: Record<string, [number, number?]>
 declare const __IMAGE_REVISIONS__: Record<string, string>
 
 declare module 'virtual:plate-index' {
-  const index: Record<
-    string,
-    (import('./src/models/country.model').ICountryDetailCode & {
-      short?: string
-      local?: string
-    })[]
-  >
+  const index: Record<string, import('./src/models/country.model').ICountryDetailCode[]>
   export default index
+}
+
+declare module 'virtual:plate-places' {
+  const places: Record<string, Record<string, { short?: string; local: string }>>
+  export default places
 }

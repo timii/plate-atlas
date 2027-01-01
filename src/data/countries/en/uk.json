@@ -1,5 +1,5 @@
 {
-  "format": "The first two letters are the local memory tag. The age code uses the last two digits of the year from March to August and adds 50 from September to February. Front plates are white and rear plates are yellow.",
+  "format": "In Great Britain the first two letters are the local memory tag. C covers Wales and S covers Scotland. The age code uses the last two digits of the year from March to August and adds 50 from September to February. Front plates are white and rear plates are yellow. Northern Ireland uses a separate series without an age code.",
   "entries": [
     {
       "code": "AA",

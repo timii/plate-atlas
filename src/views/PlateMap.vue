@@ -35,6 +35,8 @@ import { isOfTypeCodes, isOfTypeExampleImages, type ICountryDetails } from '@/mo
 import { pickMirroredAssetUrl, thumbnailUrl } from '@/utils/assetUrl'
 import { loadCountryDetails } from '@/utils/countryDetailsLoader'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
+import places from 'virtual:plate-places'
+import { inNation, northernIrelandFormat, ukNation } from '@/utils/geographicSearch'
 import { countryCodeLabel, normalize, seriesKey } from '@/utils/countryCode'
 
 const route = useRoute()
@@ -340,6 +342,7 @@ const sheetTitle = computed(
     (country.value ? (areaData.value ? 'Area codes' : 'Plate details') : 'Find a plate'),
 )
 const query = computed(() => normalize(search.value.trim()))
+const nation = computed(() => ukNation(key.value, search.value))
 const alternative = computed(() =>
   key.value === 'd' ? query.value.replace(/([aou])e/g, '$1') : query.value,
 )
@@ -356,9 +359,14 @@ const areaResults = computed(() => {
   const results =
     areaData.value?.entries.filter((area) => {
       if (region.value && !region.value.codes.has(area.code)) return false
+      if (nation.value) return inNation(area, nation.value)
       const names =
         mapped.value.get(area.code)?.map((s) => [s.name, s.short, s.state].join(' ')) ?? []
-      const text = normalize([area.code, area.name, area.alias, ...names].join(' '))
+      const text = normalize(
+        [area.code, area.name, area.alias, places[key.value]?.[area.code]?.local, ...names].join(
+          ' ',
+        ),
+      )
       return text.includes(query.value) || text.includes(alternative.value) || exact(area.code)
     }) ?? []
   if (!query.value) return results
@@ -425,7 +433,8 @@ watch(
     baseLayer.value = undefined
     localLayers.value = {}
     details.value = undefined
-    search.value = savedSearch.get(code) ?? ''
+    const area = typeof route.query.area === 'string' ? route.query.area : ''
+    search.value = ukNation(code, area) ?? savedSearch.get(code) ?? ''
     failed.value = false
     localFailed.value = false
     searching.value = false
@@ -521,7 +530,9 @@ function navigateSelection(query: { area: string } | { shape: string; region?: s
   // Keep the province in history, but replace selections when comparing neighbors.
   const enteringChild =
     parentSelection.value && ('shape' in query || region.value?.codes.has(query.area))
-  if (!enteringChild && (route.query.area || route.query.shape)) router.replace(destination)
+  const fromNation = typeof route.query.area === 'string' && ukNation(key.value, route.query.area)
+  if (!enteringChild && !fromNation && (route.query.area || route.query.shape))
+    router.replace(destination)
   else router.push(destination)
 }
 function choose(shape: MapShape) {
@@ -576,6 +587,7 @@ watch([details, regional, () => route.query], async () => {
       : mapped.value.get(selectedCode.value)?.[0]
     : regional.value?.shapes.find((shape, i) => (shape.id ?? shape.prefix ?? String(i)) === id)
   if (!selectedCode.value && !selected.value) {
+    if (ukNation(key.value, area)) level.value = 1
     if (hadSelection) {
       const previous: LookupPosition | undefined = window.history.state?.mapLookup
       if (previous?.path === route.fullPath) {
@@ -916,7 +928,12 @@ function clearArea() {
               <span v-if="country.previousCodes">Previous codes · {{ country.previousCodes }}</span>
             </p>
             <div class="links">
-              <RouterLink :to="{ name: 'detail', params: { code: key }, query: sourceQuery }"
+              <RouterLink
+                :to="{
+                  name: 'detail',
+                  params: { code: key },
+                  query: { ...sourceQuery, area: nation },
+                }"
                 >Plate details</RouterLink
               >
               <RouterLink
@@ -982,7 +999,9 @@ function clearArea() {
               :placeholder="region ? 'Search in ' + region.name : 'Search by area or code'"
               :aria-label="region ? 'Search in ' + region.name : 'Search area codes'"
             />
+            <p v-if="nation === 'Northern Ireland'" role="status">{{ northernIrelandFormat }}</p>
             <LookupStatus
+              v-else
               :query="search"
               :count="areaResults.length"
               :hint="
@@ -1114,7 +1133,9 @@ aside {
   gap: var(--atlas-spacing-sm);
   padding: var(--atlas-spacing-md);
   border-left: 1px solid var(--line);
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
   scrollbar-color: var(--atlas-muted-action) transparent;
   overflow-wrap: anywhere;
 }
@@ -1162,6 +1183,9 @@ details p {
   margin-top: 0.4rem;
 }
 .results {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  touch-action: pan-y pinch-zoom;
   min-height: 8rem;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -1450,7 +1474,7 @@ figure img {
     border: 0;
     padding: 0.25rem var(--atlas-page-gutter) 1rem;
     gap: 0.65rem;
-    overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
   }
   .lookup-heading {
     display: none;
@@ -1642,7 +1666,8 @@ figure img {
 .options .legend {
   max-height: max(5rem, calc(100dvh - 18rem));
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-x: hidden;
+  overscroll-behavior: none contain;
   justify-content: start;
   padding: var(--atlas-spacing-sm) 0 0;
   gap: 0.5rem var(--atlas-spacing-sm);

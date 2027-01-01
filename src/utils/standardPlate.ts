@@ -28,6 +28,12 @@ export interface StandardPlate {
   pattern?: string
 }
 
+export const northernIrelandPlate: StandardPlate = {
+  serial: 'AAZ 1234',
+  label: 'Northern Ireland · Rear plate',
+  paper: '#ffc912',
+}
+
 const plates: Record<string, StandardPlate> = {
   ...africa,
   ...americas,

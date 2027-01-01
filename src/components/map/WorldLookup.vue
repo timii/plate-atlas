@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
-import { useMoreCountries } from '@/composables/useMoreCountries'
+import { computed, ref, watch } from 'vue'
+import ListRows from '@/components/shared/ListRows.vue'
 import { getToneStyle } from '@/constants/continentTone'
 import { pickMirroredAssetUrl } from '@/utils/assetUrl'
 import { resultsFor, remember, hitId, type Hit } from './lookup'
@@ -27,18 +27,6 @@ function limit(title: string) {
     limits.value[title] ??
     (title === 'Saved areas' ? 4 : title === 'Areas' ? 24 : props.query ? 16 : 40)
   )
-}
-
-const vMoreCountries = useMoreCountries((title) => {
-  if (!props.query && title === 'Countries and territories') limits.value[title] = limit(title) + 40
-})
-
-async function showMore(title: string, event: MouseEvent) {
-  const section = (event.currentTarget as HTMLButtonElement).parentElement
-  const previous = limit(title)
-  limits.value[title] = previous + 40
-  await nextTick()
-  section?.querySelectorAll<HTMLButtonElement>('.hit')[previous]?.focus()
 }
 </script>
 <template>
@@ -67,38 +55,36 @@ async function showMore(title: string, event: MouseEvent) {
           Clear recent
         </button>
       </div>
-      <button
-        v-for="hit in group.rows.slice(0, limit(group.title))"
-        :key="hitId(hit)"
-        class="hit"
-        :style="getToneStyle(hit.country.continent)"
-        @click="$emit('open', hit)"
+      <ListRows
+        v-slot="{ batch }"
+        :rows="group.rows"
+        :limit="limit(group.title)"
+        @more="limits[group.title] = limit(group.title) + 40"
       >
-        <img
-          v-if="hit.country.flagThumbLocal"
-          :src="pickMirroredAssetUrl(hit.country.flagThumbLocal)"
-          loading="lazy"
-          alt=""
-        />
-        <span
-          >{{ hit.name }}<small v-if="hit.area">{{ hit.country.country }}</small></span
+        <button
+          v-for="hit in batch"
+          :key="hitId(hit)"
+          class="hit"
+          :style="getToneStyle(hit.country.continent)"
+          @click="$emit('open', hit)"
         >
-        <CodeChip
-          :text="hit.code"
-          accented
-          :multiline="hit.code.length > 4"
-          :class="{ 'long-code': hit.code.length > 4 }"
-        />
-      </button>
-      <button
-        v-if="group.rows.length > limit(group.title)"
-        v-more-countries
-        :data-group="group.title"
-        class="more"
-        @click="showMore(group.title, $event)"
-      >
-        Show more {{ group.title.toLowerCase() }}
-      </button>
+          <img
+            v-if="hit.country.flagThumbLocal"
+            :src="hit.flag ?? pickMirroredAssetUrl(hit.country.flagThumbLocal)"
+            loading="lazy"
+            alt=""
+          />
+          <span
+            >{{ hit.name }}<small v-if="hit.area">{{ hit.country.country }}</small></span
+          >
+          <CodeChip
+            :text="hit.code"
+            accented
+            :multiline="hit.code.length > 4"
+            :class="{ 'long-code': hit.code.length > 4 }"
+          />
+        </button>
+      </ListRows>
     </section>
   </div>
 </template>
@@ -106,6 +92,9 @@ async function showMore(title: string, event: MouseEvent) {
 .matches {
   min-height: 8rem;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  touch-action: pan-y pinch-zoom;
   scrollbar-width: thin;
   margin-inline: -0.35rem;
   flex: 1;
@@ -156,21 +145,16 @@ button {
   color: var(--muted);
   font-size: 0.81rem;
 }
-.hit:hover,
-.more:hover {
+.hit:hover {
   background: var(--atlas-control-hover);
 }
 button:focus-visible {
   outline-offset: -2px;
 }
-.more,
 .clear-recent {
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 0.2rem;
-}
-.more {
-  width: 100%;
 }
 @media (max-width: 850px) {
   .matches {

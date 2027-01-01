@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute } from 'vue-router'
+import places from 'virtual:plate-places'
+import { ukNation } from '@/utils/geographicSearch'
 import { useCountriesStore } from '@/stores/countries'
 import { isOfTypeCodes, isOfTypeExampleImages } from '@/models/country.model'
 import countriesJson from '@/data/current-license-plates.json'
@@ -24,11 +26,6 @@ import { countryCodeLabel as displayCountryCode, seriesKey } from '@/utils/count
 const route = useRoute()
 const countriesStore = useCountriesStore()
 const detailsStore = useDetailsStore()
-// These maps use a state name as the stable ID and a short label on the plate.
-const stateMaps = import.meta.glob<{ shapes: { codes: string[]; short?: string }[] }>(
-  '/src/data/maps/{aus,cdn,usa}.json',
-  { import: 'default' },
-)
 const matchedArea = computed(() => {
   const query = seriesKey(detailsStore.searchTerm)
   if (!query) return
@@ -177,6 +174,7 @@ async function loadDetailsFor(code: string) {
   detailStatus.value = 'loading'
   detailErrorMessage.value = ''
   resetDetailContent()
+  detailsStore.country = code
 
   try {
     // reuse the preloaded request when navigation started from the overview
@@ -196,24 +194,17 @@ async function loadDetailsFor(code: string) {
     }
 
     if (isOfTypeCodes(countryDetails)) {
-      const layer = await stateMaps['/src/data/maps/' + code + '.json']?.().catch(() => undefined)
-      if (countryCode.value !== code) return
-      const shortCodes = new Map<string, string | undefined>()
-      for (const shape of layer?.shapes ?? []) {
-        for (const area of shape.codes) {
-          if (!shortCodes.has(area)) shortCodes.set(area, shape.short)
-        }
-      }
       detailsStore.details = countryDetails.entries.map((entry) => ({
         ...entry,
-        short: shortCodes.get(entry.code),
+        ...places[code]?.[entry.code],
       }))
+      const area = typeof route.query.area === 'string' ? route.query.area : ''
       const selected = detailsStore.details.find((e) => e.code === route.query.area)
       const previousSearch = window.history.state?.detailSearch
       detailsStore.searchTerm =
         typeof previousSearch === 'string'
           ? previousSearch
-          : (selected?.short ?? selected?.code ?? '')
+          : (selected?.short ?? selected?.code ?? ukNation(code, area) ?? '')
       formatDescription.value = countryDetails.format
       countryHasCodes.value = true
       detailStatus.value = 'ready'
@@ -342,14 +333,18 @@ watch(
             <RouterLink
               v-if="selectedCountry"
               class="map-link"
+              aria-label="Show on map"
+              title="Show on map"
               :to="{
                 name: 'map',
                 params: { code: countryCode },
-                query: { area: matchedArea?.code, continent: route.query.continent },
+                query: {
+                  area: matchedArea?.code ?? detailsStore.nation,
+                  continent: route.query.continent,
+                },
               }"
             >
               <MapIcon />
-              Show on map
             </RouterLink>
             <IconButton
               v-if="canFavoriteCountry"
@@ -393,29 +388,31 @@ watch(
 </template>
 
 <style scoped>
+.map-link,
 .favorite {
   --icon-size: 1.5rem;
-  color: var(--atlas-muted-action);
+  color: var(--atlas-muted);
 }
 .favorite[aria-pressed='true'] {
   color: var(--atlas-favorite);
 }
 .map-link {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--text);
-  font-size: var(--atlas-text-md);
-  min-height: var(--atlas-touch-target);
+  display: grid;
+  place-items: center;
+  width: var(--atlas-touch-target);
+  height: var(--atlas-touch-target);
+  border-radius: var(--atlas-radius-control);
 }
 .map-link svg {
-  width: 1rem;
+  width: var(--icon-size);
   stroke: currentColor;
   stroke-width: 1.75;
   fill: none;
 }
-.map-link:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .map-link:hover {
+    background: var(--atlas-control-hover);
+  }
 }
 .detail-page {
   --tone: var(--atlas-default-accent);

@@ -5,7 +5,8 @@ import Close from '@/assets/icons/Close.vue'
 import IconButton from '@/components/shared/IconButton.vue'
 import type { ICountryDetailCode } from '@/models/country.model'
 import { useDetailsStore } from '@/stores/details'
-import { standardPlate } from '@/utils/standardPlate'
+import { northernIrelandFormat } from '@/utils/geographicSearch'
+import { northernIrelandPlate, standardPlate } from '@/utils/standardPlate'
 import PlateIllustration from './PlateIllustration.vue'
 
 const props = defineProps<{
@@ -15,17 +16,38 @@ const props = defineProps<{
   flag: string
 }>()
 const store = useDetailsStore()
-const plate = computed(() => standardPlate(props.country, props.area))
+const northernIreland = computed(() => store.nation === 'Northern Ireland')
+const plate = computed(() => {
+  if (northernIreland.value) return northernIrelandPlate
+
+  // show a tag from the selected nation instead of the default English office
+  const area = store.nation ? store.mappedDetails[0] : props.area
+  return standardPlate(props.country, area)
+})
 const matchesArea = computed(
   () => props.area && !props.area.kind && props.area.code === plate.value.area,
 )
-const heading = computed(() => {
-  if (matchesArea.value) return 'Area match'
-  return store.details.length ? 'Country example' : 'Standard plate'
-})
-const compactLabel = computed(() => {
-  const label = plate.value.label.replace(/\s+\([^()]+\)$/, '')
-  return props.country === 'ang' ? label.replace(/ (Province|Municipality)$/, '') : label
+const caption = computed(() => {
+  const label = plate.value.label.replace(/\s+\([^()]+\)$/, '').replace(/(Front|Rear) plate$/, '$1')
+  const compact = props.country === 'ang' ? label.replace(/ (Province|Municipality)$/, '') : label
+  const [place, detail] = compact.split(' · ')
+  if (store.nation)
+    return {
+      title: store.nation + ' plate',
+      text: northernIreland.value ? 'Rear' : place + ' · Rear',
+    }
+  if (matchesArea.value) {
+    const side = props.country === 'uk' || props.country === 'd' ? 'Rear' : undefined
+    return { title: place + ' plate', text: detail ?? side ?? 'Code ' + plate.value.area }
+  }
+  if (props.area) {
+    const selected = props.area.kind ? props.area.code : props.area.name.split(' (')[0]
+    return {
+      title: plate.value.area ? place + ' shown' : 'Standard plate',
+      text: 'No illustration for ' + selected,
+    }
+  }
+  return { title: 'Standard plate', text: compact === 'National series' ? 'Nationwide' : compact }
 })
 const short = computed(() => plate.value.shape === 'short' || plate.value.shape === 'square')
 
@@ -85,8 +107,8 @@ function showGallery() {
         <PlateIllustration :plate="plate" :country="country" :flag="flag" :expanded="false" />
       </span>
       <span class="caption" aria-live="polite" aria-atomic="true">
-        <strong>{{ heading }}</strong>
-        <span>{{ compactLabel }}</span>
+        <strong>{{ caption.title }}</strong>
+        <span>{{ caption.text }}</span>
       </span>
       <span class="action">{{ expanded ? 'Hide details' : 'View details' }}</span>
       <ChevronDown aria-hidden="true" />
@@ -102,7 +124,7 @@ function showGallery() {
     >
       <div class="detail-body">
         <header>
-          <h2>{{ heading }}</h2>
+          <h2>{{ caption.title }}</h2>
           <IconButton label="Close plate details" @click="close"><Close /></IconButton>
         </header>
         <div class="artwork" :class="{ short }">
@@ -117,7 +139,7 @@ function showGallery() {
             No matching illustration for <bdi>{{ area.name }}</bdi
             >.
           </p>
-          <p v-if="format">{{ format }}</p>
+          <p v-if="format">{{ northernIreland ? northernIrelandFormat : format }}</p>
           <button
             v-if="mobile && store.exampleImages.length"
             class="gallery"
@@ -134,6 +156,7 @@ function showGallery() {
 
 <style scoped>
 .plate-example {
+  container-type: inline-size;
   grid-column: 1/-1;
   min-width: 0;
   background: color-mix(in oklab, var(--tone) 8%, var(--surface));
@@ -258,6 +281,24 @@ header {
   text-underline-offset: 0.25em;
   cursor: pointer;
 }
+@container (max-width: 14rem) {
+  .plate-toggle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .thumbnail,
+  .thumbnail.long {
+    width: min(100%, 160px);
+  }
+  .caption {
+    grid-column: 1;
+  }
+  .plate-toggle > svg {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+
 @media (max-width: 760px) {
   .plate-toggle {
     gap: min(0.7rem, 2.5vw);
@@ -278,8 +319,9 @@ header {
     width: 100%;
     max-width: 100%;
     max-height: 90dvh;
-    overflow: auto;
-    overscroll-behavior: contain;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: none contain;
     color: var(--text);
     background: var(--atlas-dialog-bg);
     border-radius: 1rem 1rem 0 0;
@@ -300,6 +342,7 @@ header {
     margin-right: -0.5rem;
   }
   h2 {
+    overflow-wrap: anywhere;
     font-size: 1.05rem;
     font-weight: 520;
   }

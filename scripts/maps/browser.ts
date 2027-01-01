@@ -71,8 +71,12 @@ try {
   assert.match(await exact.innerText(), /Berlin/)
   assert.match(await exact.innerText(), /Barcelona/)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
-  await page.locator('.show-more').last().click()
-  await page.locator('.area-detail:focus').waitFor()
+  const beforeScroll = await areaLinks.count()
+  await page
+    .locator('.list-end')
+    .last()
+    .evaluate((end) => end.scrollIntoView())
+  await areaLinks.nth(beforeScroll).waitFor()
 
   await searchInput.fill('KL 0')
   await areaLinks.filter({ hasText: 'Thiruvananthapuram' }).first().waitFor()
@@ -83,9 +87,20 @@ try {
   await areaLinks.first().waitFor()
   await searchInput.press('Escape')
   // a keyboard user must be able to reach countries beyond the initial batch
-  await page.locator('.show-more').focus()
-  await page.keyboard.press('Enter')
-  await page.locator('.row:focus').waitFor()
+  const browse = page.locator('.rows .row')
+  const boundary = await browse.count()
+  await browse.last().focus()
+  await page.keyboard.press('Tab')
+  await browse.nth(boundary).and(page.locator(':focus')).waitFor()
+  // the empty group label used to prevent appending the next page on scroll
+  await scrollThrough(page.locator('.rows .list-end'))
+  await page.locator('#country-zw').waitFor()
+  const scotland = browse.filter({ hasText: 'Scotland' })
+  await scotland.click()
+  await page.waitForURL('**/overview/uk?area=Scotland')
+  await page.locator('.rows .row').first().waitFor()
+  assert.equal(await page.locator('#detail-codes-search-input').inputValue(), 'Scotland')
+  assert.equal(await page.locator('.rows .row').count(), 23)
   await page.goto('/overview#country-zw')
   await page.locator('#country-zw').waitFor()
   assert.equal(await areaLinks.count(), 0)
@@ -415,7 +430,7 @@ try {
   await page.goto('/map/f')
   const entries = readDirectory('f').entries.length
   await page.getByText('Map unavailable. Search all ' + entries + ' entries below.').waitFor()
-  await expandCodes(page)
+  await scrollThrough(page.locator('.areas .list-end'))
   assert.equal(await page.locator('.areas button').count(), entries)
   await page.unroute(franceMap)
 
@@ -601,26 +616,26 @@ try {
     await page.getByRole('img', { name: 'Illustration ' + expected, exact: true }).waitFor()
     assert.match(
       await caption.innerText(),
-      query && query !== '0' ? /Area match/ : /Country example/,
+      query && query !== '0' ? /plate\s+Rear/ : /^(Berlin shown|Standard plate)/,
     )
   }
   // a fixed illustration must not steal the selected area's map link
   await page.goto('/overview/usa?area=TEXAS')
-  assert.match(await caption.innerText(), /Country example\s+California/)
+  assert.match(await caption.innerText(), /California shown\s+No illustration for Texas/)
   assert.equal(await page.locator('.map-link').getAttribute('href'), '/map/usa?area=TEXAS')
   await toggle.click()
   await page.getByText('No matching illustration for Texas.').waitFor()
   await codeSearch.fill('CA')
-  assert.match(await caption.innerText(), /Area match\s+California/)
+  assert.match(await caption.innerText(), /California plate\s+Rear/)
   assert.equal(await page.locator('.fallback').count(), 0)
   await codeSearch.fill('New')
-  assert.match(await caption.innerText(), /Country example/)
+  assert.match(await caption.innerText(), /Standard plate/)
   assert.equal(await page.locator('.map-link').getAttribute('href'), '/map/usa')
   await codeSearch.press('Escape')
   assert.equal(await codeSearch.inputValue(), '')
-  assert.match(await caption.innerText(), /Country example/)
+  assert.match(await caption.innerText(), /Standard plate/)
   await page.goto('/overview/e?area=B')
-  assert.match(await caption.innerText(), /Country example\s+National series/)
+  assert.match(await caption.innerText(), /Standard plate\s+No illustration for B/)
   await toggle.click()
   assert.match(await page.locator('.fallback').innerText(), /Barcelona/)
 
@@ -699,9 +714,14 @@ async function checkTitle(page: Page, label: string) {
 }
 
 // verify later rows are reachable before comparing every code with the dataset
-async function expandCodes(page: Page) {
-  const more = page.locator('.areas .more-codes')
-  while (await more.count()) await more.dispatchEvent('click')
+async function scrollThrough(end: Locator) {
+  while (await end.count()) {
+    const current = await end.first().elementHandle()
+    assert.ok(current)
+    await current.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+    await current.waitForElementState('hidden')
+    await current.dispose()
+  }
 }
 
 async function checkMapTargets(page: Page) {
@@ -723,7 +743,7 @@ async function checkMapTargets(page: Page) {
       '/overview#country-' + key.replaceAll(' ', '-'),
     )
     if (!examples) {
-      await expandCodes(page)
+      await scrollThrough(page.locator('.areas .list-end'))
       assert.equal(await page.locator('.areas button').count(), details.entries.length, key)
     }
     const groups = examples ? {} : (details.groups ?? {})
@@ -731,7 +751,7 @@ async function checkMapTargets(page: Page) {
       await page.locator(`.geography g[data-region="${id}"]`).dispatchEvent('click')
       await page.waitForURL((url) => url.searchParams.get('region') === id)
       await page.locator('.region-summary').waitFor({ state: 'attached' })
-      await expandCodes(page)
+      await scrollThrough(page.locator('.areas .list-end'))
       const actual = await page
         .locator('.areas button')
         .evaluateAll((buttons) => buttons.map((b) => b.dataset.area))

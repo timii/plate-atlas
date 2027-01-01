@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { states } from '@/utils/germanStates'
 import StarEmpty from '@/assets/icons/StarEmpty.vue'
 import StarFilled from '@/assets/icons/StarFilled.vue'
 import Close from '@/assets/icons/Close.vue'
@@ -25,24 +26,6 @@ const emit = defineEmits<{ clear: []; select: [code: string]; notify: [message: 
 const close = ref<InstanceType<typeof IconButton>>()
 const wide = window.matchMedia('(min-width:851px)').matches
 defineExpose({ focus: () => close.value?.focus({ preventScroll: true }) })
-const states: Record<string, string> = {
-  SH: 'Schleswig-Holstein',
-  HH: 'Hamburg',
-  NI: 'Niedersachsen',
-  HB: 'Bremen',
-  NW: 'Nordrhein-Westfalen',
-  HE: 'Hessen',
-  RP: 'Rheinland-Pfalz',
-  BW: 'Baden-Württemberg',
-  BY: 'Bayern',
-  SL: 'Saarland',
-  BE: 'Berlin',
-  BB: 'Brandenburg',
-  MV: 'Mecklenburg-Vorpommern',
-  SN: 'Sachsen',
-  ST: 'Sachsen-Anhalt',
-  TH: 'Thüringen',
-}
 const stateNames = computed(() => {
   if (props.country !== 'd') return ''
   const areas = props.shared.length ? props.shared : [props.shape]

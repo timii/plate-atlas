@@ -19,6 +19,8 @@ Source URLs are preserved in:
 
 Before reusing images or data outside this project, check the original source URL and follow the license or terms published there.
 
+The England, Scotland and Wales SVGs in `src/assets/flags/` come from [flag-icons](https://github.com/lipis/flag-icons/tree/02abcfbeab8f666ff7ba9080adcfb799f56f66a8/flags/4x3) under the [MIT license](./src/assets/flags/LICENSE). Northern Ireland uses the [Union Flag](https://questions-statements.parliament.uk/written-questions/detail/2024-07-24/1475/).
+
 ## Map boundaries
 
 The local maps in `src/data/maps/` use simplified and projected boundaries. They link administrative areas to the atlas by registration code. Boundaries reflect the editions below and may differ from historical issuing districts. Small territories may be represented by location markers. Alaska and Hawaii are inset on the US map.

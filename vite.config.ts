@@ -4,7 +4,10 @@ import { plateAssets } from './scripts/plateAssets'
 import { readFileSync, readdirSync } from 'node:fs'
 import { version } from './package.json'
 import type { Plugin } from 'vite'
-import type { ICountryDetailCode } from './src/models/country.model'
+import areaAliases from './src/data/area-aliases.json'
+import { stateLabel } from './src/utils/germanStates'
+import type { MapShape } from './src/components/map/layers'
+import type { ICountryDetailCodesWithFormat, ICountryDetailCode } from './src/models/country.model'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -16,13 +19,14 @@ import { pwaManifest, pwaStaticAssetIgnores, pwaStaticAssetPatterns } from './sr
 // Keep geographic paths and example photos out of the worldwide search index.
 function plateIndex(): Plugin {
   const id = 'virtual:plate-index'
+  const places = 'virtual:plate-places'
   return {
     name: 'plate-index',
     resolveId(source) {
-      if (source === id) return '\0' + id
+      if (source === id || source === places) return '\0' + source
     },
     load(source) {
-      if (source !== '\0' + id) return
+      if (source !== '\0' + id && source !== '\0' + places) return
       const directory = new URL('./src/data/', import.meta.url)
       const read = (file: string) => {
         const path = fileURLToPath(new URL(file, directory))
@@ -30,25 +34,44 @@ function plateIndex(): Plugin {
         return JSON.parse(readFileSync(path, 'utf8'))
       }
       const index: Record<string, ICountryDetailCode[]> = {}
+      const aliases: Record<string, Record<string, string[]>> = areaAliases
+      const names: Record<string, Record<string, { short?: string; local: string }>> = {}
       for (const file of readdirSync(new URL('maps/', directory))) {
         if (!file.endsWith('.json') || file === 'world.json') continue
-        const { entries }: { entries: ICountryDetailCode[] } = read('countries/en/' + file)
-        const { shapes }: { shapes: { codes: string[]; name?: string; short?: string }[] } = read(
-          'maps/' + file,
-        )
-        index[file.slice(0, -5)] = entries.map((entry) => {
-          const matches = shapes.filter((shape) => shape.codes.includes(entry.code))
-          const names = matches
-            .map((shape) => shape.name)
-            .filter((name) => name && name !== entry.name)
-          return {
-            ...entry,
-            short: matches[0]?.short,
-            local: names.length ? names.join(' ') : undefined,
+        const key = file.slice(0, -5)
+        const { entries, groups }: ICountryDetailCodesWithFormat = read('countries/en/' + file)
+        if (source === '\0' + id) {
+          index[key] = entries
+          continue
+        }
+
+        // share only searchable map labels with detail pages, without importing boundaries
+        const { shapes }: { shapes: MapShape[] } = read('maps/' + file)
+        for (const entry of entries) {
+          const matches = shapes.filter(
+            (shape) =>
+              shape.codes.includes(entry.code) ||
+              (!shape.codes.length &&
+                groups?.[shape.prefix ?? shape.id ?? '']?.includes(entry.code)),
+          )
+          const short = matches[0]?.short
+          const labels = new Set(
+            matches.flatMap((shape) =>
+              [shape.name, shape.state && stateLabel(shape.state)].filter(
+                (name) => name && name !== entry.name,
+              ),
+            ),
+          )
+          for (const [label, codes] of Object.entries(aliases[key] ?? {})) {
+            if (codes.includes(entry.code)) labels.add(label)
           }
-        })
+          if (short || labels.size) {
+            names[key] ??= {}
+            names[key][entry.code] = { short, local: [...labels].join(' ') }
+          }
+        }
       }
-      return 'export default ' + JSON.stringify(index)
+      return 'export default ' + JSON.stringify(source === '\0' + id ? index : names)
     },
   }
 }

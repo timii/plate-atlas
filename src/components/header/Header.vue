@@ -333,7 +333,7 @@ nav svg {
   border-radius: var(--atlas-radius-control);
   background: transparent;
   padding: 0;
-  color: color-mix(in oklab, var(--atlas-muted) 88%, #ffffff 12%);
+  color: var(--atlas-muted);
   cursor: pointer;
   transition:
     background-color 160ms ease,

@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends ICountryDetailCode">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import ListEnd from './ListEnd.vue'
 import type { ICountryDetailCode } from '@/models/country.model'
 
 const props = defineProps<{ entries: T[]; query: string; restoreCode?: string }>()
@@ -23,19 +24,12 @@ watch(
   () => {
     const restored = props.restoreCode
     const index = restored ? groups.value.main.findIndex((entry) => entry.code === restored) : -1
-    limit.value = Math.max(40, index + 1)
+    // allow enough rows below the saved position to avoid clamping scroll on Back
+    const inExtra = restored && groups.value.extra.some((entry) => entry.code === restored)
+    limit.value = inExtra ? groups.value.main.length : Math.max(40, index + 40)
   },
   { immediate: true },
 )
-
-async function showMore(event: MouseEvent) {
-  const previous = (event.currentTarget as HTMLButtonElement).previousElementSibling
-  limit.value += 80
-  await nextTick()
-  const next = previous?.nextElementSibling
-  const row = next?.matches('a,button') ? next : next?.nextElementSibling
-  if (row instanceof HTMLElement) row.focus({ preventScroll: true })
-}
 
 const label = computed(() => {
   const kinds = new Set(groups.value.extra.map((entry) => entry.kind))
@@ -50,9 +44,7 @@ const label = computed(() => {
   <template v-for="(entry, index) in groups.main.slice(0, limit)" :key="entry.code">
     <slot :entry="entry" :index="index" />
   </template>
-  <button v-if="limit < groups.main.length" class="more-codes" type="button" @click="showMore">
-    Show more codes ({{ groups.main.length - limit }} remaining)
-  </button>
+  <ListEnd v-if="limit < groups.main.length" :key="limit" @more="limit += 80" />
   <details v-if="groups.extra.length" class="extra-series">
     <summary>{{ label }} ({{ groups.extra.length }})</summary>
     <template v-for="(entry, index) in groups.extra" :key="entry.code">
@@ -62,15 +54,6 @@ const label = computed(() => {
 </template>
 
 <style scoped>
-.more-codes {
-  width: 100%;
-  min-height: var(--atlas-touch-target);
-  color: var(--atlas-text);
-  cursor: pointer;
-}
-.more-codes:hover {
-  background: var(--atlas-control-hover);
-}
 summary {
   padding: 0.75rem 0.4rem;
   min-height: var(--atlas-touch-target);

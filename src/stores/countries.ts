@@ -9,6 +9,7 @@ import {
 } from '@/utils/favoriteStorage'
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
+import { countrySearch, exactCountryName, nationLinks } from '@/utils/geographicSearch'
 import { normalize } from '@/utils/countryCode'
 import type { AreaHit } from '@/components/map/lookup'
 
@@ -142,11 +143,7 @@ export const useCountriesStore = defineStore('countries', () => {
 
   const matchingCountries = computed(() =>
     scopedCountries.value.filter(
-      (country) =>
-        !query.value ||
-        normalize([country.country, country.code, country.continent].join(' ')).includes(
-          query.value,
-        ),
+      (country) => !query.value || countrySearch(country).includes(query.value),
     ),
   )
 
@@ -171,7 +168,10 @@ export const useCountriesStore = defineStore('countries', () => {
     const code = (row: ResultRow) => row.area?.code ?? row.country.code
     const field = sortMode.value === 'code' ? code : name
     // keep the international identifier above local codes with the same spelling
-    rows.sort((a, b) => Number(!!a.area) - Number(!!b.area) || field(a).localeCompare(field(b)))
+    rows.sort((a, b) => {
+      if (exact && !!a.area !== !!b.area) return a.area ? 1 : -1
+      return field(a).localeCompare(field(b))
+    })
 
     if (groupBy.value === 'none') return [{ key: label, label, rows, exact }]
 
@@ -200,10 +200,12 @@ export const useCountriesStore = defineStore('countries', () => {
     const countryKey = normalizeFavoriteCode(query.value)
     for (const country of matchingCountries.value) {
       const direct =
-        normalizeFavoriteCode(country.code) === countryKey ||
-        normalize(country.country) === query.value
+        normalizeFavoriteCode(country.code) === countryKey || exactCountryName(country, query.value)
       if (direct) exact.push({ country })
       else rest.push({ country })
+      if (!searching.value && !favoritesOnly.value && country.code === 'UK') {
+        for (const area of nationLinks(country)) rest.push({ country, area })
+      }
     }
 
     const areaRow = (area: AreaHit) => ({ country: area.country, area })
@@ -230,7 +232,7 @@ export const useCountriesStore = defineStore('countries', () => {
     groups.value.map(({ key, label, rows, exact }) => {
       const initial = searching.value ? 20 : 40
       const limit = exact ? rows.length : Math.max(initial, limits.value[key] ?? 0)
-      return { key, label, total: rows.length, rows: rows.slice(0, limit) }
+      return { key, label, rows, limit }
     }),
   )
 

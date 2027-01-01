@@ -1,4 +1,25 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
+
+const metaElement = ref<HTMLElement>()
+const titleElement = ref<HTMLElement>()
+const besideMeta = ref(false)
+
+let observer: ResizeObserver | undefined
+onMounted(() => {
+  const column = metaElement.value
+  const title = titleElement.value
+  if (!column || !title) return
+
+  // the metadata column always reserves the buttons' width, even when they move down
+  observer = new ResizeObserver(() => {
+    besideMeta.value = title.offsetWidth > column.clientWidth
+  })
+  observer.observe(column)
+  observer.observe(title)
+})
+onUnmounted(() => observer?.disconnect())
+
 const props = defineProps<{
   title: string
   meta?: string
@@ -10,14 +31,14 @@ const props = defineProps<{
 <template>
   <header class="page-header" :class="{ 'page-header--with-actions': $slots.actions }">
     <div class="copy">
-      <h1>{{ props.title }}</h1>
-      <p v-if="props.meta || props.metaAccent" class="meta">
+      <h1 ref="titleElement">{{ props.title }}</h1>
+      <p v-if="props.meta || props.metaAccent" ref="metaElement" class="meta">
         <span v-if="props.meta">{{ props.meta }}</span>
         <span v-if="props.metaAccent" class="meta-accent">{{ props.metaAccent }}</span>
       </p>
       <p v-if="props.description" class="description">{{ props.description }}</p>
     </div>
-    <div v-if="$slots.actions" class="actions">
+    <div v-if="$slots.actions" class="actions" :class="{ 'beside-meta': besideMeta }">
       <slot name="actions" />
     </div>
   </header>
@@ -65,46 +86,45 @@ h1 {
   max-width: 74ch;
 }
 
-.actions {
-  display: inline-flex;
+.page-header--with-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.5rem;
-  align-self: flex-start;
-  margin-top: calc(var(--atlas-spacing-xs) + 0.1rem);
+  row-gap: var(--atlas-spacing-xs);
 }
-
 .page-header--with-actions .copy {
-  max-width: calc(100% - 4rem);
+  display: contents;
+}
+.page-header--with-actions h1 {
+  width: fit-content;
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.page-header--with-actions .meta {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1;
+  gap: 0.25rem;
+  /* keep the touch targets centered without increasing the title line height */
+  margin-block: -0.4rem;
+}
+.actions.beside-meta {
+  grid-row: 2;
+  margin: 0;
 }
 
 @media (max-width: 760px) {
   .page-header {
-    gap: var(--atlas-spacing-sm);
+    column-gap: var(--atlas-spacing-sm);
   }
-
   .meta {
     font-size: 0.86rem;
-  }
-
-  .page-header--with-actions .copy {
-    max-width: calc(100% - 3rem);
-  }
-}
-
-@media (max-width: 540px) {
-  .page-header--with-actions {
-    flex-wrap: wrap;
-  }
-
-  .page-header--with-actions .copy {
-    flex-basis: 100%;
-    max-width: none;
-  }
-
-  .actions {
-    width: 100%;
-    margin-top: 0;
-    justify-content: space-between;
   }
 }
 </style>

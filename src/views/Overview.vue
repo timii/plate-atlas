@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { RouterLink, useRoute } from 'vue-router'
 import countriesJson from '@/data/current-license-plates.json'
@@ -17,7 +17,7 @@ import PageHeader from '@/components/shared/PageHeader.vue'
 import EmptyState from '@/components/shared/EmptyState.vue'
 import { type CountryGroupBy, type CountrySortMode, useCountriesStore } from '@/stores/countries'
 import { getToneStyle } from '@/constants/continentTone'
-import { useMoreCountries } from '@/composables/useMoreCountries'
+import ListRows from '@/components/shared/ListRows.vue'
 import { preloadCountryDetails } from '@/utils/countryDetailsLoader'
 import { pickMirroredAssetUrl } from '@/utils/assetUrl'
 import { normalizeCountryCode } from '@/utils/favoriteStorage'
@@ -54,25 +54,10 @@ const results = ref<HTMLElement>()
 const filtered = computed(() => favoritesOnly.value || selectedContinent.value !== 'all')
 const seriesLabels = { historical: 'Historical', special: 'Special', reference: 'Reference' }
 
-const vMoreCountries = useMoreCountries((key) => {
-  if (searching.value) return
-  const group = resultGroups.value.find((group) => group.key === key)
-  if (group) countriesStore.showMore(group.key, group.rows.length)
-})
-
 function focusFirstResult(event: KeyboardEvent) {
   if (!searching.value || event.isComposing || !results.value) return
   event.preventDefault()
   results.value.querySelector('a')?.focus()
-}
-
-async function showMore(event: MouseEvent, key: string, shown: number) {
-  const rows = (event.currentTarget as HTMLButtonElement).parentElement
-  countriesStore.showMore(key, shown)
-  await nextTick()
-  const next = rows?.children[shown]
-  const link = next instanceof HTMLAnchorElement ? next : next?.querySelector('a')
-  link?.focus()
 }
 
 function searchWorldwide() {
@@ -219,6 +204,12 @@ countriesStore.setCountries(countriesJson)
 const route = useRoute()
 const target = computed(() => route.hash.slice(1))
 
+const rowState = computed(() => ({
+  target: target.value,
+  favorites: countriesStore.favorites,
+  failed: failedFlagThumbCodes.value,
+}))
+
 function rowId(country: ICountry) {
   return 'country-' + normalizeCountryCode(country.code).replaceAll(' ', '-')
 }
@@ -363,103 +354,107 @@ watch(
         <article v-for="group in resultGroups" :key="group.key" class="group-block">
           <header v-if="groupBy !== 'none' || resultGroups.length > 1" class="group-header">
             <h2 class="group-title">{{ group.label }}</h2>
-            <p class="group-count">{{ group.total.toLocaleString() }}</p>
+            <p class="group-count">{{ group.rows.length.toLocaleString() }}</p>
           </header>
 
           <div class="rows">
-            <template
-              v-for="{ country, area: hit } in group.rows"
-              :key="country.code + '/' + (hit?.area ?? '')"
+            <ListRows
+              v-slot="{ batch }"
+              :rows="group.rows"
+              :limit="group.limit"
+              :revision="rowState"
+              @more="countriesStore.showMore(group.key, group.limit)"
             >
-              <div v-if="hit" class="area-row atlas-row" :style="rowStyle(country.continent)">
+              <template
+                v-for="{ country, area: hit } in batch"
+                :key="country.code + '/' + (hit?.area ?? '')"
+              >
+                <div
+                  v-if="hit && searching"
+                  class="area-row atlas-row"
+                  :style="rowStyle(country.continent)"
+                >
+                  <RouterLink
+                    class="area-detail"
+                    :to="{ name: 'detail', params: { code: hit.key }, query: { area: hit.area } }"
+                    @mouseenter="onCountryIntent(country.code)"
+                    @focus="onCountryIntent(country.code)"
+                  >
+                    <CodeChip :text="hit.code" accented :multiline="hit.code.length > 6" />
+                    <span class="meta">
+                      <span class="name">{{ hit.label }}</span>
+                      <span class="area-country">
+                        <img
+                          v-if="hasFlagThumb(country)"
+                          :src="hit.flag ?? flagThumbSrc(country)"
+                          alt=""
+                          loading="lazy"
+                          @error="onFlagError(country.code)"
+                        />
+                        {{ country.country }}
+                        <span v-if="hit.kind">· {{ seriesLabels[hit.kind] }}</span>
+                      </span>
+                    </span>
+                    <span class="sr-only">Plate details</span>
+                  </RouterLink>
+                  <RouterLink
+                    class="area-map"
+                    :to="{ name: 'map', params: { code: hit.key }, query: { area: hit.area } }"
+                  >
+                    <MapIcon />
+                    <span class="map-label">Show on map</span>
+                    <span class="map-label-short">Map</span>
+                    <span class="sr-only"
+                      >{{ hit.series ? hit.code : hit.label }} in {{ country.country }}</span
+                    >
+                  </RouterLink>
+                </div>
                 <RouterLink
-                  class="area-detail"
-                  :to="{ name: 'detail', params: { code: hit.key }, query: { area: hit.area } }"
+                  v-else
+                  :id="hit ? undefined : rowId(country)"
+                  :class="{ 'linked-row': !hit && target === rowId(country) }"
+                  :to="{
+                    name: 'detail',
+                    params: { code: normalizeCountryCode(country.code) },
+                    query: { area: hit?.area },
+                  }"
+                  class="row atlas-row"
+                  :style="rowStyle(country.continent)"
                   @mouseenter="onCountryIntent(country.code)"
                   @focus="onCountryIntent(country.code)"
+                  @touchstart.passive="onCountryIntent(country.code)"
                 >
-                  <CodeChip :text="hit.code" accented :multiline="hit.code.length > 6" />
+                  <CodeChip
+                    :text="countryCodeLabel(country.code)"
+                    :title="countryCodeTitle(country)"
+                  />
                   <span class="meta">
-                    <span class="name">{{ hit.label }}</span>
-                    <span class="area-country">
-                      <img
-                        v-if="hasFlagThumb(country)"
-                        :src="flagThumbSrc(country)"
-                        alt=""
-                        loading="lazy"
-                        @error="onFlagError(country.code)"
-                      />
-                      {{ country.country }}
-                      <span v-if="hit.kind">· {{ seriesLabels[hit.kind] }}</span>
-                    </span>
+                    <span class="name">{{ hit?.label ?? country.country }}</span>
+                    <span class="continent">{{ hit ? country.country : country.continent }}</span>
+                    <span v-if="!hit && isFavoriteCountry(country.code)" class="sr-only"
+                      >Favorite country or territory</span
+                    >
                   </span>
-                  <span class="sr-only">Plate details</span>
+                  <span class="end">
+                    <StarFilled
+                      v-if="!hit && isFavoriteCountry(country.code)"
+                      class="favorite-marker"
+                      aria-hidden="true"
+                    />
+                    <img
+                      v-if="hasFlagThumb(country)"
+                      class="flag-thumb"
+                      :class="{ 'flag-thumb--nepal': isNepalFlag(country.code) }"
+                      :src="hit?.flag ?? flagThumbSrc(country)"
+                      alt=""
+                      loading="lazy"
+                      @error="onFlagError(country.code)"
+                    />
+                    <span v-else class="flag-fallback" aria-hidden="true"></span>
+                  </span>
                 </RouterLink>
-                <RouterLink
-                  class="area-map"
-                  :to="{ name: 'map', params: { code: hit.key }, query: { area: hit.area } }"
-                >
-                  <MapIcon />
-                  <span class="map-label">Show on map</span>
-                  <span class="map-label-short">Map</span>
-                  <span class="sr-only">{{ hit.code }} in {{ country.country }}</span>
-                </RouterLink>
-              </div>
-              <RouterLink
-                v-else
-                :id="rowId(country)"
-                :class="{ 'linked-row': target === rowId(country) }"
-                :to="{ name: 'detail', params: { code: normalizeCountryCode(country.code) } }"
-                class="row atlas-row"
-                :style="rowStyle(country.continent)"
-                @mouseenter="onCountryIntent(country.code)"
-                @focus="onCountryIntent(country.code)"
-                @touchstart.passive="onCountryIntent(country.code)"
-              >
-                <CodeChip
-                  :text="countryCodeLabel(country.code)"
-                  :title="countryCodeTitle(country)"
-                />
-                <span class="meta">
-                  <span class="name">{{ country.country }}</span>
-                  <span class="continent">{{ country.continent }}</span>
-                  <span v-if="isFavoriteCountry(country.code)" class="sr-only"
-                    >Favorite country or territory</span
-                  >
-                </span>
-                <span class="end">
-                  <StarFilled
-                    v-if="isFavoriteCountry(country.code)"
-                    class="favorite-marker"
-                    aria-hidden="true"
-                  />
-                  <img
-                    v-if="hasFlagThumb(country)"
-                    class="flag-thumb"
-                    :class="{ 'flag-thumb--nepal': isNepalFlag(country.code) }"
-                    :src="flagThumbSrc(country)"
-                    :alt="`${country.country} flag`"
-                    loading="lazy"
-                    @error="onFlagError(country.code)"
-                  />
-                  <span v-else class="flag-fallback" aria-hidden="true"></span>
-                </span>
-              </RouterLink>
-            </template>
-            <button
-              v-if="group.total > group.rows.length"
-              type="button"
-              v-more-countries
-              :data-group="group.key"
-              class="show-more"
-              @click="showMore($event, group.key, group.rows.length)"
-            >
-              {{
-                group.rows.some((row) => row.area)
-                  ? 'Show more areas'
-                  : 'Show more countries and territories'
-              }}
-            </button>
+              </template>
+            </ListRows>
           </div>
         </article>
       </section>
@@ -473,7 +468,7 @@ watch(
         <button
           v-if="searching && filtered"
           type="button"
-          class="show-more"
+          class="search-worldwide"
           @click="searchWorldwide"
         >
           Search worldwide
@@ -800,19 +795,19 @@ watch(
 .area-detail:hover,
 .area-map:hover,
 .area-map:focus-visible,
-.show-more:hover {
+.search-worldwide:hover {
   color: var(--text);
   background: var(--atlas-control-hover);
 }
 
-.show-more,
+.search-worldwide,
 .search-error {
   min-height: var(--atlas-touch-target);
   color: var(--muted);
   font-size: var(--atlas-text-md);
 }
 
-.show-more,
+.search-worldwide,
 .search-error button {
   cursor: pointer;
   text-decoration: underline;
