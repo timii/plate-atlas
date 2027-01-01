@@ -139,13 +139,54 @@ test('Egypt uses the whole pattern or the first one or two Arabic letters in rea
   }
 })
 
+test('parent selections highlight only the regional prefix of the illustrated local code', () => {
+  for (const [country, prefix, count, field] of [
+    ['ind', 'MH', 36, 'serial'],
+    ['pl', 'W', 23, 'serial'],
+    ['mya', 'YGN', 15, 'top'],
+  ] as const) {
+    const example = standardPlate(country)
+    const parents = readDirectory(country).entries.filter(
+      (entry) => !entry.kind && entry.code.length === prefix.length,
+    )
+    assert.equal(parents.length, count)
+    for (const entry of parents) {
+      const plate = standardPlate(country, entry)
+      const hint = required(plateIdentifier(country, plate, entry))
+      assert.equal(plate, example)
+      assert.equal(hint.code, prefix)
+      assert.equal(hint.text, plate[field])
+      assert.equal(hint.start, 0)
+      assert.ok(hint.text.startsWith(prefix))
+      assert.equal(hint.above, field === 'top')
+      assert.ok(hint.example)
+    }
+    assert.equal(plateIdentifier(country, example)?.code, example.area)
+  }
+})
+
+test('local selections keep the full code when the parent prefix also has a hint', () => {
+  for (const [country, code] of [
+    ['ind', 'MH-02'],
+    ['ind', 'KL-01'],
+    ['pl', 'WE'],
+    ['pl', 'KRA'],
+    ['mya', 'MDY-17'],
+  ]) {
+    const entry = required(readDirectory(country).entries.find((e) => e.code === code))
+    assert.equal(plateIdentifier(country, standardPlate(country, entry), entry)?.code, code)
+  }
+})
+
 test('a different series or unsupported selection gets no hint', () => {
   for (const [country, code] of [
     ['ci', '01'],
     ['rn', '1'],
     ['za', 'CCT'],
     ['d', '0'],
-    ['ind', 'MH'],
+    ['ind', 'DL-01'],
+    ['ind', 'KL-15'],
+    ['pl', 'STY'],
   ]) {
     const entry = required(readDirectory(country).entries.find((e) => e.code === code))
     assert.equal(plateIdentifier(country, standardPlate(country, entry), entry), undefined)

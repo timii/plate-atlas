@@ -164,6 +164,27 @@ export function plateIdentifier(
   }
   const hint = printedIdentifier(country, plate)
   if (selected && selected.code !== plate.area) {
+    // a parent selection points to the prefix on the example, never the local part
+    if (hint && country === 'ind' && /^[A-Z]{2}$/.test(selected.code))
+      return {
+        ...hint,
+        code: hint.code.slice(0, 2),
+        example: 'is the state or territory code. Look for the first two letters.',
+      }
+    if (hint && country === 'pl' && /^[A-Z]$/.test(selected.code))
+      return {
+        ...hint,
+        code: hint.code[0],
+        example: 'is the voivodeship code. Look at the first letter.',
+      }
+    if (hint && country === 'mya' && /^[A-Z]{3}$/.test(selected.code))
+      return {
+        ...hint,
+        code: hint.code.slice(0, 3),
+        example:
+          'is the regional code above the serial. The number after the hyphen identifies the township.',
+      }
+
     const example = fallbackGuidance[country]
     if (!example || plate.pattern || !plate.area) return
 
