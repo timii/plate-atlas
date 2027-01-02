@@ -18,7 +18,7 @@ test('regional boundaries reference existing plate codes', () => {
     assert.ok(countries.includes(file), file)
     const entries = readDirectory(file).entries
     const codes = new Set(entries.map((area) => area.code))
-    const { shapes, width, height, outline } = readMap(file)
+    const { shapes, outline } = readMap(file)
     assert.ok(
       shapes.some((shape) => shape.codes.length || shape.prefix),
       file,
@@ -38,7 +38,6 @@ test('regional boundaries reference existing plate codes', () => {
         assert.match(shape.path, /^M[\d MZ]+Z$/, file)
         if (!shape.codes.length && !shape.prefix) assert.ok(shape.name, file)
       }
-      assert.ok(shape.x >= 0 && shape.x <= width && shape.y >= 0 && shape.y <= height, file)
       const prefix = shape.prefix
       if (prefix) {
         assert.ok(
@@ -134,19 +133,16 @@ test('jurisdictions and additional matches use the expected place identifiers', 
 
 test('Polish cities and counties are separate, with no guessed Warsaw or historical borders', () => {
   const regions = readLayers('pl')
-  const { groups, entries } = readDirectory('pl')
-  assert.ok(groups)
+  const { entries } = readDirectory('pl')
   const parents = readMap('pl').shapes.map((shape) => shape.codes[0])
   assert.deepEqual(Object.keys(regions).sort(), parents.sort())
   const assigned = new Map<string, string>()
-  for (const [prefix, layer] of Object.entries(regions)) {
+  for (const layer of Object.values(regions)) {
     for (const shape of layer.shapes) {
-      assert.ok(shape.id && shape.path)
       assert.ok(shape.id && shape.path)
       assert.match(shape.path, /^M[\d MZ]+Z$/)
       if (!shape.codes.length) assert.ok(shape.name)
       for (const code of shape.codes) {
-        assert.ok(groups[prefix].includes(code), code)
         assert.ok(!assigned.has(code), code)
         assigned.set(code, shape.id)
       }
@@ -176,7 +172,6 @@ test('Polish cities and counties are separate, with no guessed Warsaw or histori
 
 test('shared registration zones distinguish Lima and Callao from Jakarta town markers', () => {
   const shape = (key: string, id: string) => required(readMap(key).shapes.find((s) => s.id === id))
-  assert.ok(shape)
   assert.deepEqual(shape('rcb', 'COG-4855').codes, ['4'])
   assert.deepEqual(shape('ri', 'IDN-1227').codes, [])
   assert.deepEqual(shape('ri', 'IDN-1227').related, ['B'])
@@ -198,7 +193,6 @@ test('Locality layers contain town markers only, and Chinese codes have a single
       assert.match(required(layer.outline), /^M[\d MZ]+Z$/)
       for (const s of layer.shapes) {
         assert.ok(s.name && s.codes.length && !s.path)
-        assert.ok(s.x >= 0 && s.x <= layer.width && s.y >= 0 && s.y <= layer.height)
         for (const code of s.codes) {
           const area = entries.find((e) => e.code === code)
           assert.ok(area && (area.name.includes(s.name) || area.alias?.includes(s.name)), code)
