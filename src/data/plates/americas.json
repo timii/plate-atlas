@@ -3,7 +3,7 @@
   "bds": { "serial": "M 7325", "label": "Saint Michael", "area": "M", "pattern": "[AEGJLMOPSTX]", "paper": "#16171a", "ink": "#fafafa", "source": "https://matriculasdelmundo.com/en/barbados.html" },
   "bh": { "serial": "C-26648", "label": "Belize City", "area": "BC", "shape": "short", "top": "BELIZE C.A.", "bottom": "BELIZE CITY", "source": "https://www.worldlicenseplates.com/world/CE_BELI.html" },
   "bol": { "serial": "1852 PHD", "label": "La Paz", "area": "L", "shape": "short", "top": "BOLIVIA    L", "ink": "#12388c", "border": "#12388c" },
-  "br": { "serial": "BRA2E19", "label": "Mercosur series", "shape": "medium", "top": "BRASIL", "topColor": "#ffffff", "topPaper": "#0b389d" },
+  "br": { "serial": "BRA2E19", "label": "Mercosur series", "shape": "medium", "top": "BRASIL", "topColor": "#ffffff", "topPaper": "#0b389d", "format": "BRASIL names the country. This Mercosur plate shows no state or municipality. On earlier plates, look above the serial for both names." },
   "bs": { "serial": "AD9503", "label": "New Providence", "shape": "short", "paper": "#8fcbef", "top": "NEW PROVIDENCE", "bottom": "BAHAMAS", "source": "https://matriculasdelmundo.com/en/bahamas.html" },
   "bvi": { "serial": "PV18107", "label": "Private car", "shape": "short", "top": "VIRGIN ISLANDS", "bottom": "NATURE’S LITTLE SECRETS", "paper": "#ffe533" },
   "cdn": { "serial": "CXBK 326", "label": "Ontario", "area": "ONTARIO", "shape": "short", "top": "ONTARIO", "bottom": "YOURS TO DISCOVER", "ink": "#123885", "border": "#123885", "emblem": "crown", "source": "https://news.ontario.ca/en/release/1415/ontario-introduces-french-licence-plate" },

@@ -41,8 +41,9 @@ const identifier = computed(() => {
 const missingIllustration = computed(() => {
   const { area } = props
   if (!area || matchesArea.value || identifier.value?.code === area.code) return
-  // several codes can share the same place name
-  if (['ir', 'za', 'eg', 'pl'].includes(props.country)) return area.code + ' · ' + area.name
+  // distinguish the selected code from the one marked on the example
+  if (['ir', 'za', 'eg', 'pl', 'ind', 'mal', 'bg', 'gr'].includes(props.country))
+    return area.code + ' · ' + area.name
   return area.name.replace(/^(.+) \(\1\)$/, '$1')
 })
 const guidance = computed(() => {

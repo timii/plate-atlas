@@ -67,6 +67,65 @@ test('identifier positions follow the illustrated slot even when characters repe
   for (const key of ['nl', 'e']) assert.equal(plateIdentifier(key, standardPlate(key)), undefined)
 })
 
+test('directories without a regional mark explain the illustrated series instead', () => {
+  const unmarked = [
+    'al',
+    'am',
+    'br',
+    'bru',
+    'cl',
+    'e',
+    'eth',
+    'g',
+    'ls',
+    'lt',
+    'rok',
+    's',
+    'sk',
+    'ssd',
+    'syr',
+  ]
+  for (const key of unmarked) {
+    const details = readDirectory(key)
+
+    const plate = standardPlate(key)
+    assert.equal(plateIdentifier(key, plate), undefined, key)
+    assert.ok(plate.format?.trim(), key)
+    for (const entry of details.entries) {
+      const selected = standardPlate(key, entry, details.illustrations)
+      assert.equal(selected, plate, key)
+      assert.equal(plateIdentifier(key, selected, entry), undefined, key)
+    }
+  }
+
+  assert.match(required(standardPlate('al').format), /district.*1993–2011/)
+})
+
+test('unsupported prefixes point to the printed example and keep the selection separate', () => {
+  for (const [country, code, count] of [
+    ['mal', 'B', 28],
+    ['ind', 'MH-02', 13],
+    ['bg', 'РВ', 1],
+  ] as const) {
+    const example = standardPlate(country)
+    const unsupported = readDirectory(country).entries.filter(
+      (entry) =>
+        !entry.kind &&
+        entry.code !== code &&
+        !(country === 'ind' && entry.code.length === 2) &&
+        standardPlate(country, entry) === example,
+    )
+    assert.equal(unsupported.length, count)
+    for (const entry of unsupported) {
+      const hint = required(plateIdentifier(country, example, entry))
+      assert.equal(hint.code, code)
+      assert.equal(hint.start, 0)
+      assert.equal(hint.text, example.serial)
+      assert.ok(hint.example)
+    }
+  }
+})
+
 test('location hints point to the printed example without assigning it to the selection', () => {
   for (const [country, selection, code] of [
     ['ci', '', '01'],
@@ -194,10 +253,11 @@ test('a different series or unsupported selection gets no hint', () => {
     ['rn', '1'],
     ['za', 'CCT'],
     ['d', '0'],
-    ['ind', 'DL-01'],
     ['ind', 'KL-15'],
     ['pl', 'STY'],
     ['gr', 'ΖΕ'],
+    ['gr', 'ΖΙ'],
+    ['gr', 'ΖΟ'],
     ['gr', 'ΝΧ'],
     ['cn', '京B'],
   ]) {
